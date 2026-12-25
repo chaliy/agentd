@@ -36,7 +36,7 @@ use crate::state::ShardId;
 use crate::types::NodeId;
 
 #[derive(Parser)]
-#[command(about = "A Raft-replicated shard node for Everruns agents")]
+#[command(version, about = "Run agents and keep durable sessions over HTTP")]
 struct Cli {
     /// Operator-owned capability composition, loaded before serving work.
     #[arg(long, global = true, env = "AGENTD_CAPABILITY_CATALOG")]
