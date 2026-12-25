@@ -1,0 +1,11 @@
+# agentd knowledge history
+
+## 2026-12-25
+
+- Organized the runtime by [subsystem](module-layout.md) and retained existing imports.
+
+## 2026-12-24
+
+- Established the [upstream boundary](upstream.md), [ownership rules](runtime.md),
+  [recovery guarantees](recovery.md), [trust boundaries](security.md) and
+  [verification strategy](verification.md) for the independent repository.

@@ -1,0 +1,33 @@
+---
+type: Decision
+title: Project boundary and upstream updates
+description: The standalone library and CLI evolve here while the engine and platform stay in Everruns.
+tags: [dependencies, maintenance]
+---
+
+# Project boundary and upstream updates
+
+The starting point is [Everruns at dcb14685](https://github.com/everruns/everruns/tree/dcb14685fbc7006e06912f12dc2117675c39ff66/crates/agentd).
+This is an independent copy. Everruns still builds its own runtime. A future
+switch to this library must keep the dependency graph acyclic.
+
+The package, library and executable share the name `agentd`. The engine owns
+turn semantics. This repository owns [session authority](runtime.md), the
+standalone gateway and the CLI. A Rust embedder composes a host through
+[StandardHost](../examples/agentd-assistant/main.rs). Hosted credentials,
+the product catalog, platform edge and fleet testkit stay upstream.
+
+## When updating Everruns
+
+Use a single commit for every framework dependency in [Cargo.toml](../Cargo.toml).
+The shared contracts and host traits cross crate boundaries, so mixing versions
+can produce incompatible Rust types even when signatures look identical.
+
+1. Review changes to hosting traits, seals, session commands and durable formats.
+2. Refresh [session routes](../tests/fixtures/session-routes.json) with
+   `python3 verifiers/routes.py /path/to/everruns/docs/api/openapi.json` from that revision.
+   Review added verbs and routes against the gateway before committing the fixture.
+3. Regenerate the lockfile with Cargo, review the dependency diff, then run
+   [verification](verification.md). Preserve protocol fixtures from older writers.
+4. Review the pinned upstream Helm chart in [k8s.rs](../src/cli/k8s.rs) separately.
+   The local package version does not identify an Everruns chart release.

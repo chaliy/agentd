@@ -1,0 +1,27 @@
+---
+type: ThreatModel
+title: Trust boundaries
+description: Protect credentials and isolate tenants across public and internal listeners.
+tags: [security, namespaces]
+---
+
+# Trust boundaries
+
+- **Anonymous traffic.** Development mode accepts unauthenticated loopback
+  requests and can import provider keys from the environment. Never proxy it
+  publicly. [Startup](../src/install/serve.rs) must reject a non-loopback development
+  address and a normal install without credentials.
+- **Cross-customer access.** The application authenticates its users and
+  chooses their namespace. Derive it from trusted identity. Labels filter a
+  stream and do not authorize access. Scope agent definitions, sessions and
+  model secrets to the selected namespace.
+- **Credential disclosure.** Keep API keys, sealing keys and model keys
+  separate. Never log request bodies containing secrets. Restrict shard,
+  executor and file-service listeners to trusted peers. Review the
+  [production guide](../docs/production.md) before exposing a gateway.
+- **Product coupling.** A generic executor cannot assume access to a hosted
+  token exchange. Inject services explicitly and check the [boundary](upstream.md)
+  when adding providers.
+
+The [standalone verifier](../verifiers/standalone.py) rejects missing and
+invalid credentials. It does not exercise network policy or certificate rotation.
