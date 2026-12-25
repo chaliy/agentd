@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 
+- Recorded [distribution ownership](upstream.md) for native binaries, Homebrew and images.
 - Organized the runtime by [subsystem](module-layout.md) and retained existing imports.
 
 ## 2026-12-24

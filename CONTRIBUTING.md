@@ -39,3 +39,18 @@ With Pillow, DejaVu Sans Mono and FFmpeg with libx264 installed, run
 `python3 scripts/record-examples.py` to capture fresh runs in `docs/assets`.
 It renders the successful commands' actual stdout with pauses for reading.
 The recordings contain no audio. Check the Markdown links with `just docs`.
+
+## Release agentd
+
+1. Update the package version and lockfile. Run `just verify`, `just docs` and
+   the Release workflow on a branch to check the native builds without publishing.
+2. On a green main commit, push a matching stable tag such as `v0.1.0`.
+   The workflow checks native binaries, verifies recovery in both Linux
+   containers and publishes the archives, checksums and GHCR manifest.
+3. Check that the package is public with an anonymous pull. Download
+   `SHA256SUMS` from the corresponding GitHub release, then run
+   `python3 scripts/update-homebrew.py SHA256SUMS` with Python 3.11 or later.
+   Check the formula diff and update the image and download versions in
+   Compose, the README, the installation guide and the site.
+4. Verify the Homebrew workflow on main. It installs the public tap on Apple
+   Silicon and checks the installed version and CLI help.

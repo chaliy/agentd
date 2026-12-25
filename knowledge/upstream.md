@@ -17,6 +17,15 @@ standalone gateway and the CLI. A Rust embedder composes a host through
 [StandardHost](../examples/agentd-assistant/main.rs). Hosted credentials,
 the product catalog, platform edge and fleet testkit stay upstream.
 
+## Distribution
+
+The [release workflow](../.github/workflows/release.yml) builds the CLI from
+the locked workspace. Homebrew uses the native release archives. The Linux
+images package the same executables and store state in `/data`. The
+[image verifier](../verifiers/image.sh) replaces the container and reads
+the original session from its volume. Keep the Helm chart version separate
+from the standalone image tag.
+
 ## When updating Everruns
 
 Use a single commit for every framework dependency in [Cargo.toml](../Cargo.toml).

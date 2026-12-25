@@ -1,0 +1,23 @@
+name: Homebrew
+on:
+  push:
+    branches: [main]
+    paths:
+      - Formula/agentd.rb
+      - .github/workflows/homebrew.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - name: Install from the public tap
+        run: |
+          brew tap chaliy/agentd https://github.com/chaliy/agentd.git
+          brew install chaliy/agentd/agentd
+          brew test chaliy/agentd/agentd
+          agentd --version
