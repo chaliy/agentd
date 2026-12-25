@@ -1,0 +1,62 @@
+"""Fail a static build on missing destinations, anchors or canonical URLs."""
+import json
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+
+ORIGIN = "https://agentd.chaliy.name"
+ROOT = Path(__file__).resolve().parent / "dist"
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids = set()
+        self.urls = set()
+        self.canonical = None
+        self.feed(path.read_text())
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.add(attrs["id"])
+        if tag == "link" and attrs.get("rel") == "canonical":
+            self.canonical = attrs.get("href")
+        for key in ("href", "src"):
+            if attrs.get(key):
+                self.urls.add(attrs[key])
+
+
+pages = {"/" + str(p.relative_to(ROOT)).removesuffix("index.html"): Page(p)
+         for p in ROOT.rglob("index.html")}
+errors = []
+docs = ROOT.parents[1] / "docs"
+sources = {str(p.relative_to(docs).with_suffix("")) for p in docs.rglob("*.md")}
+catalog = [item["slug"] for item in json.loads((ROOT.parent / "src/pages.json").read_text())]
+if sources != set(catalog) or len(sources) != len(catalog):
+    errors.append(f"Check duplicate or missing catalog entries: {sources ^ set(catalog)}")
+for artifact in ("llms.txt", "llms-full.txt", "sitemap.xml"):
+    if not (ROOT / artifact).is_file():
+        errors.append(f"missing {artifact}")
+for route in ["/"] + [f"/{slug}/" for slug in catalog]:
+    if not (ROOT / route.lstrip("/") / "index.md").is_file():
+        errors.append(f"missing Markdown for {route}")
+    if route not in pages:
+        errors.append("missing page " + route)
+for route, page in pages.items():
+    if page.canonical != ORIGIN + route:
+        errors.append(f"{route} has unexpected canonical URL {page.canonical}")
+    for link in sorted(page.urls):
+        target = urlsplit(urljoin(ORIGIN + route, link))
+        if target.hostname != urlsplit(ORIGIN).hostname:
+            continue
+        path = unquote(target.path)
+        if path not in pages:
+            if not (ROOT / path.lstrip("/")).is_file():
+                errors.append(f"{route} links to missing {link}")
+        elif target.fragment and unquote(target.fragment) not in pages[path].ids:
+            errors.append(f"{route} links to missing anchor {link}")
+if errors:
+    raise SystemExit("\n".join(errors))
+print(f"PASS links, assets, anchors and canonical URLs on {len(pages)} pages")

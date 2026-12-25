@@ -1,0 +1,38 @@
+{
+  "name": "agentd-site",
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.33.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync:docs": "node scripts/sync-docs.mjs",
+    "predev": "pnpm run sync:docs",
+    "dev": "astro dev",
+    "prebuild": "pnpm run sync:docs",
+    "build": "astro build",
+    "postbuild": "node scripts/normalize-sitemap.mjs && python3 check.py",
+    "preview": "astro preview",
+    "pretypecheck": "pnpm run sync:docs",
+    "typecheck": "astro check",
+    "lint:docs": "nimbus-docs lint",
+    "lint:docs:fix": "nimbus-docs lint --fix"
+  },
+  "dependencies": {
+    "@cloudflare/nimbus-docs": "^0.9.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@iconify-json/ph": "^1.2.2",
+    "astro": "^7.4.12",
+    "astro-icon": "^1.2.0",
+    "clsx": "^2.1.1",
+    "mermaid": "^12.3.0",
+    "tailwind-merge": "^3.7.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "pagefind": "^1.6.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
+  }
+}

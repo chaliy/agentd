@@ -1,0 +1,6 @@
+packages: []
+ignoredBuiltDependencies:
+  - esbuild
+  - sharp
+overrides:
+  sharp: 0.35.5

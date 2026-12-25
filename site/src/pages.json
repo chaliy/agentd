@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "quickstart",
+    "title": "Quickstart",
+    "description": "Start agentd locally, in Docker, or on Kubernetes, push a model key and agent, run a session, and read the event stream."
+  },
+  {
+    "slug": "concepts",
+    "title": "Concepts",
+    "description": "Follow an agent revision, session, turn and usage cursor through one support request."
+  },
+  {
+    "slug": "architecture",
+    "title": "Architecture",
+    "description": "A durable runtime for AI agent sessions. Run one process locally, then scale horizontally across independent cells, executors, and S3."
+  },
+  {
+    "slug": "physical",
+    "title": "Physical architecture",
+    "description": "Plan placement, ports, persistent storage and recovery across failure domains."
+  },
+  {
+    "slug": "extensibility",
+    "title": "Extensibility",
+    "description": "Choose where to run tools, supply providers and embed a custom Rust host."
+  },
+  {
+    "slug": "examples",
+    "title": "Examples",
+    "description": "Run a coding agent, build a controller, handle client tools or embed a custom Rust host."
+  },
+  {
+    "slug": "examples/controller",
+    "title": "Multi-tenant Controller",
+    "description": "Drive agentd from a Python backend with a namespace per customer, labeled sessions, usage from /v1/stream, and spend limits the controller enforces."
+  },
+  {
+    "slug": "examples/coding-agent",
+    "title": "Coding agent",
+    "description": "Fix a shipping threshold with a constrained edit tool and a real Python test suite. Replay the session locally without credentials."
+  },
+  {
+    "slug": "examples/client-tools",
+    "title": "Client-side Tools",
+    "description": "Keep business data inside your application by declaring client_side tools that agentd pauses on and your app executes."
+  },
+  {
+    "slug": "examples/custom-binary",
+    "title": "Custom Rust Binary",
+    "description": "Embed agentd as a Rust library with StandardHost so custom model providers and native tools run inside your own daemon binary."
+  },
+  {
+    "slug": "production",
+    "title": "Production & High Availability",
+    "description": "Configure agentd for production: per-customer namespaces, scoped secrets, named MCP services, auth, TLS, S3 storage, and multi-cell HA."
+  },
+  {
+    "slug": "operations",
+    "title": "Guarantees & Operations",
+    "description": "What agentd promises about committed writes and tool side effects, failure costs for 1-node vs 3-node shards, Prometheus metrics, and point-in-time restore."
+  },
+  {
+    "slug": "fsd",
+    "title": "File service (fsd) and fsdmount",
+    "description": "How agentd's file service lets sandboxes mount a session's files at /workspace with the fsdmount FUSE client, and how to run, secure and troubleshoot it."
+  },
+  {
+    "slug": "api",
+    "title": "HTTP API",
+    "description": "Every HTTP endpoint served by standalone agentd, with request shapes, query parameters, and responses."
+  }
+]

@@ -1,0 +1,70 @@
+import { defineConfig } from "astro/config";
+import icon from "astro-icon";
+import tailwindcss from "@tailwindcss/vite";
+import nimbus, { defineConfig as defineNimbusConfig } from "@cloudflare/nimbus-docs";
+import { tableScroll } from "@cloudflare/nimbus-docs/markdown";
+import type { HastPluginInput } from "@cloudflare/nimbus-docs/types";
+
+const mermaidCodeBlocks: HastPluginInput = {
+  name: "agentd:mermaid-code-blocks",
+  element: {
+    filter: ["figure"],
+    visit(node, context) {
+      const language = node.properties?.dataNbLang ?? node.properties?.["data-nb-lang"];
+      if (language === "mermaid") {
+        context.setProperty(node, "dataMermaidDiagram", "");
+      }
+    },
+  },
+};
+
+const nimbusConfig = defineNimbusConfig({
+  site: "https://agentd.chaliy.name",
+  title: "agentd",
+  description: "A Rust runtime for durable agent sessions powered by Everruns Core.",
+  locale: "en",
+  homeLabel: "agentd",
+  github: "https://github.com/chaliy/agentd",
+  editPattern: null,
+  sidebar: {
+    items: [
+      "quickstart",
+      { label: "Design", collapsed: false, items: ["concepts", "architecture", "physical", "extensibility"] },
+      { label: "Build an app", collapsed: false, items: ["examples", "examples/controller", "examples/coding-agent", "examples/client-tools", "examples/custom-binary"] },
+      { label: "Operations", collapsed: false, items: ["production", "operations", "fsd"] },
+      "api",
+    ],
+  },
+  head: [
+    { tag: "meta", attrs: { name: "theme-color", content: "#0a1636" } },
+  ],
+});
+export default defineConfig({
+  output: "static",
+  markdown: {
+    shikiConfig: {
+      // Keep dual-theme token colors in the HTML when Nimbus' generated
+      // class registry is unavailable during a static build.
+      defaultColor: "light-dark()",
+    },
+  },
+  vite: {
+    plugins: [tailwindcss()],
+  },
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "hover",
+  },
+  integrations: [
+    icon(),
+    nimbus(nimbusConfig, {
+      rules: {
+        "nimbus/frontmatter-shape": "error",
+        "nimbus/internal-link": "error",
+      },
+      markdown: {
+        hastPlugins: [tableScroll(), mermaidCodeBlocks],
+      },
+    }),
+  ],
+});
