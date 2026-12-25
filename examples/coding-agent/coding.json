@@ -1,0 +1,12 @@
+{
+  "name": "coding",
+  "instructions": "Inspect shipping.py with read_source. Run the tests before editing. If a boundary is wrong, use set_comparison to correct it. Run the tests again. Report the change and whether tests passed.",
+  "model": {"provider": "openai", "model": "gpt-6-luna"},
+  "tools": [
+    {"type": "client_side", "name": "read_source", "description": "Read shipping.py", "parameters": {"type": "object", "properties": {}}},
+    {"type": "client_side", "name": "run_tests", "description": "Run the shipping test suite", "parameters": {"type": "object", "properties": {}}},
+    {"type": "client_side", "name": "set_comparison", "description": "Set the shipping threshold comparison", "parameters": {
+      "type": "object", "properties": {"operator": {"type": "string", "enum": [">", ">="]}}, "required": ["operator"]
+    }}
+  ]
+}
