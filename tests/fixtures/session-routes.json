@@ -1,0 +1,211 @@
+{
+  "paths": {
+    "/v1/platform/sessions/{session_id}/agent-view": {
+      "get": {},
+      "put": {}
+    },
+    "/v1/platform/sessions/{session_id}/approval-mode": {
+      "get": {},
+      "put": {}
+    },
+    "/v1/platform/sessions/{session_id}/archive": {
+      "delete": {},
+      "put": {}
+    },
+    "/v1/platform/sessions/{session_id}/budget-check": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/budgets": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/cancel": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/context-report": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/cost": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/databases": {
+      "get": {},
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/databases/{name}": {
+      "delete": {},
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/databases/{name}/schema": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/events": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/events/summary": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/export": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/feedback": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/fork": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/git/branches": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/git/branches/{name}": {
+      "delete": {}
+    },
+    "/v1/platform/sessions/{session_id}/git/commit": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/git/diff": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/git/log": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/git/refs": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/mcp-elicitation-consent": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/mcp-servers": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/mcp-servers/{name}": {
+      "delete": {}
+    },
+    "/v1/platform/sessions/{session_id}/messages": {
+      "get": {},
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/messages/{message_id}/feedback": {
+      "put": {}
+    },
+    "/v1/platform/sessions/{session_id}/messages/{message_id}/reactions/{emoji}": {
+      "delete": {},
+      "put": {}
+    },
+    "/v1/platform/sessions/{session_id}/participants": {
+      "get": {},
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/participants/{participant_id}": {
+      "delete": {}
+    },
+    "/v1/platform/sessions/{session_id}/pin": {
+      "delete": {},
+      "put": {}
+    },
+    "/v1/platform/sessions/{session_id}/question-answers": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/reactions": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/repositories": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/resolved-model": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/resources": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/resume": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/run": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/run-requests": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/sandbox": {
+      "get": {},
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/schedules": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/schedules/{schedule_id}": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/sse": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/storage/keys": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/storage/secrets": {
+      "get": {},
+      "put": {}
+    },
+    "/v1/platform/sessions/{session_id}/storage/secrets/{name}": {
+      "delete": {}
+    },
+    "/v1/platform/sessions/{session_id}/tasks": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/tasks/{task_id}": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/tasks/{task_id}/cancel": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/tasks/{task_id}/messages": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/tasks/{task_id}/push-configs": {
+      "get": {},
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/tasks/{task_id}/push-configs/{config_id}": {
+      "delete": {}
+    },
+    "/v1/platform/sessions/{session_id}/tool-approvals": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/tool-results": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/trace": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/trace/generations/{sequence}/request": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/trace/turns": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/trace/turns/{turn}/events": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/trace/turns/{turn}/input": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/trace/turns/{turn}/steps": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/trace/turns/{turn}/steps/{step}": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/trace/turns/{turn}/steps/{step}/request": {
+      "get": {}
+    },
+    "/v1/platform/sessions/{session_id}/voice/calls": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/voice/{voice_connection_id}/end": {
+      "post": {}
+    },
+    "/v1/platform/sessions/{session_id}/work": {
+      "get": {}
+    }
+  }
+}

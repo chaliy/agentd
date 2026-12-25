@@ -1,0 +1,12 @@
+/target/
+.agentd/
+*-data/
+.env
+.env.*
+keys/
+__pycache__/
+node_modules/
+.astro/
+/site/dist/
+/site/src/content/docs/
+/site/.nimbus/

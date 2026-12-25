@@ -1,0 +1,191 @@
+[package]
+name = "agentd"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.0"
+description = "A replicated runtime for Everruns agents and sessions"
+license = "MIT"
+homepage = "https://agentd.chaliy.name"
+repository = "https://github.com/chaliy/agentd"
+publish = false
+
+[workspace]
+resolver = "2"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+
+[workspace.dependencies]
+tokio = { version = "1.50", features = ["full"] }
+tokio-stream = "0.1"
+futures = "0.3"
+tikv-jemallocator = "0.7"
+tikv-jemalloc-ctl = { version = "0.7", features = ["stats"] }
+tikv-jemalloc-sys = "0.7"
+axum = { version = "0.8", features = ["macros"] }
+hyper = { version = "1", features = ["server", "http1", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio", "server-auto", "server-graceful", "http1", "http2"] }
+tower = "0.5"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+uuid = { version = "1.11", features = ["v4", "v5", "v7", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+anyhow = "1.0"
+async-trait = "0.1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rand = "0.10"
+base64 = "0.23"
+bytes = "1"
+object_store = { version = "0.14", features = ["aws"] }
+jsonwebtoken = { version = "12", features = ["aws_lc_rs"] }
+sha2 = "0.11"
+hmac = "0.13"
+hex = "0.4"
+reqwest = { version = "0.13.2", default-features = false, features = ["json", "stream", "rustls", "blocking", "form"] }
+clap = { version = "4", features = ["derive", "env"] }
+serde-saphyr = { version = "3.1.0", default-features = false, features = ["serialize", "deserialize"] }
+regex = "1.11"
+parking_lot = "0.13"
+dialoguer = "0.12"
+console = "0.16"
+everruns-core = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
+everruns-llmsim = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
+everruns-capabilities = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
+everruns-contracts = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
+everruns-drivers = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
+everruns-integrations = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
+everruns-coding = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
+everruns = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
+everruns-cli-contract = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66" }
+moka = { version = "0.12", features = ["future", "sync"] }
+lru = "0.19.2"
+tempfile = "3"
+url = "2"
+libc = "0.2"
+tokio-util = { version = "0.7", default-features = false }
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs"] }
+tar = "0.4"
+zstd = "0.14"
+
+[features]
+monty = ["everruns-capabilities/monty", "everruns/monty"]
+store-faults = []
+
+[dependencies]
+libc.workspace = true
+everruns = { workspace = true, features = ["macros", "capabilities", "builtins", "filesystem", "agent-package-fs", "mcp", "sql-database", "utility-llm"] }
+everruns-core = { workspace = true, features = ["host", "direct-egress", "session-token"] }
+everruns-contracts = { workspace = true, features = ["dataplane-seal", "http-body"] }
+everruns-cli-contract = { workspace = true, features = ["terminal-ui"] }
+# Portable capabilities, environment configuration and managed sandboxes for
+# generic executors. Product catalog and embedded Platform documentation belong
+# to the agentd-hosted companion.
+everruns-capabilities = { workspace = true, features = ["environment-capabilities", "portable-builtins", "a2a", "ag-ui"] }
+everruns-coding = { workspace = true }
+everruns-integrations = { workspace = true, features = ["bashkit", "github", "web-fetch", "web-search", "image-generation", "video-generation", "daytona", "e2b", "boxd", "modal", "kubernetes-sandbox", "brave-search", "browserless", "cursor", "duckduckgo", "parallel"] }
+openraft = { version = "=0.9.26", features = ["serde", "storage-v2"] }
+tokio.workspace = true
+tokio-stream = { workspace = true, features = ["sync"] }
+tokio-util = { workspace = true, features = ["io", "rt"] }
+futures.workspace = true
+axum.workspace = true
+reqwest.workspace = true
+serde = { workspace = true, features = ["rc"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+parking_lot.workspace = true
+moka.workspace = true
+lru.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+chrono.workspace = true
+chrono-tz = "0.10"
+uuid.workspace = true
+crc32fast = "1.4"
+anyhow.workspace = true
+async-trait.workspace = true
+clap.workspace = true
+# `agentd k8s up` also uses dialoguer directly for questions.
+dialoguer.workspace = true
+console.workspace = true
+rand.workspace = true
+object_store.workspace = true
+url.workspace = true
+bytes.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+hex.workspace = true
+tar.workspace = true
+zstd.workspace = true
+base64.workspace = true
+jsonwebtoken.workspace = true
+regex.workspace = true
+mime_guess = "2"
+tower.workspace = true
+# TLS and client certificates on an install's public port (`install_tls.rs`).
+rustls = { workspace = true, features = ["std"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs"] }
+hyper.workspace = true
+hyper-util.workspace = true
+# Agent files `agentd push` reads (`push.rs`).
+serde-saphyr.workspace = true
+everruns-drivers = { workspace = true, features = [
+    "chatgpt",
+    "anthropic",
+    "bedrock",
+    "cloudflare",
+    "fireworks",
+    "gemini",
+    "mai",
+    "meta",
+    "mistral",
+    "openai",
+    "openrouter",
+    "vercel",
+] }
+everruns-llmsim.workspace = true
+# The `agentd` binary's allocator (see `main.rs`).
+tikv-jemallocator.workspace = true
+# Allocator figures for `/shard/stats` (`heap.rs`).
+tikv-jemalloc-ctl.workspace = true
+tikv-jemalloc-sys.workspace = true
+
+tempfile.workspace = true
+
+[[bin]]
+name = "agentd"
+path = "src/main.rs"
+
+[dev-dependencies]
+everruns = { workspace = true, features = ["hosting-conformance", "openai"] }
+tokio = { workspace = true, features = ["test-util"] }
+# Exhaustive model checking of the shard protocols on the real state machine
+# (tests/protocol_model.rs). Test-only.
+stateright = { version = "0.31", default-features = false }
+
+# Decision: the exhaustive model check needs an optimized build (a debug walk
+# is about eight times slower), so `cargo test` leaves it out and it runs in
+# its own workflow through verifiers/protocol.sh.
+[[test]]
+name = "protocol_model"
+path = "tests/protocol_model.rs"
+test = false
+
+[profile.dev]
+debug = 0
+
+[profile.test]
+debug = 0
+
+[[example]]
+name = "assistant"
+path = "examples/agentd-assistant/main.rs"
+
+# Optimize the state machine walk while keeping dependencies cheap to build.
+[profile.model]
+inherits = "test"
+[profile.model.package.agentd]
+opt-level = 2
+[profile.model.package.stateright]
+opt-level = 2
