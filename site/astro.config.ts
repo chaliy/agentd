@@ -21,14 +21,14 @@ const mermaidCodeBlocks: HastPluginInput = {
 const nimbusConfig = defineNimbusConfig({
   site: "https://agentd.chaliy.name",
   title: "agentd",
-  description: "A Rust runtime for durable agent sessions powered by Everruns Core.",
+  description: "Postgres for agents. Run agents over HTTP and keep conversations, files and execution history on your own server.",
   locale: "en",
   homeLabel: "agentd",
   github: "https://github.com/chaliy/agentd",
   editPattern: null,
   sidebar: {
     items: [
-      "quickstart",
+      "install", "quickstart",
       { label: "Design", collapsed: false, items: ["concepts", "architecture", "physical", "extensibility"] },
       { label: "Build an app", collapsed: false, items: ["examples", "examples/controller", "examples/coding-agent", "examples/client-tools", "examples/custom-binary"] },
       { label: "Operations", collapsed: false, items: ["production", "operations", "fsd"] },

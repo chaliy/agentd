@@ -1,7 +1,7 @@
 # agentd on its own: a whole install (a one-node shard, its executor and the
 # API) in one container, for running agents from your own app.
 #
-#   mkdir -p keys && printf 'app:%s\n' "$(openssl rand -hex 24)" > keys/api-keys
+#   mkdir -p infra/agentd/keys && printf 'app:%s\n' "$(openssl rand -hex 24)" > infra/agentd/keys/api-keys
 #   docker compose -f infra/agentd/compose.yaml up -d
 #   curl -H "Authorization: Bearer <secret>" http://localhost:7700/v1/agents
 #
@@ -21,10 +21,10 @@
 
 services:
   agentd:
-    image: ghcr.io/everruns/agentd:${AGENTD_TAG:-latest}
+    image: ghcr.io/chaliy/agentd:${AGENTD_TAG:-0.1.0}
     command: ["serve", "--data", "/data", "--listen", "0.0.0.0:7700"]
     ports:
-      - "${AGENTD_PORT:-7700}:7700"
+      - "127.0.0.1:${AGENTD_PORT:-7700}:7700"
     environment:
       AGENTD_API_KEYS_FILE: /etc/agentd/api-keys
       AGENTD_STORE: ${AGENTD_STORE:-}

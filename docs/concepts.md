@@ -1,11 +1,18 @@
 # Concepts
 
-A shop wants an assistant to answer “Where is my order?” and let customers
+## One server, many sessions
+
+Install agentd once. Register an agent by name, then create a session each
+time a user starts a conversation. Your app stores the session ID alongside
+the user or ticket that owns it. Send the next message to that same session
+from any authorized application instance.
+
+For example, a shop wants an assistant to answer “Where is my order?” and let customers
 change delivery addresses before dispatch. The shop owns the customer login
 and its order database. The assistant needs a conversation that can survive
 a restart and a way to ask the shop for current information.
 
-## What the application owns
+## What the application sends to agentd
 
 | Concept | Example | Lifetime |
 | --- | --- | --- |

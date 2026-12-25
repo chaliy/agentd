@@ -9,8 +9,8 @@ export function GET() {
   return new Response([
     "---",
     "title: agentd",
-    "description: Durable agent sessions with Everruns Core.",
-    "---", "", "# agentd", "", ...entries, "",
+    "description: Postgres for agents. Run agents over HTTP and keep conversations, files and execution history on your own server.",
+    "---", "", "# agentd", "", "Postgres for agents. Run agents over HTTP and keep conversations, files and execution history on your own server.", "", ...entries, "",
     "[Source](https://github.com/chaliy/agentd)", "",
   ].join("\n"), { headers: { "Content-Type": "text/markdown; charset=utf-8" } });
 }

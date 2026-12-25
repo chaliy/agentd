@@ -35,6 +35,8 @@ jobs:
       - run: cargo test --locked --no-fail-fast
       - run: cargo build --locked --bin agentd
       - run: python3 verifiers/standalone.py
+      - run: python3 verifiers/quickstart.py
+      - run: docker compose -f infra/agentd/compose.yaml config --quiet
       - run: cargo build --locked --example replay
       - run: python3 examples/coding-agent/app.py --replay
       - run: python3 examples/agentd-client-tools/app.py --replay
@@ -69,7 +71,13 @@ jobs:
           cache: pnpm
           cache-dependency-path: site/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
       - run: pnpm run build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agentd-site
+          path: site/dist/
+          if-no-files-found: error
 
   design:
     runs-on: ubuntu-latest

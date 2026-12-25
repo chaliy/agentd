@@ -15,6 +15,8 @@ pnpm --dir site run dev
 
 Astro and Nimbus generate static files in `site/dist`. Serve that directory
 at the root of https://agentd.chaliy.name with directory indexes enabled.
+The CI site job uploads the verified `agentd-site` archive. Extract it at the
+web root, preserving the directories and serving MP4 files as `video/mp4`.
 Building and checking the site requires no hosting credentials.
 
 The site components and build scripts adapt the

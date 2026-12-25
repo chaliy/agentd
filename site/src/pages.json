@@ -1,8 +1,13 @@
 [
   {
+    "slug": "install",
+    "title": "Install agentd",
+    "description": "Start a local server with Homebrew, Docker, a prebuilt binary or a source build."
+  },
+  {
     "slug": "quickstart",
-    "title": "Quickstart",
-    "description": "Start agentd locally, in Docker, or on Kubernetes, push a model key and agent, run a session, and read the event stream."
+    "title": "Run your first agent",
+    "description": "Send a message, restart agentd and continue the same conversation. Try it without a model key."
   },
   {
     "slug": "concepts",

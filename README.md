@@ -5,49 +5,54 @@
 <h1 align="center">agentd</h1>
 
 <p align="center">
-  Durable agent sessions powered by Everruns Core.<br>
+  <strong>Postgres for agents.</strong> Install one server. Run agents from any app.<br>
   <a href="https://agentd.chaliy.name/">Docs</a> ·
+  <a href="docs/install.md">Install</a> ·
   <a href="docs/quickstart.md">Quickstart</a> ·
   <a href="docs/api.md">HTTP API</a> ·
   <a href="knowledge/index.md">Design decisions</a> ·
   <a href="verifiers/README.md">Verifiers</a>
 </p>
 
-Push an agent definition, start a session and follow its events over HTTP.
-Your application owns users, permissions and billing. `agentd` stores the
-conversation, files and databases, runs turns, and recovers interrupted work.
+Run `agentd` alongside your application the way you run Postgres. Your app
+sends messages over HTTP and saves a session ID. The server calls models,
+coordinates tools and keeps the conversation, files and execution history
+on disk. Restart your app or the server and pick up the same session.
 
-Start with one process on a laptop. For higher availability, replicate a cell
-across machines. Add cells for more sessions or executors for more concurrent
-turns. The Rust library lets you register your own providers and native tools
-alongside the standard CLI.
+You bring the model and decide who can use each agent. One process on a
+laptop is enough to start. There is no PostgreSQL dependency.
 
-## Run a turn without an API key
+## Install and run
 
-Install [rustup](https://rustup.rs/), a C/C++ toolchain, CMake, pkg-config
-and Python 3.11+. The first build downloads the pinned Everruns source and
-compiles the model drivers and sandbox integrations.
+### Homebrew
 
-```sh
-git clone https://github.com/chaliy/agentd.git
-cd agentd
-cargo build --locked
-python3 verifiers/standalone.py
-```
-
-This starts a private local server with a temporary key, sends a prompt to
-a simulated model, verifies the usage stream, then restarts the server and
-reads the reply from disk. It removes the test data on exit.
-
-To keep a server running for development, use a separate data directory.
+For Apple Silicon and Linux (x86-64 or ARM64).
 
 ```sh
-target/debug/agentd serve --dev --data ./agentd-data
+brew tap chaliy/agentd https://github.com/chaliy/agentd.git
+brew install chaliy/agentd/agentd
+agentd serve --dev --data ./agentd-data
 ```
 
 Development mode accepts unauthenticated loopback requests and can import
-provider keys from your environment. Keep the port private. Follow the
-[quickstart](docs/quickstart.md) to push your first agent.
+provider credentials from your shell. Keep it private.
+
+### Docker
+
+```sh
+export AGENTD_API_KEY="$(openssl rand -hex 24)"
+docker run -d --name agentd -p 127.0.0.1:7700:7700 \
+  -e AGENTD_API_KEYS="app:$AGENTD_API_KEY" -v agentd-data:/data \
+  ghcr.io/chaliy/agentd:0.1.0
+```
+
+Keep the same shell for Docker requests. For Homebrew, open a second terminal.
+Check the server with `curl -fsS http://127.0.0.1:7700/health`.
+
+**[Run your first agent](docs/quickstart.md)** with a built-in simulator.
+Send a message, restart the server and read the reply using the same ID.
+No provider account required. See [installation](docs/install.md) for supported
+platforms, downloads, Compose and source builds.
 
 ## Pick an integration
 
@@ -83,8 +88,8 @@ This is an independent copy of [the standalone Everruns runtime](https://github.
 under the [MIT license](LICENSE). The package, library and binary are named
 `agentd`. The engine, contracts, capabilities, integrations and drivers are
 pinned together in [Cargo.toml](Cargo.toml). Everruns still uses its in-tree
-implementation. The referenced container images and Helm chart come from
-Everruns.
+implementation. The standalone image comes from this repository. The Kubernetes
+helper uses the upstream Everruns Helm chart.
 
 See [Contributing](CONTRIBUTING.md) for checks and the [OKF bundle](knowledge/index.md)
 for the reasoning behind the runtime.

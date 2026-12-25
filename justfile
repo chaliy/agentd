@@ -19,6 +19,7 @@ test:
 smoke:
     cargo build --locked --bin agentd
     python3 verifiers/standalone.py
+    python3 verifiers/quickstart.py
 
 examples:
     cargo build --locked --example replay

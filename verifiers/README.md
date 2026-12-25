@@ -5,6 +5,8 @@ Run from the repository root. A failed assertion or missing prerequisite returns
 | Command | Evidence | Limit |
 | --- | --- | --- |
 | `python3 verifiers/layout.py` | Checks subsystem directories, module discovery and direct dependency rules | Literal Rust paths only |
+| `python3 verifiers/quickstart.py` | Runs the published Bash snippets across a restart, with and without authentication | Requires a local debug binary, Bash, jq and curl |
+| `bash verifiers/image.sh IMAGE` | Verifies default command, authentication and recovery after container replacement | Requires Docker, jq, curl and OpenSSL |
 | `just examples` | Exercises Python client tools, fixture repair and order changes against a fresh daemon | Scripted model responses |
 | `python3 verifiers/boundary.py` | Checks package identity, Everruns pins, hosted features, dependency graph and product-specific calls | Static guard, no network execution |
 | `bash verifiers/control-plane.sh` | Checks outbound control-plane paths stay in the link module | Literal Rust paths only |

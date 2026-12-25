@@ -4,8 +4,23 @@ import Header from "../components/Header.astro";
 import "../styles/home.css";
 
 import pages from "../pages.json";
+import guide from "../../../docs/install.md?raw";
 
 const documents = pages.map(({ slug, title, description }) => [title, description, `/${slug}/`]);
+
+// Keep the copy buttons identical to the commands tested in the install guide.
+function commands(name: string) {
+  const block = guide.split(`## ${name}\n`)[1]?.split("```sh\n")[1]?.split("\n```")[0];
+  if (!block) throw new Error(`Missing install instructions for ${name}`);
+  return block;
+}
+
+const installs = [
+  { name: "Homebrew", code: commands("Homebrew"),
+    note: "Local development only. Keep this terminal open and use a second one for requests." },
+  { name: "Docker", code: commands("Docker"),
+    note: "Keep this shell open for requests. The named volume holds your sessions." },
+];
 
 const head = [{
   tag: "script" as const,
@@ -14,7 +29,7 @@ const head = [{
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
     name: "agentd",
-    description: "A Rust runtime for durable agent sessions powered by Everruns Core.",
+    description: "Postgres for agents. Run agents over HTTP and keep conversations, files and execution history on your own server.",
     codeRepository: "https://github.com/chaliy/agentd",
     programmingLanguage: "Rust",
     license: "https://opensource.org/license/mit",
@@ -24,8 +39,8 @@ const head = [{
 ---
 
 <BaseLayout
-  title="agentd — durable agent sessions"
-  description="A Rust runtime for durable agent sessions powered by Everruns Core."
+  title="agentd — Postgres for agents"
+  description="Postgres for agents. Run agents over HTTP and keep conversations, files and execution history on your own server."
   markdownUrl="/index.md"
   head={head}
 >
@@ -34,27 +49,51 @@ const head = [{
 
     <main id="main-content" class="project-index">
       <section class="project-heading" aria-labelledby="project-title">
-        <div>
-          <h1 id="project-title">agentd</h1>
-          <p>Durable agent sessions with Everruns Core</p>
+        <div class="intro">
+          <span class="kicker">agentd / Open source · MIT</span>
+          <h1 id="project-title">Postgres for agents.</h1>
+          <p>Install one server. Run agents from any app over HTTP. Keep the session ID and pick up the conversation after a restart.</p>
+          <nav class="start-links" aria-label="Get started">
+            <a href="/quickstart/">Run your first agent <span aria-hidden="true">→</span></a>
+            <a href="/install/">All install options</a>
+          </nav>
         </div>
-        <dl class="project-facts">
-          <div><dt>Interface</dt><dd>HTTP · Rust</dd></div>
-          <div><dt>Language</dt><dd>Rust</dd></div>
-          <div><dt>License</dt><dd>MIT</dd></div>
-        </dl>
+        <div class="installer">
+          <div class="commands">
+            <div class="command-bar" role="group" aria-label="Install method">
+              {installs.map(({ name }, i) => (
+                <button type="button" data-method={i} aria-pressed={i === 0}>{name}</button>
+              ))}
+              <button type="button" class="copy-command" aria-live="polite">Copy</button>
+            </div>
+            {installs.map(({ code, note }, i) => (
+              <div data-instructions hidden={i !== 0}>
+                <pre><code>{code}</code></pre>
+                <p>{note}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section class="project-summary" aria-labelledby="summary-title">
-        <h2 id="summary-title">Runtime</h2>
+        <h2 id="summary-title">What the server owns</h2>
         <div>
-          <p>
-            Give an agent a durable session over HTTP. The gateway routes messages
-            to the cell that owns the session. Executors run turns with Everruns Core
-            and commit each step so another executor can resume after a failure.
-            Start locally with a simulated provider, then connect your own models and tools.
-          </p>
+          <p>Register an agent once. Start a session for each conversation. Your app handles users and permissions. The server calls models, coordinates tools and saves messages, files and execution history on disk.</p>
+          <p class="status-note">Built on Everruns Core. No PostgreSQL installation or provider account is needed to <a href="/quickstart/">try the simulator</a>.</p>
         </div>
+      </section>
+
+      <section class="project-summary" aria-labelledby="demo-title">
+        <div>
+          <h2 id="demo-title">Watch a coding agent</h2>
+          <p class="demo-description">A failing test, a one-line edit and a passing rerun. The model is scripted. The tools run locally.</p>
+          <a href="/examples/coding-agent/">Run this example →</a>
+        </div>
+        <video controls muted playsinline preload="metadata" width="1280" height="720"
+          aria-label="Coding agent fixes a free shipping threshold" src="/docs-assets/coding-agent.mp4#t=0.1">
+          <a href="/docs-assets/coding-agent.mp4">Download the recording</a>
+        </video>
       </section>
 
       <section class="project-documents" aria-labelledby="documents-title">
@@ -91,4 +130,26 @@ const head = [{
       </nav>
     </footer>
   </div>
+<script>
+  const methods = document.querySelectorAll<HTMLButtonElement>("[data-method]");
+  const panels = document.querySelectorAll<HTMLElement>("[data-instructions]");
+  const copy = document.querySelector<HTMLButtonElement>(".copy-command")!;
+  methods.forEach((button, index) => {
+    button.onclick = () => {
+      methods.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
+      panels.forEach((panel, i) => panel.hidden = i !== index);
+      copy.textContent = "Copy";
+    };
+  });
+  copy.onclick = async () => {
+    const code = document.querySelector<HTMLElement>("[data-instructions]:not([hidden]) code")!;
+    try {
+      await navigator.clipboard.writeText(code.textContent ?? "");
+      copy.textContent = "Copied";
+    } catch {
+      window.getSelection()?.selectAllChildren(code);
+      copy.textContent = "Selected";
+    }
+  };
+</script>
 </BaseLayout>

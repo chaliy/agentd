@@ -4,7 +4,8 @@ This page covers what `agentd` guarantees about your sessions and data, what
 each failure mode costs, how to monitor a cluster with Prometheus, and how to
 run point-in-time restores.
 
-One container image (`ghcr.io/everruns/agentd`) runs every role:
+The [standalone image](install.md) runs the gateway, executor and cell node.
+The Everruns Platform also provides an edge role.
 
 | Role | Does | Keeps state |
 | --- | --- | --- |
@@ -159,8 +160,8 @@ agentd inspect --url https://agentd.example.com --api-key "$AGENTD_API_KEY" shar
 agentd inspect --url https://agentd.example.com --api-key "$AGENTD_API_KEY" session <session-id>
 
 # Or inside Docker Compose
-docker compose exec agentd /app/agentd inspect shards
-docker compose exec agentd /app/agentd inspect session <session-id>
+docker compose exec -e AGENTD_API_KEY agentd agentd inspect shards
+docker compose exec -e AGENTD_API_KEY agentd agentd inspect session <session-id>
 ```
 
 ## Restore
@@ -187,7 +188,8 @@ For standalone `agentd serve`, pass its own data directory to
 directory aside and pass that path with `--survivor` to both commands.
 The rebuild saves the local address that startup will reuse.
 
-**One-node shard after disk loss** (into a fresh empty `/data` volume):
+**One-node shard after disk loss** in a split deployment with separate
+`agentd` and `executor` services and a fresh empty `/data` volume
 
 ```bash
 docker compose stop agentd executor

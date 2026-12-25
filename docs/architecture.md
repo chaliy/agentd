@@ -1,11 +1,12 @@
 # Architecture
 
-`agentd` stores your AI agents' sessions (conversation history, workspace files,
-and SQLite databases) and runs their model and tool turns reliably, even when
-machines crash or restart. Think of it as a database and job runner built
-specifically for AI agents.
+Think of agentd as **Postgres for agents**. Your application connects to a
+long-running server and keeps an identifier for the work it owns. With
+agentd that identifier is a session ID. The server stores the session and
+runs the next turn, even if a different application process sends the next
+message. The protocol is HTTP. No Postgres server or SQL driver is required.
 
-You can use `agentd` in two ways:
+There are two common ways to run it.
 
 - **Standalone**, as the backend behind your own application. Push agent
   definitions and model keys in, create sessions tagged with your own labels,
@@ -20,7 +21,7 @@ You can use `agentd` in two ways:
   routing is its `edge` role.
 
 For standalone deployments, one binary (`agentd`) and one container image
-(`ghcr.io/everruns/agentd`) run every role, from a single local process to a
+(`ghcr.io/chaliy/agentd`) run every role, from a single local process to a
 multi-cell cluster. Your application can supply its own MCP services and
 capability catalog; the generic runtime contains no Platform catalog or
 embedded Platform documentation.

@@ -16,52 +16,44 @@
 
 .project-heading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(24rem, 0.9fr);
-  gap: 3rem;
-  align-items: end;
-  padding-bottom: 2rem;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  gap: 2rem;
+  align-items: center;
+  padding-block: 1.5rem 3rem;
   border-bottom: 1px solid var(--nb-border-strong);
 }
 
-.project-heading h1 {
-  margin: 0;
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  font-weight: 650;
-  letter-spacing: -0.05em;
-  line-height: 1;
-}
-
-.project-heading p {
-  margin: 0.65rem 0 0;
+.kicker, .section-heading span {
+  font: 0.74rem var(--nb-font-mono);
   color: var(--nb-muted-foreground);
-  font-size: 0.95rem;
-}
-
-.project-facts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 0;
-}
-
-.project-facts div {
-  padding-left: 1rem;
-  border-left: 1px solid var(--nb-border);
-}
-
-.project-facts dt,
-.section-heading span {
-  color: var(--nb-muted-foreground);
-  font-family: var(--nb-font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.project-facts dd {
-  margin: 0.35rem 0 0;
-  font-size: 0.82rem;
-  font-weight: 600;
+.project-heading h1 {
+  margin: 1rem 0;
+  font-size: clamp(2.65rem, 5.5vw, 4rem);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  line-height: 1.02;
 }
+
+.intro p { line-height: 1.6; }
+.start-links { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.start-links a, .project-summary a { font-size: 0.88rem; text-underline-offset: 0.22rem; text-decoration: underline; }
+.start-links a:first-child { background: var(--nb-primary); color: var(--nb-primary-foreground); padding: 0.72rem 1rem; border-radius: 0.45rem; text-decoration: none; }
+.installer { min-width: 0; }
+.commands { background: #0b1629; color: #ecf2fe; border-radius: 0.85rem; }
+.command-bar { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid #304663; padding-inline: 1.25rem; }
+.command-bar button { font: 0.82rem var(--nb-font-mono); color: #bac9df; cursor: pointer; padding-block: 1rem; border-bottom: 2px solid transparent; }
+.command-bar button[aria-pressed="true"] { border-bottom-color: #70ead0; color: #70ead0; }
+.command-bar button:hover { color: white; }
+.copy-command { margin-inline-start: auto; }
+.commands pre { margin: 0; padding: 1.4rem 1.25rem; font: 0.81rem/1.85 var(--nb-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.commands p { padding: 0 1.25rem 1.25rem; color: #bac9df; font-size: 0.84rem; line-height: 1.5; }
+.project-summary video { width: 100%; height: auto; border-radius: 0.6rem; }
+.project-summary p.demo-description { font-size: 0.88rem; margin-block: 0.8rem; }
 
 .project-summary,
 .source-row {
@@ -201,10 +193,7 @@
     gap: 1.5rem;
   }
 
-  .project-facts {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
+  .command-bar { gap: 0.8rem; }
 
   .document-list a {
     grid-template-columns: 1fr auto;

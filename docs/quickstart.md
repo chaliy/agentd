@@ -1,100 +1,65 @@
-# Quickstart
+# Run your first agent
 
-This guide starts a standalone `agentd` server, pushes a model key and an agent
-definition, runs a session, and reads back the event and usage stream.
+[Install and start agentd](install.md), then follow one conversation through
+a server restart. This example uses the built-in simulator, `curl` and `jq`.
+It makes no external model calls. With Docker, keep the terminal where you
+set `AGENTD_API_KEY`. With `serve --dev`, open another terminal and leave
+that variable unset.
 
-For auth, TLS, per-customer namespaces, secret sources, S3 storage, and
-high-availability clusters, continue to [Production & HA](production.md).
-Every endpoint is listed in the [HTTP API reference](api.md).
+## 1. Register an agent
 
-## 1. Start agentd
-
-`agentd serve` runs everything in one process: a gateway on port 7700, one
-single-node cell to store sessions, and an executor to run turns.
-
-### Build the local binary
-
-Install Rust with rustup, a C/C++ toolchain, CMake, pkg-config and Python 3.
-From a terminal, build the pinned source and start a local server.
+Define a small shell function to send JSON to the local server. It adds the
+API key for authenticated installs.
 
 ```bash
-git clone https://github.com/chaliy/agentd.git
-cd agentd
-cargo build --locked
-target/debug/agentd serve --dev --data ./agentd-data
-```
-
-Development mode listens on loopback without authentication and can import
-provider credentials from your environment. Use a clean shell for the
-simulation and keep this port private.
-
-### Try a turn without a provider key
-
-In a second terminal in the repository, register the built-in simulator,
-push an agent and send a prompt.
-
-```bash
-curl -fsS http://127.0.0.1:7700/health
-curl -fsS -X PUT http://127.0.0.1:7700/v1/secrets/sim \
-  -H 'content-type: application/json' \
+api() {
+  local path="$1"
+  shift
+  curl -fsS -H 'Content-Type: application/json' \
+    -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" \
+    "http://127.0.0.1:7700$path" "$@"
+}
+api /health
+api /v1/secrets/sim -X PUT \
   -d '{"value":"unused","bind":{"model":"Sim","provider_type":"llmsim"}}'
-curl -fsS -X PUT http://127.0.0.1:7700/v1/agents/demo \
-  -H 'content-type: application/json' \
-  -d '{"name":"demo","instructions":"Answer.","model":{"provider":"Sim","model":"llmsim-default"}}'
-export PATH="$PWD/target/debug:$PATH"
-agentd run demo "ping"
+api /v1/agents/demo -X PUT \
+  -d '{"name":"demo","instructions":"Answer briefly.","model":{"provider":"Sim","model":"llmsim-default"}}'
 ```
 
-Look for a simulated LLM response. For a repeatable test that also verifies
-authentication and recovery on a separate port, run
-`python3 verifiers/standalone.py`. Continue to step 2 to connect a real model.
+The first push creates revision 1. The simulator accepts a placeholder
+credential. Your application can reuse the same agent for many users.
 
-### Alternative deployments
-
-The following Compose and Helm examples use images published by Everruns.
-They run upstream builds. To test changes in this checkout, use the local binary above.
-
-#### Docker Compose
-
-Create an API key (`id:secret`, secret at least 24 characters) and start the
-official Compose file:
+## 2. Start a conversation
 
 ```bash
-mkdir -p keys && printf 'app:%s\n' "$(openssl rand -hex 24)" > keys/api-keys
-curl -fsSLO https://raw.githubusercontent.com/chaliy/agentd/main/infra/agentd/compose.yaml
-docker compose up -d
-export AGENTD_KEY="$(cut -d: -f2 keys/api-keys)"
-curl -fsS http://localhost:7700/health
+SESSION=$(api /v1/sessions -d '{"agent_id":"demo"}' | jq -er .id)
+echo "$SESSION"
+api "/v1/sessions/$SESSION/messages?wait=true" -d '{"text":"ping"}' | jq
 ```
 
-Send the secret in `Authorization: Bearer <secret>` on each call. If you used
-`serve --dev` above, omit the `Authorization` header.
+Look for `"status": "completed"` and a simulated response. Keep the session
+ID. In an app, store it against the signed-in user's conversation and
+check ownership before forwarding each request.
 
-#### Kubernetes
+## 3. Restart and read the reply
 
-`agentd k8s up` deploys the official `agentd` Helm chart (requires `kubectl`
-and `helm`). In a terminal it asks which context to use, whether to run one pod
-or a high-availability cluster, S3 details for HA, and whether to copy provider
-keys from your shell. Pass `--yes` to skip prompts and use the current context:
+For a native install, stop the server with Ctrl-C and repeat the same
+`agentd serve` command with the same data directory. For Docker, run
+`docker restart agentd`. After the health check succeeds, return to the
+terminal that still has the `SESSION` variable.
 
 ```bash
-agentd k8s up
-agentd k8s port-forward &
-export AGENTD_URL=http://127.0.0.1:7700 AGENTD_KEY="$(agentd k8s key)"
+api "/v1/sessions/$SESSION/messages" | jq
+api "/v1/sessions/$SESSION/messages?wait=true" -d '{"text":"continue"}' | jq
 ```
 
-Re-run `agentd k8s up` anytime to update flags (`--store`,
-`--slots`, `--memory-budget-mb`, `--set key=value`); existing keys never rotate
-unexpectedly. `agentd k8s status`, `logs`, `uninstall` (keeps the volume and
-keys), and `destroy` (deletes everything after confirmation) handle day-to-day
-lifecycle. Or install with Helm directly:
+The first request retrieves the prior exchange from disk. The second adds
+a turn to that same conversation. Starting a new session would give you a
+fresh history.
 
-```bash
-kubectl create secret generic agentd-keys --from-file=api-keys=keys/api-keys
-helm install agentd oci://ghcr.io/everruns/charts/agentd --set apiKeys.existingSecret=agentd-keys
-```
+## 4. Connect a real model
 
-## 2. Push a model key and an agent
+Model calls can incur charges. Use a model available to your account.
 
 A secret stores a sensitive value; binding it to a model provider tells `agentd`
 which key to use when calling that provider. Here we push a default OpenAI key
@@ -102,16 +67,16 @@ which key to use when calling that provider. Here we push a default OpenAI key
 you):
 
 ```bash
-curl -fsS -X PUT http://localhost:7700/v1/secrets/openai-key \
-  -H "Authorization: Bearer $AGENTD_KEY" -H 'content-type: application/json' \
+curl -fsS -X PUT http://127.0.0.1:7700/v1/secrets/openai-key \
+  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" -H 'content-type: application/json' \
   -d "{\"value\": \"$OPENAI_API_KEY\", \"bind\": {\"model\": \"openai\"}}"
 ```
 
 Next, push an [agent definition](https://everruns.com/docs/reference/agent-package/) under an id:
 
 ```bash
-curl -fsS -X PUT http://localhost:7700/v1/agents/helper \
-  -H "Authorization: Bearer $AGENTD_KEY" -H 'content-type: application/json' \
+curl -fsS -X PUT http://127.0.0.1:7700/v1/agents/helper \
+  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" -H 'content-type: application/json' \
   -d '{"name": "helper", "instructions": "Answer briefly.", "model": {"provider": "openai", "model": "gpt-6.2-sol"}}'
 ```
 
@@ -120,17 +85,20 @@ again is a no-op (`"changed": false`); pushing an edit creates the next
 revision. Invalid definitions are rejected immediately (`400`) instead of
 failing on the first turn.
 
+For the following CLI commands, install the native binary alongside the server.
+Docker users can skip ahead to [HTTP requests](#over-http).
+
 If you keep agents in git, put one `.json` or `.yaml` file per agent in a folder
 (the filename becomes the agent id) and sync the whole folder:
 
 ```bash
-agentd push ./agents --url http://localhost:7700 --api-key "$AGENTD_KEY"
+agentd push ./agents --url http://127.0.0.1:7700
 ```
 
 Add `--prune` to remove agents that no longer have a file. Sessions already in
 progress keep the revision they started with.
 
-## 3. Run a session
+## 5. Run the new agent
 
 ### From the CLI
 
@@ -139,8 +107,8 @@ until Ctrl-D. Both accept `--url`, `--api-key` (or `AGENTD_URL` and
 `AGENTD_API_KEY`), and repeated `--label name=value` flags:
 
 ```bash
-agentd run helper "What is agentd?" --label customer=c-42 --api-key "$AGENTD_KEY"
-agentd chat helper --label customer=c-42 --api-key "$AGENTD_KEY"
+agentd run helper "What is agentd?" --label customer=c-42
+agentd chat helper --label customer=c-42
 ```
 
 Pass `-` as the prompt to `agentd run` to read from stdin. `chat` prints the new
@@ -152,8 +120,8 @@ Create a session with whatever labels your app uses to organize sessions (for
 example, customer id or channel):
 
 ```bash
-SESSION=$(curl -fsS -X POST http://localhost:7700/v1/sessions \
-  -H "Authorization: Bearer $AGENTD_KEY" -H 'content-type: application/json' \
+SESSION=$(curl -fsS -X POST http://127.0.0.1:7700/v1/sessions \
+  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" -H 'content-type: application/json' \
   -d '{"agent_id": "helper", "labels": {"customer": "c-42", "channel": "web"}}' \
   | jq -r .id)
 ```
@@ -162,8 +130,8 @@ Send a message. `?wait=true` blocks until the turn finishes; omit it to return
 immediately while the turn runs in the background:
 
 ```bash
-curl -fsS -X POST "http://localhost:7700/v1/sessions/$SESSION/messages?wait=true" \
-  -H "Authorization: Bearer $AGENTD_KEY" -H 'content-type: application/json' \
+curl -fsS -X POST "http://127.0.0.1:7700/v1/sessions/$SESSION/messages?wait=true" \
+  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" -H 'content-type: application/json' \
   -d '{"text": "What is agentd?"}'
 ```
 
@@ -178,7 +146,7 @@ for a single key, `DELETE` to remove it; missing keys return `404`, values are
 capped at 256 KiB). Session secrets stay on `/v1/sessions/{id}/secrets/{name}`
 and are never returned through storage reads.
 
-## 4. Read the event stream
+## 6. Read the event stream
 
 Instead of polling every session one by one, your app can read `GET /v1/stream`:
 a single chronological feed of everything happening across `agentd` (session
@@ -187,8 +155,8 @@ changes). Every record includes its session's labels so you can filter by
 customer, channel, or event type:
 
 ```bash
-curl -fsS "http://localhost:7700/v1/stream?label=customer=c-42&wait=20" \
-  -H "Authorization: Bearer $AGENTD_KEY"
+curl -fsS "http://127.0.0.1:7700/v1/stream?label=customer=c-42&wait=20" \
+  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}"
 ```
 
 Each response returns `{"data": [...], "cursor": "..."}`. Pass the cursor back
@@ -205,7 +173,7 @@ cursor returns `410 Gone`.
 
 ## Next steps
 
-- [Examples](examples.md): complete walkthroughs for
+- [Examples](examples.md) include the [coding agent](examples/coding-agent.md),
   [Multi-tenant controller](examples/controller.md),
   [Client-side tools](examples/client-tools.md),
   and [Custom Rust binary](examples/custom-binary.md).
