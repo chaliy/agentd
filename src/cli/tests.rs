@@ -154,3 +154,18 @@ fn inline_push_requires_both_fields_and_never_allows_pruning() {
     assert!(parse(&[&flags[..], &["--prune"]].concat()).is_err());
     assert!(parse(&["--prune"]).is_ok());
 }
+
+#[test]
+fn local_workflow_leads_command_help() {
+    use clap::CommandFactory;
+
+    let help = Cli::command().render_help().to_string();
+    let commands: Vec<_> = help
+        .lines()
+        .skip_while(|line| *line != "Commands:")
+        .skip(1)
+        .take(5)
+        .filter_map(|line| line.split_whitespace().next())
+        .collect();
+    assert_eq!(commands, ["serve", "push", "run", "chat", "history"]);
+}

@@ -36,6 +36,7 @@ use crate::state::ShardId;
 use crate::types::NodeId;
 
 #[derive(Parser)]
+#[command(next_display_order = 100)]
 #[command(version, about = "Run agents and keep durable sessions over HTTP")]
 struct Cli {
     /// Operator-owned capability composition, loaded before serving work.
