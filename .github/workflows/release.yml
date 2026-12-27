@@ -42,6 +42,7 @@ jobs:
           python3 verifiers/standalone.py target/release/agentd
           mkdir dist package
           cp target/release/agentd LICENSE package/
+          if [ "$PLATFORM" = linux-amd64 ]; then cp openapi.json dist/; fi
           tar -C package -czf "dist/agentd-$PLATFORM.tar.gz" agentd LICENSE
       - name: Exercise and archive the native image
         if: runner.os == 'Linux'
@@ -76,9 +77,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum *.tar.gz > SHA256SUMS
+          sha256sum *.tar.gz openapi.json > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "agentd $GITHUB_REF_NAME" --generate-notes *.tar.gz SHA256SUMS
+            --title "agentd $GITHUB_REF_NAME" --generate-notes *.tar.gz openapi.json SHA256SUMS
       - name: Publish the tested multi-platform image
         env:
           GH_TOKEN: ${{ github.token }}
