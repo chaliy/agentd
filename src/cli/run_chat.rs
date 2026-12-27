@@ -10,13 +10,19 @@ use reqwest::{Client, Method};
 use serde_json::{Value, json};
 
 #[derive(Args)]
-pub struct ClientOptions {
+pub struct Connection {
     /// The standalone install's base URL.
     #[arg(long, env = "AGENTD_URL", default_value = "http://127.0.0.1:7700")]
-    url: String,
+    pub(super) url: String,
     /// An install API key; omitted for `serve --dev`.
-    #[arg(long, env = "AGENTD_API_KEY")]
-    api_key: Option<String>,
+    #[arg(long, env = "AGENTD_API_KEY", hide_env_values = true)]
+    pub(super) api_key: Option<String>,
+}
+
+#[derive(Args)]
+pub struct ClientOptions {
+    #[command(flatten)]
+    connection: Connection,
     /// Session label, `name=value` (repeatable; include the group label when configured).
     #[arg(long = "label")]
     labels: Vec<String>,
@@ -45,7 +51,7 @@ struct InstallClient {
 }
 
 impl InstallClient {
-    fn new(options: &ClientOptions) -> Result<Self> {
+    fn new(options: &Connection) -> Result<Self> {
         let url = options.url.trim_end_matches('/').to_owned();
         anyhow::ensure!(
             url.starts_with("http://") || url.starts_with("https://"),
@@ -61,13 +67,17 @@ impl InstallClient {
     }
 
     async fn post(&self, path: &str, body: Value) -> Result<Value> {
-        let mut request = self
+        let request = self
             .http
             .request(Method::POST, format!("{}{path}", self.url));
+        self.send(request.json(&body)).await
+    }
+
+    async fn send(&self, mut request: reqwest::RequestBuilder) -> Result<Value> {
         if let Some(key) = &self.api_key {
             request = request.bearer_auth(key);
         }
-        let response = request.json(&body).send().await?;
+        let response = request.send().await?;
         let status = response.status();
         if !status.is_success() {
             let reason = everruns_contracts::http_body::error_text(response).await;
@@ -134,6 +144,30 @@ fn answer_text(reply: &Value) -> String {
     parts.join("\n")
 }
 
+pub async fn history(session: &str, connection: Connection) -> Result<()> {
+    anyhow::ensure!(
+        crate::install::valid_name(session) && !matches!(session, "." | ".."),
+        "invalid session id"
+    );
+    let client = InstallClient::new(&connection)?;
+    let url = format!("{}/v1/sessions/{session}/messages", client.url);
+    let reply = client.send(client.http.get(url)).await?;
+    let messages = reply["data"]
+        .as_array()
+        .context("agentd returned no message list")?;
+    for message in messages {
+        let role = message["role"].as_str().unwrap_or("unknown");
+        for part in message["content"].as_array().into_iter().flatten() {
+            if part["type"] == "text"
+                && let Some(text) = part["text"].as_str()
+            {
+                println!("{role}: {text}");
+            }
+        }
+    }
+    Ok(())
+}
+
 pub async fn run(agent: &str, prompt: &str, options: ClientOptions) -> Result<()> {
     let prompt = if prompt == "-" {
         let mut text = String::new();
@@ -143,7 +177,7 @@ pub async fn run(agent: &str, prompt: &str, options: ClientOptions) -> Result<()
         prompt.to_owned()
     };
     anyhow::ensure!(!prompt.trim().is_empty(), "prompt is empty");
-    let client = InstallClient::new(&options)?;
+    let client = InstallClient::new(&options.connection)?;
     let session = client.create(agent, &options).await?;
     let answer = client.say(&session, &prompt).await?;
     println!("{answer}");
@@ -151,7 +185,7 @@ pub async fn run(agent: &str, prompt: &str, options: ClientOptions) -> Result<()
 }
 
 pub async fn chat(agent: &str, options: ClientOptions) -> Result<()> {
-    let client = InstallClient::new(&options)?;
+    let client = InstallClient::new(&options.connection)?;
     let session = client.create(agent, &options).await?;
     eprintln!("Session {session}. Ctrl-D to leave.");
     let stdin = io::stdin();
@@ -234,11 +268,13 @@ mod tests {
         let addr = listener.local_addr()?;
         let server = tokio::spawn(async move { axum::serve(listener, app).await });
         let options = ClientOptions {
-            url: format!("http://{addr}"),
-            api_key: Some("test-key".into()),
+            connection: Connection {
+                url: format!("http://{addr}"),
+                api_key: Some("test-key".into()),
+            },
             labels: vec!["org=one".into()],
         };
-        let client = InstallClient::new(&options)?;
+        let client = InstallClient::new(&options.connection)?;
         let session = client.create("helper", &options).await?;
         assert_eq!(session, "session_123");
         assert_eq!(client.say(&session, "hello").await?, "world");
