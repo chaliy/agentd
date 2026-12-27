@@ -8,7 +8,12 @@ Give the agent a failing test and just enough access to fix the comparison.
 
 ## Let a model decide
 
-Start a dedicated local daemon with `cargo run --locked -- serve --dev`.
+Start a dedicated local daemon from the repository root.
+
+```sh
+agentd serve --dev --data ./coding-data
+```
+
 In another terminal set `OPENAI_API_KEY` and run from the repository root.
 
 ```sh
@@ -20,6 +25,13 @@ and a model that supports tools. The [client](../../examples/client.py)
 registers the provider key with the daemon. Calls can incur charges and
 send fixture source and test output to the provider. For remote execution,
 try the [Daytona sandbox](daytona.md).
+
+Look for this edit followed by a passing test run.
+
+```diff
+-     return cents > 5000
++     return cents >= 5000
+```
 
 ## Follow the repair
 

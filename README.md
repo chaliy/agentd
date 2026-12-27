@@ -72,19 +72,25 @@ For an existing cluster, see [Deploy on Kubernetes](docs/kubernetes.md).
 
 ## Run a packaged agent
 
-From a checkout with Python 3.11+ and agentd installed, export the key for
-one provider and choose one command. Live requests may incur charges.
+From a checkout with Python 3.11+ and agentd installed, export
+`OPENROUTER_API_KEY` via your secret manager. This command starts its own
+temporary server and sends one billable question to Muse Ember.
 
 ```sh
-python3 examples/demo.py --provider ember   # OPENROUTER_API_KEY
-python3 examples/demo.py --provider openai  # OPENAI_API_KEY
-python3 examples/demo.py --provider claude  # ANTHROPIC_API_KEY
+python3 examples/demo.py --provider ember
 ```
 
-The [demo](docs/examples/demo.md) starts a private daemon, submits a
-[bike shop agent](examples/demo/agent.json) and asks whether Monday works
-for a repair. [View the Python code](examples/demo.py). From source use
-`just demo ember`. For a simulated reply use `python3 examples/demo.py --offline`.
+Illustrative reply to “Can I drop off my bike on Monday?”
+
+```text
+Agent: We're closed on Monday. Tuesday works.
+```
+
+Use `--provider openai` for GPT-6 Luna or `--provider claude` for Claude
+Sonnet 5.6. Use `--offline` for a simulated reply. See the
+[provider setup](docs/examples/demo.md), [client](examples/demo.py) and
+[agent package](examples/demo/agent.json). To keep the conversation on
+disk, use the [CLI or HTTP quickstart](docs/quickstart.md).
 
 ## Pick an integration
 

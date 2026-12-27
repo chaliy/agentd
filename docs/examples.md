@@ -1,31 +1,39 @@
 # Examples
 
-These runnable examples show the main ways applications embed or talk to `agentd`
-with no control plane, database, or separate UI:
+Start with the [packaged agent](examples/demo.md). All commands in these guides run from the [repository root](https://github.com/chaliy/agentd) unless stated otherwise. Live model and Daytona calls can incur charges.
 
-| Example | Code | Language | What it demonstrates |
-| --- | --- | --- | --- |
-| [Packaged agent](examples/demo.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/demo.py) | Python SDK | Start a private daemon, push a JSON agent and ask Muse Ember, OpenAI or Claude. |
-| [Blood HTTP client](examples/blood.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/blood/main.blood) | Blood | Create a bike shop session and decode a completed turn using the native HTTP client. |
-| [Shared session](examples/multiuser.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/multiuser.py) | Python SDK | Give two members the same history and reject a third user. |
-| [Daytona coding agent](examples/daytona.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/daytona/app.py) | Python + Daytona | Repair and test a fixture in a disposable sandbox with a tool-capable model. |
-| [Coding agent](examples/coding-agent.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/coding-agent/app.py) | Python (stdlib) | Inspect source, reproduce a failing test, edit a comparison and verify the fix. |
-| [Multi-tenant controller](examples/controller.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-standalone/controller.py) | Python (stdlib) | Push model keys and agents from JSON files, give each customer a namespace, label sessions, aggregate cost from `/v1/stream`, and close a namespace over its limit. |
-| [Client-side tools](examples/client-tools.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-client-tools/app.py) | Python (stdlib) | Keep private business data inside your app. Declare `client_side` tools on an agent, watch for `tool.call_requested` events, run the tool locally, and resume turns via `/tool-results`. |
-| [Custom Rust binary](examples/custom-binary.md) | [GitHub ↗](https://github.com/chaliy/agentd/tree/main/examples/agentd-assistant) | Rust | Embed `agentd` as a library with `StandardHost` so custom model providers and native tools live inside your own binary across `serve`, `node`, and `executor`. |
+## Run a conversation
 
-For your first run, [choose a model and key](examples/demo.md), then use
-`python3 examples/demo.py --provider ember` from the checkout with agentd
-installed. Use `just examples` for offline checks with scripted responses.
+- **[Packaged agent](examples/demo.md)** · [View code ↗](https://github.com/chaliy/agentd/blob/main/examples/demo.py) —
+  Start a temporary daemon and ask about opening hours.
 
-## Which pattern should you pick?
+- **[Blood HTTP client](examples/blood.md)** · [View code ↗](https://github.com/chaliy/agentd/blob/main/examples/blood/main.blood) —
+  Call the HTTP API from a compiled client.
 
-- **Start with [Multi-tenant controller](examples/controller.md)** if your
-  backend speaks HTTP in any language and you want `agentd` to own sessions,
-  retries, and spend enforcement while your app owns users and billing.
-- **Add [Client-side tools](examples/client-tools.md)** when agents need to
-  read or mutate state inside your app without exposing internal databases or
-  credentials to `agentd`.
-- **Use [Custom Rust binary](examples/custom-binary.md)** if you are
-  already writing Rust and want to ship one self-contained daemon with built-in
-  tools and provider credentials compiled into your host.
+- **[Shared session](examples/multiuser.md)** · [View code ↗](https://github.com/chaliy/agentd/blob/main/examples/multiuser.py) —
+  Let two users share one conversation and deny access to a third.
+
+## Build a coding agent
+
+- **[Daytona coding agent](examples/daytona.md)** · [View code ↗](https://github.com/chaliy/agentd/blob/main/examples/daytona/app.py) —
+  Repair a failing test in a disposable remote sandbox.
+
+- **[Coding agent](examples/coding-agent.md)** · [View code ↗](https://github.com/chaliy/agentd/blob/main/examples/coding-agent/app.py) —
+  Run tests and edit a local copy of a Python checkout function.
+
+## Connect your application
+
+- **[Multi-tenant controller](examples/controller.md)** · [View code ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-standalone/controller.py) —
+  Track usage and enforce spending limits per customer.
+
+- **[Client-side tools](examples/client-tools.md)** · [View code ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-client-tools/app.py) —
+  Look up an order and update its address inside your app.
+
+- **[Custom Rust binary](examples/custom-binary.md)** · [View code ↗](https://github.com/chaliy/agentd/tree/main/examples/agentd-assistant) —
+  Embed a provider and a native clock tool in your own binary.
+
+## Check the examples locally
+
+Use `just examples` with Rust and Python 3.11+ to run the offline checks.
+They use a real daemon, scripted model replies and a local Daytona test
+adapter. No model or sandbox keys are required.

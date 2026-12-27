@@ -6,7 +6,9 @@ Run from the repository root. A failed assertion or missing prerequisite returns
 | --- | --- | --- |
 | `just check-okf` | Checks immediate indexes, metadata, links and date order against the [contract](../knowledge/knowledge-contract.md) | CI also requires upstream okf-lint |
 | `python3 verifiers/layout.py` | Checks subsystem directories, module discovery and direct dependency rules | Literal Rust paths only |
-| `python3 verifiers/quickstart.py` | Runs the published Bash snippets across a restart, with and without authentication | Requires a local debug binary, Bash, jq and curl |
+| `just check-chart` | Renders the packaged chart for single-pod and HA installs and rejects unsafe configurations | Helm and PyYAML |
+| `python3 site/check_layout.py` | Switches quickstart providers and clients, checks narrow screens and verifies Compose copy | Built docs, Python Playwright and Chromium or Chrome |
+| `python3 verifiers/quickstart.py` | Checks model names and exercises registration, conversation and history after restart with and without authentication | Requires a local debug binary, Bash, jq and curl |
 | `bash verifiers/image.sh IMAGE` | Verifies default command, authentication and recovery after container replacement | Requires Docker, jq, curl and OpenSSL |
 | `just examples` | Package submission, shared-room permissions, local repair, sandbox adapter cleanup and order changes | Simulated models and a local Daytona substitute |
 | `python3 verifiers/api_contract.py` | Validates OpenAPI 3.1 and the demo exchange with the debug binary | Install `openapi-spec-validator==0.9.0` first |

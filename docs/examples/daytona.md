@@ -25,6 +25,13 @@ python examples/daytona/app.py --provider claude
 Replace `claude` with `openai` or `ember` to change providers.
 For a completely local run use the [local coding example](coding-agent.md).
 
+A successful run prints the final file after the tests pass.
+
+```text
+Verified shipping.py: def free_shipping(cents):
+    return cents >= 5000
+```
+
 ## Follow the tools
 
 The Python app starts a private daemon, registers [coding.json](../../examples/coding-agent/coding.json)

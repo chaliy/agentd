@@ -1,11 +1,10 @@
 # Custom Rust Binary
 
-> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/tree/main/examples/agentd-assistant)** · `examples/agentd-assistant`
+> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-assistant/main.rs)** · `examples/agentd-assistant`
 
 This example compiles `agentd` directly into your own Rust binary using
-`agentd::cli::run` and `StandardHost`. Your model provider credentials
-and native Rust tools stay inside the binary, and every `agentd` subcommand
-(`serve`, `node`, `executor`, `gateway`) runs with your custom host.
+`agentd::cli::run` and `StandardHost`. The server reads credentials
+from its environment when it starts. The CLI client never needs the model key.
 
 ## What it does
 
@@ -14,70 +13,27 @@ and native Rust tools stay inside the binary, and every `agentd` subcommand
 3. Hands CLI dispatch to `agentd::cli::run(...)`, exposing the full
    `agentd` HTTP API and cluster roles.
 
-## The complete Rust program
+## Run the custom host
 
-```rust
-use everruns::OpenAI;
-use everruns::prelude::*;
-use agentd::StandardHost;
-use serde_json::{Value, json};
+From the repository root, export `OPENAI_API_KEY` in the server shell.
+The [Rust program](../../examples/agentd-assistant/main.rs) registers the
+provider and the `utc_now` tool before it starts serving requests.
 
-fn clock() -> FunctionTool {
-    FunctionTool::new(
-        "utc_now",
-        "The current UTC time in Unix seconds.",
-        json!({ "type": "object", "properties": {} }),
-        |_args: Value| async move {
-            let secs = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map_err(|error| error.to_string())?
-                .as_secs();
-            Ok::<_, String>(json!({ "unix_seconds": secs }))
-        },
-    )
-}
-
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
-    let openai = OpenAI::from_env().map_err(|error| anyhow::anyhow!("OPENAI_API_KEY: {error}"))?;
-    agentd::cli::run(
-        StandardHost::new()
-            .provider("openai", move |model| {
-                Some(Model::new(model, openai.clone()))
-            })
-            .tool(clock),
-    )
-    .await
-}
+```sh
+cargo run --locked --example assistant -- serve --dev --data ./assistant-data
 ```
 
-## Run it
+In another terminal, use the installed CLI to push the two example agents
+and ask the assistant for the time. This sends a billable request to OpenAI.
 
-Start the custom daemon in development mode:
-
-```bash
-export OPENAI_API_KEY=...
-cargo run --example assistant -- serve --dev --data ./assistant-data
+```sh
+agentd push examples/agentd-assistant/agents
+agentd run assistant "What time is it in Kyiv? Use utc_now."
 ```
 
-In another terminal, push the assistant agent and ask a question that triggers
-the built-in `utc_now` tool:
-
-```bash
-curl -fsS -X PUT http://localhost:7700/v1/agents/assistant \
-  -H 'content-type: application/json' \
-  -d @examples/agentd-assistant/agents/assistant.json
-
-SESSION=$(curl -fsS -X POST http://localhost:7700/v1/sessions \
-  -H 'content-type: application/json' \
-  -d '{"agent_id": "assistant"}' | jq -r .id)
-
-curl -fsS -X POST "http://localhost:7700/v1/sessions/$SESSION/messages?wait=true" \
-  -H 'content-type: application/json' \
-  -d '{"text": "What time is it in Kyiv?"}'
-```
-
-Inspect the binary's built-in tools at any time with `GET /v1/tools`.
+Expect an answer with the current local time in Kyiv. To confirm that the
+server registered the clock independently of the model’s answer, run
+`curl -fsS http://127.0.0.1:7700/v1/tools` and look for `utc_now`.
 
 ## Scaling the custom binary
 

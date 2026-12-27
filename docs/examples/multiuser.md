@@ -20,6 +20,12 @@ It attempts a read and a write as Eve and fails if either succeeds. The
 membership checks run in the application. Use `--offline` instead of
 `--provider claude` to repeat them with simulated replies.
 
+A successful run ends with a line like this.
+
+```text
+Shared session session_… verified. Eve denied read and write.
+```
+
 ## What belongs in the backend
 
 - Derive each principal from an authenticated request. The example substitutes

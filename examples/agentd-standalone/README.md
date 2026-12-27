@@ -1,70 +1,24 @@
-# agentd on its own: a controller
+# Track usage for two customers
 
-agentd as the backend of your own app. `controller.py` is the app: it owns
-customers, keys and limits, and uses agentd to keep sessions and run turns.
+[controller.py](controller.py) routes each question through a triage agent
+and a support agent. It uses a separate namespace for each customer and
+binds the same OpenAI key in both.
 
-Each customer gets a namespace with its own OpenAI key and the agents in
-`agents/`. The controller runs a short conversation per customer through two
-agents (`triage` labels the question, `support` answers it), then reads the
-stream for the cost of each customer's turns and closes the namespace of any
-customer over its spend limit.
+Start a dedicated development server. Each run reopens the demo namespaces
+and can close them after checking usage.
 
-## Run it
-
-Start an install. With the `agentd` binary from a release, for development:
-
-```bash
-agentd serve --dev --data ./agentd-data
+```sh
+agentd serve --dev --data ./controller-data
 ```
 
-Or from this repository: `cargo run -p agentd -- serve --dev`.
+In a second terminal set `OPENAI_API_KEY` and run from the repository root.
+The example starts four billable turns.
 
-Then, standard library Python only:
-
-```bash
-export OPENAI_API_KEY=...
+```sh
 python3 examples/agentd-standalone/controller.py
 ```
 
-Against an install with API keys, set `AGENTD_URL` and `AGENTD_API_KEY`.
-Docker: `docker compose -f infra/agentd/compose.yaml up -d`
-(see the compose file for the key file it reads).
-
-Expected output: each agent's revision, then per customer the question, its
-topic and the answer, then each customer's cost:
-
-```text
-acme agent support: revision 1
-acme agent triage: revision 1
-globex agent support: revision 1
-globex agent triage: revision 1
-
-[acme] (repair) My rear brake squeaks. How long would a repair take?
-  -> Repairs take two working days. ...
-
-[globex] (opening-hours) Are you open on Mondays?
-  -> We're closed on Mondays; we're open Tuesday to Saturday, 10:00 to 18:00.
-
-acme: $0.0007 spent of $0.50 (open)
-globex: $0.0006 spent of $0.50 (open)
-```
-
-Running it again pushes the same agents (their revisions stay) and adds to
-each customer's spend.
-
-## What it shows
-
-- Namespaces: each customer's own agents, keys and sessions; a session sees
-  only its namespace's.
-- Model keys pushed as secrets and bound to a provider; agents name only the
-  provider. `PUT /v1/namespaces/{ns}/agents/{agent}/secrets/{name}` or
-  `/v1/sessions/{session}/secrets/{name}` would give one agent or one session
-  its own key.
-- Spend limits are the controller's: it reads cost from the stream and closes
-  a namespace (`{"open": false}`) to stop its turns.
-- Labels: `topic` is set from the triage agent's answer, and every stream
-  record about the session carries it.
-- The stream (`GET /v1/stream?type=Usage`): one ordered feed of everything,
-  read with a cursor.
-
-The full guide is [Run agents with agentd](https://agentd.chaliy.name/quickstart/).
+Look for a topic, reply and spend total for both `acme` and `globex`.
+The controller checks its $0.50 limit **after** the calls. For the model
+settings see [agents](agents/). The [walkthrough](../../docs/examples/controller.md)
+shows how to read the results.

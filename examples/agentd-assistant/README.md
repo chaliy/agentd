@@ -1,38 +1,21 @@
-# agentd in your own binary
+# Give an agent a native clock tool
 
-agentd as a library: `main.rs` builds an agentd binary with an OpenAI
-provider and a tool of its own, `utc_now`, both running inside the binary.
-Agents name the tool; the binary answers it, so the definition only
-describes it.
+[main.rs](main.rs) embeds agentd in a Rust binary and registers an OpenAI
+provider and the `utc_now` tool. From the repository root with Rust and
+the agentd CLI installed, set `OPENAI_API_KEY` in the server shell and run
 
-## Run it
-
-```bash
-export OPENAI_API_KEY=...
-cargo run --example assistant -- serve --dev --data ./assistant-data
+```sh
+cargo run --locked --example assistant -- serve --dev --data ./assistant-data
 ```
 
-The binary takes every `agentd` command (`serve`, `node`, `executor`, ...)
-because it calls `agentd::cli::run` with its own host. In another
-terminal:
+In a second terminal, register [both agents](agents/) and ask for the time.
+The request can incur model charges.
 
-```bash
-curl -s -X PUT localhost:7700/v1/agents/assistant -H 'content-type: application/json' \
-  -d @examples/agentd-assistant/agents/assistant.json
-SESSION=$(curl -s -X POST localhost:7700/v1/sessions -H 'content-type: application/json' \
-  -d '{"agent_id": "assistant"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
-curl -s -X POST "localhost:7700/v1/sessions/$SESSION/messages?wait=true" \
-  -H 'content-type: application/json' -d '{"text": "What time is it in Kyiv?"}'
-curl -s "localhost:7700/v1/sessions/$SESSION/messages"
+```sh
+agentd push examples/agentd-assistant/agents
+agentd run assistant "What time is it in Kyiv? Use utc_now."
 ```
 
-The agent calls `utc_now`, the binary answers it, and the agent replies with
-the time. `GET /v1/tools` lists the tools the binary offers.
-`agents/reviewer.json` is a second agent with no tools; push it the same way.
-
-## What it shows
-
-- `StandardHost::new().provider(...).tool(...)`: model providers and tools
-  that live in your binary, with credentials that never leave it.
-- One binary for every agentd role, so your host runs the same in
-  development (`serve --dev`) and in a cluster.
+Expect a time in Kyiv. Check `GET /v1/tools` for the clock registration.
+See the [walkthrough](../../docs/examples/custom-binary.md) for how the
+provider and native tool run in the same process.

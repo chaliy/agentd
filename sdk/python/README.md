@@ -4,19 +4,33 @@ A synchronous, standard-library client for standalone agentd. Install from a
 checkout with `python3 -m pip install ./sdk/python` (Python 3.10+). This client
 is distributed as source. It has no dependency on the hosted Everruns SDK.
 
-Against a private daemon with the [demo agent](../../examples/demo/agent.json)
-and its provider already registered, run the following on your backend.
+Follow the [quickstart](../../docs/quickstart.md) through registration
+to create the `demo` agent. From the client shell, run this Python code.
+The URL defaults to the local daemon. A live model can incur charges.
 
 ```python
 import os
 from agentd import Client
 
-client = Client(os.environ["AGENTD_URL"], os.environ["AGENTD_API_KEY"])
-sid = client.create_session("bike-shop")
-turn = client.send(sid, "When can I bring in my bike?")
-if turn["status"] == "completed":
-    print(turn["messages"])
-print(client.messages(sid))
+client = Client(
+    os.getenv("AGENTD_URL", "http://127.0.0.1:7700"),
+    os.getenv("AGENTD_API_KEY"),
+)
+sid = client.create_session("demo")
+turn = client.send(sid, "Can I bring my bike on Monday?")
+print(sid, turn["status"])
+for message in client.messages(sid):
+    for part in message["content"]:
+        if part["type"] == "text":
+            print(message["role"], part["text"])
+```
+
+With the offline quickstart, expect the following shape.
+
+```text
+session_… completed
+user Can I bring my bike on Monday?
+agent Hello! I'm a simulated LLM response.
 ```
 
 Use `client.push(definition)` to publish a parsed JSON agent. The return value
