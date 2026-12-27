@@ -214,8 +214,13 @@ body {
 	background-attachment: fixed;
 }
 
-.nb-brand-mark {
-	filter: none;
+.nb-brand-dark,
+[data-mode="dark"] .nb-brand-light {
+	display: none;
+}
+
+[data-mode="dark"] .nb-brand-dark {
+	display: block;
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -31,6 +31,11 @@ class Page(HTMLParser):
 pages = {"/" + str(p.relative_to(ROOT)).removesuffix("index.html"): Page(p)
          for p in ROOT.rglob("index.html")}
 errors = []
+repo = ROOT.parents[1]
+for icon in [repo / "favicon.ico", *repo.glob("logo*.svg"), *repo.glob("logo*.png")]:
+    published = ROOT / icon.name
+    if not published.is_file() or published.read_bytes() != icon.read_bytes():
+        errors.append(f"missing or outdated icon {icon.name}")
 docs = ROOT.parents[1] / "docs"
 sources = {str(p.relative_to(docs).with_suffix("")) for p in docs.rglob("*.md")}
 catalog = [item["slug"] for item in json.loads((ROOT.parent / "src/pages.json").read_text())]

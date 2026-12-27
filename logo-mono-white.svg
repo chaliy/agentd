@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 560 560" role="img">
+  <title>agentd</title>
+  <desc>Ghost Daemon, a floating ghost with curved horns and a sweeping tail.</desc>
+  <path fill="#fff" d="M113 181C72 135 108 69 161 54C138 89 144 114 170 130L152 181Z"/>
+  <path fill="#fff" fill-rule="evenodd" d="
+    M84 276C84 178 155 106 247 106C327 106 382 160 382 232
+    C382 280 350 301 350 335C350 366 373 376 410 383
+    C479 396 498 462 470 508C462 451 413 438 341 457
+    C207 493 84 414 84 276Z
+    M153 218a20 20 0 0 1 40 0v45a20 20 0 0 1-40 0Z
+    M222 218a20 20 0 0 1 40 0v45a20 20 0 0 1-40 0Z"/>
+  <path fill="#fff" d="M347 54C367 90 351 115 315 137C284 156 349 210 374 186C427 136 395 65 347 54Z"/>
+</svg>

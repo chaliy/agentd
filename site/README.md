@@ -19,6 +19,10 @@ The CI site job uploads the verified `agentd-site` archive. Extract it at the
 web root, preserving the directories and serving MP4 files as `video/mp4`.
 Building and checking the site requires no hosting credentials.
 
+The README and site share the Ghost Daemon icons at the repository root.
+The links in `site/public/` publish the original SVG, PNG and ICO files.
+`just docs` checks the built files against those originals.
+
 The site components and build scripts adapt the
 [Svit documentation site](https://github.com/everruns/svit/tree/9d8f9d0c509b278572d549f541ead904109a3039/site)
 under its [MIT license](LICENSE).

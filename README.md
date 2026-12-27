@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/logo.svg" width="90" height="90" alt="">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo-dark.svg">
+    <img src="logo.svg" width="112" height="112" alt="agentd Ghost Daemon">
+  </picture>
 </p>
 
 <h1 align="center">agentd</h1>

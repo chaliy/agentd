@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" role="img">
-  <title>agentd</title>
-  <desc>A little daemon with curved horns and two bright eyes behind a visor.</desc>
-  <rect width="64" height="64" rx="14" fill="#0a1636"/>
-  <path fill="#ffca18" d="M11 26C11 23 8 22 8 18C8 14 11 11 15 8Q16.5 7 16 9C15 14 15 18 21 18L21 26ZM53 26C53 23 56 22 56 18C56 14 53 11 49 8Q47.5 7 48 9C49 14 49 18 43 18L43 26Z"/>
-  <path fill="#fff" fill-rule="evenodd" d="M9 31A13 13 0 0 1 22 18H42A13 13 0 0 1 55 31V42A8 8 0 0 1 47 50H46V54Q46 56 44 56H40Q38 56 38 54V50H26V54Q26 56 24 56H20Q18 56 18 54V50H17A8 8 0 0 1 9 42Z M20 26H44A8 8 0 0 1 44 42H20A8 8 0 0 1 20 26Z"/>
-  <g fill="#ffca18">
-    <rect x="22" y="29" width="5" height="10" rx="2.5"/>
-    <rect x="37" y="29" width="5" height="10" rx="2.5"/>
-  </g>
-</svg>
+../../logo.svg
