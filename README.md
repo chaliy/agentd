@@ -57,17 +57,33 @@ Send a message, restart the server and read the reply using the same ID.
 No provider account required. See [installation](docs/install.md) for supported
 platforms, downloads, Compose and source builds.
 
+## Run a packaged agent
+
+From a checkout with Python 3.11+ and `agentd` installed, run
+
+```sh
+python3 examples/demo.py
+```
+
+The [demo](docs/examples/demo.md) starts its own private daemon, submits a
+[bike shop agent](examples/demo/agent.json), opens a session and prints the
+reply. Use `just demo` to build from source. The default simulator needs no
+keys. With `OPENAI_API_KEY` and `OPENAI_MODEL` set, add `--live` for a paid
+OpenAI call.
+
 ## Pick an integration
 
 | Goal | Example |
 | --- | --- |
-| Diagnose a failing test and verify a fix | [Coding agent](examples/coding-agent/) · [Video](docs/assets/coding-agent.mp4) |
+| Call the daemon from an application | [Python SDK](sdk/python/README.md) · [OpenAPI 3.1](openapi.json) |
+| Share a conversation with room members | [Multi-user session](docs/examples/multiuser.md) |
+| Diagnose a failing test and verify a fix | [Local coding agent](examples/coding-agent/) · [Daytona sandbox](docs/examples/daytona.md) |
 | Manage customers, sessions and usage over HTTP | [Python controller](examples/agentd-standalone/) |
-| Execute tools against private data in your app | [Python client tools](examples/agentd-client-tools/) · [Video](docs/assets/client-tools.mp4) |
+| Execute tools against private data in your app | [Python client tools](examples/agentd-client-tools/) |
 | Compile a provider and native tool into your own binary | [Rust host](examples/agentd-assistant/) |
 
-Both recordings use scripted model responses and real local tools. Run
-`just examples` to reproduce them without credentials.
+Run `just examples` for local checks without provider credentials.
+See the [75k verifier and results](docs/scale.md) for the limits of existing scale evidence.
 
 ## Read the design
 

@@ -32,13 +32,11 @@ The optional `monty` feature enables the Monty capability. Reserve
 Never include live credentials, customer logs or production snapshots in
 fixtures or bug reports. Use the simulator to reproduce issues where possible.
 
-## Record the examples
+## Check the examples
 
-Run `just examples` to build the offline host and verify both sessions.
-With Pillow, DejaVu Sans Mono and FFmpeg with libx264 installed, run
-`python3 scripts/record-examples.py` to capture fresh runs in `docs/assets`.
-It renders the successful commands' actual stdout with pauses for reading.
-The recordings contain no audio. Check the Markdown links with `just docs`.
+Run `just examples` for the package demo, room access checks, client tools
+and the local Daytona adapter tests. Use `just docs` to check the guides.
+Live provider and sandbox runs are opt-in and can incur charges.
 
 ## Release agentd
 

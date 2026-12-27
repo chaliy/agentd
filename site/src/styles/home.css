@@ -52,7 +52,7 @@
 .copy-command { margin-inline-start: auto; }
 .commands pre { margin: 0; padding: 1.4rem 1.25rem; font: 0.81rem/1.85 var(--nb-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .commands p { padding: 0 1.25rem 1.25rem; color: #bac9df; font-size: 0.84rem; line-height: 1.5; }
-.project-summary video { width: 100%; height: auto; border-radius: 0.6rem; }
+.project-summary .commands { margin-top: 1rem; }
 .project-summary p.demo-description { font-size: 0.88rem; margin-block: 0.8rem; }
 
 .project-summary,

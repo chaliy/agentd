@@ -16,8 +16,6 @@ leaves your app: `agentd` sees only the tool results your code chooses to return
    result back to `POST /v1/sessions/{session}/tool-results`.
 5. Lets `agentd` resume the turn and produce the final answer (`turn.completed`).
 
-[Watch the order session (MP4)](../assets/client-tools.mp4)
-
 ## Replay without credentials
 
 Run these commands from the repository root. The model is scripted. The
@@ -29,6 +27,7 @@ python3 examples/agentd-client-tools/app.py --replay
 ```
 
 ## Run with a live model
+Set `OPENAI_MODEL` to override the example model with one available to your account.
 
 Start a local `agentd` install:
 

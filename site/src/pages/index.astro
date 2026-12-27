@@ -85,15 +85,18 @@ const head = [{
       </section>
 
       <section class="project-summary" aria-labelledby="demo-title">
+        <h2 id="demo-title">Run a packaged agent</h2>
         <div>
-          <h2 id="demo-title">Watch a coding agent</h2>
-          <p class="demo-description">A failing test, a one-line edit and a passing rerun. The model is scripted. The tools run locally.</p>
-          <a href="/examples/coding-agent/">Run this example →</a>
+          <p>From the repository root with agentd and Python installed, start a private daemon, submit a bike shop agent and ask it a question.</p>
+          <div class="commands"><pre><code>python3 examples/demo.py</code></pre></div>
+          <p class="demo-description">The first reply is simulated. Use the live option to ask OpenAI about the shop’s opening hours.</p>
+          <nav class="start-links" aria-label="Examples">
+            <a href="/examples/demo/">Try the demo →</a>
+            <a href="/examples/daytona/">Code in Daytona</a>
+            <a href="/examples/multiuser/">Share a session</a>
+            <a href="/openapi.json">OpenAPI</a>
+          </nav>
         </div>
-        <video controls muted playsinline preload="metadata" width="1280" height="720"
-          aria-label="Coding agent fixes a free shipping threshold" src="/docs-assets/coding-agent.mp4#t=0.1">
-          <a href="/docs-assets/coding-agent.mp4">Download the recording</a>
-        </video>
       </section>
 
       <section class="project-documents" aria-labelledby="documents-title">

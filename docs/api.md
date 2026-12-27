@@ -1,5 +1,12 @@
 # HTTP API
 
+[Download OpenAPI 3.1 JSON](../openapi.json) · [Raw GitHub copy](https://raw.githubusercontent.com/chaliy/agentd/main/openapi.json) · [Python SDK](../sdk/python/README.md) · [Run a complete example](examples/demo.md)
+
+The spec covers the standalone application and controller routes described
+here. It focuses on agent registration, credentials, sessions, messages, tools,
+storage, inspection and streams. Internal cluster protocols and additional
+workspace, SQL, scheduling and task APIs are outside its scope.
+
 The HTTP API served by `agentd serve` (or `agentd gateway --install`). See the
 [Quickstart](quickstart.md) for a walkthrough and
 [Production & HA](production.md) for auth, TLS, and namespaces.

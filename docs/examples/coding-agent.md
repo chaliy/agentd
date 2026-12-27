@@ -4,9 +4,7 @@ A shop offers free shipping on orders of $50 or more. Its checkout uses
 `cents > 5000`, so an order of exactly $50 still incurs shipping.
 Give the agent a failing test and just enough access to fix the comparison.
 
-[Watch the coding session (MP4)](../assets/coding-agent.mp4)
-
-## Reproduce the recording
+## Run without credentials
 
 From the repository root, build the example host and run the Python client.
 
@@ -19,7 +17,7 @@ The [replay host](../../examples/replay.rs) scripts the model's tool requests
 and final answer. A fresh daemon runs the session on loopback. The client
 executes each tool locally and posts its result with the original call ID.
 The test failures, edit and passing test come from a real temporary checkout.
-The recording pauses between lines for readability.
+For remote execution, try the [Daytona sandbox](daytona.md).
 
 ## Follow the repair
 
@@ -34,6 +32,7 @@ The recording pauses between lines for readability.
    removed even if the session fails.
 
 ## Let a model decide
+Set `OPENAI_MODEL` to override the example model with one available to your account.
 
 Start a private development daemon with `cargo run --locked -- serve --dev`.
 In another terminal, export `OPENAI_API_KEY` and run

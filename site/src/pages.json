@@ -35,6 +35,21 @@
     "description": "Run a coding agent, build a controller, handle client tools or embed a custom Rust host."
   },
   {
+    "slug": "examples/demo",
+    "title": "Run a packaged agent",
+    "description": "Launch agentd and submit an Everruns JSON package with the Python SDK. Choose simulated replies or a real OpenAI call."
+  },
+  {
+    "slug": "examples/multiuser",
+    "title": "Multi-user sessions",
+    "description": "Share a session between two members and verify that a third user cannot read or write it."
+  },
+  {
+    "slug": "examples/daytona",
+    "title": "Daytona coding agent",
+    "description": "Reproduce a failure and verify a fix inside a disposable Daytona sandbox."
+  },
+  {
     "slug": "examples/controller",
     "title": "Multi-tenant Controller",
     "description": "Drive agentd from a Python backend with a namespace per customer, labeled sessions, usage from /v1/stream, and spend limits the controller enforces."
@@ -65,6 +80,11 @@
     "description": "What agentd promises about committed writes and tool side effects, failure costs for 1-node vs 3-node shards, Prometheus metrics, and point-in-time restore."
   },
   {
+    "slug": "scale",
+    "title": "75k verifier and results",
+    "description": "Inspect historical fleet measurements and reproduce the offline capacity checks."
+  },
+  {
     "slug": "fsd",
     "title": "File service (fsd) and fsdmount",
     "description": "How agentd's file service lets sandboxes mount a session's files at /workspace with the fsdmount FUSE client, and how to run, secure and troubleshoot it."
@@ -72,6 +92,6 @@
   {
     "slug": "api",
     "title": "HTTP API",
-    "description": "Every HTTP endpoint served by standalone agentd, with request shapes, query parameters, and responses."
+    "description": "Standalone application endpoints, request shapes, authentication and the OpenAPI 3.1 download."
   }
 ]

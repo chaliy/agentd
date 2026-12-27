@@ -7,8 +7,6 @@ app: a bike shop that keeps its orders to itself. The agent in
 call in the session's events, runs it against its own data, and posts the
 result. agentd then continues the turn with it.
 
-[Watch the order session (MP4)](../../docs/assets/client-tools.mp4)
-
 ## Replay without credentials
 
 Run these commands from the repository root. The model is scripted. The

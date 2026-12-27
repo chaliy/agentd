@@ -1,4 +1,6 @@
 # Run your first agent
+For a one-command run from a checkout, try the [packaged agent demo](examples/demo.md).
+It starts and stops a private server. Follow this guide to keep a session on disk.
 
 [Install and start agentd](install.md), then follow one conversation through
 a server restart. This example uses the built-in simulator, `curl` and `jq`.

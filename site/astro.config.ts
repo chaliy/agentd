@@ -30,8 +30,8 @@ const nimbusConfig = defineNimbusConfig({
     items: [
       "install", "quickstart",
       { label: "Design", collapsed: false, items: ["concepts", "architecture", "physical", "extensibility"] },
-      { label: "Build an app", collapsed: false, items: ["examples", "examples/controller", "examples/coding-agent", "examples/client-tools", "examples/custom-binary"] },
-      { label: "Operations", collapsed: false, items: ["production", "operations", "fsd"] },
+      { label: "Build an app", collapsed: false, items: ["examples", "examples/demo", "examples/multiuser", "examples/daytona", "examples/controller", "examples/coding-agent", "examples/client-tools", "examples/custom-binary"] },
+      { label: "Operations", collapsed: false, items: ["production", "operations", "scale", "fsd"] },
       "api",
     ],
   },
