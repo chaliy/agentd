@@ -57,3 +57,7 @@ async function rewriteSitemapLinks(directory) {
 }
 
 await rewriteSitemapLinks(dist);
+
+// Both Workers Builds and GitHub Actions check out the source before building.
+const { stdout: revision } = await execFile("git", ["rev-parse", "HEAD"], { cwd: repo });
+await writeFile(resolve(dist, "revision.txt"), revision.trim() + "\n");

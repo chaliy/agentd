@@ -27,7 +27,29 @@ The site components and build scripts adapt the
 [Svit documentation site](https://github.com/everruns/svit/tree/9d8f9d0c509b278572d549f541ead904109a3039/site)
 under its [MIT license](LICENSE).
 
-## Cloudflare Workers Builds
+## Publishing to Cloudflare
+
+Choose one publisher for the `agentd-site` Worker. A successful build or
+Wrangler dry run alone does not publish the site. Compare
+`https://agentd.chaliy.name/revision.txt` with `git rev-parse origin/main`
+to identify the production build.
+
+### GitHub Actions
+
+Use this path when the Worker has no active Git build trigger. In
+[Actions settings](https://github.com/chaliy/agentd/settings/secrets/actions)
+set the repository variable `CLOUDFLARE_ACCOUNT_ID` for the account that owns
+`chaliy.name` and the repository secret `CLOUDFLARE_API_TOKEN`. Scope the token
+to that account with Workers Scripts edit and to the `chaliy.name` zone with
+Zone read and Workers Routes edit. Keep credentials out of the checkout.
+
+Run [CI](https://github.com/chaliy/agentd/actions/workflows/ci.yml) on
+`main` once after configuration. Later pushes to `main` publish the checked
+build and compare the live revision and OpenAPI file with the local assets.
+Pull requests only build and validate. With no token, Actions leaves publishing
+to Cloudflare and records that fact in the job summary.
+
+### Cloudflare Workers Builds
 
 The [Worker configuration](wrangler.jsonc) serves only the files in `dist/`
 at `agentd.chaliy.name`. Cloudflare handles directory indexes, the static

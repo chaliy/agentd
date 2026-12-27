@@ -2,6 +2,8 @@
 
 ## 2026-12-27
 
+- Recorded [site publication ownership](foundations/upstream.md) and production revision checks.
+
 - Adopted the [maintenance contract](knowledge-contract.md) and domain indexes.
   Added the [HTTP boundary](protocols/http.md) and [client tool contract](protocols/client-tools.md).
 

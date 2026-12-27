@@ -40,3 +40,11 @@ can produce incompatible Rust types even when signatures look identical.
    [verification](../operations/testing.md). Preserve protocol fixtures from older writers.
 4. Review the pinned upstream Helm chart in [k8s.rs](../../src/cli/k8s.rs) separately.
    The local package version does not identify an Everruns chart release.
+
+## Site ownership
+
+The static site has one production publisher. The [site deployment guide](../../site/README.md)
+describes both the Cloudflare Git integration and the Actions fallback.
+Publishing a preview or an older branch to the production hostname would
+misrepresent the API. Restrict the Actions publisher to the main branch
+of this repository and check the revision served by the custom domain.
