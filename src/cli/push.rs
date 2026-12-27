@@ -71,7 +71,47 @@ pub async fn push(
     dir: &Path,
     prune: bool,
 ) -> anyhow::Result<Vec<Pushed>> {
-    let agents = read_dir(dir)?;
+    publish(url, api_key, read_dir(dir)?, prune).await
+}
+
+fn inline(id: &str, model: &str, instructions: &str) -> anyhow::Result<Value> {
+    anyhow::ensure!(
+        crate::install::valid_name(id) && !matches!(id, "." | ".."),
+        "invalid agent name"
+    );
+    anyhow::ensure!(
+        !instructions.trim().is_empty(),
+        "--instructions cannot be empty"
+    );
+    let (provider, name) = model
+        .split_once('/')
+        .filter(|(provider, name)| !provider.trim().is_empty() && !name.trim().is_empty())
+        .ok_or_else(|| {
+            anyhow::anyhow!("expected --model PROVIDER/MODEL, e.g. openai/gpt-6-luna")
+        })?;
+    Ok(serde_json::json!({
+        "name": id, "instructions": instructions,
+        "model": { "provider": provider, "model": name }
+    }))
+}
+
+pub(super) async fn push_inline(
+    url: &str,
+    api_key: Option<&str>,
+    id: &str,
+    model: &str,
+    instructions: &str,
+) -> anyhow::Result<Vec<Pushed>> {
+    let definition = inline(id, model, instructions)?;
+    publish(url, api_key, vec![(id.to_owned(), definition)], false).await
+}
+
+async fn publish(
+    url: &str,
+    api_key: Option<&str>,
+    agents: Vec<(String, Value)>,
+    prune: bool,
+) -> anyhow::Result<Vec<Pushed>> {
     let http = reqwest::Client::builder()
         .connect_timeout(std::time::Duration::from_secs(10))
         .read_timeout(std::time::Duration::from_secs(60))
@@ -132,6 +172,18 @@ pub async fn push(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn inline_preserves_model_paths_and_rejects_incomplete_definitions() {
+        let agent = inline("bike-shop", "openrouter/meta/muse-ember-1.1", "Hello").unwrap();
+        assert_eq!(agent["model"]["provider"], "openrouter");
+        assert_eq!(agent["model"]["model"], "meta/muse-ember-1.1");
+        for invalid in ["missing", "/model", "openai/"] {
+            assert!(inline("test", invalid, "hello").is_err());
+        }
+        assert!(inline("../test", "a/b", "hello").is_err());
+        assert!(inline("test", "a/b", " ").is_err());
+    }
 
     #[test]
     fn a_folder_of_json_and_yaml_reads_as_agents_by_file_name() {

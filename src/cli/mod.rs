@@ -36,6 +36,7 @@ use crate::state::ShardId;
 use crate::types::NodeId;
 
 #[derive(Parser)]
+#[command(next_display_order = 100)]
 #[command(version, about = "Run agents and keep durable sessions over HTTP")]
 struct Cli {
     /// Operator-owned capability composition, loaded before serving work.
@@ -294,15 +295,15 @@ enum Mode {
         #[command(flatten)]
         options: InstallOptions,
     },
-    /// Run a whole install in one process: a one-node shard, its executor
-    /// and the API on one port (`serve.rs`).
+    /// Start agentd. Use --dev on a private development machine.
+    #[command(display_order = 0)]
     Serve {
         /// Where the install keeps its state.
         #[arg(long, env = "AGENTD_DATA", default_value = ".agentd")]
         data: PathBuf,
         #[arg(long, env = "AGENTD_LISTEN", default_value = "127.0.0.1:7700")]
         listen: SocketAddr,
-        /// Localhost only, no auth: for development.
+        /// Allow local access without authentication and load provider keys from the environment.
         #[arg(long)]
         dev: bool,
         /// Turns run at once.
@@ -333,19 +334,36 @@ enum Mode {
     /// Transfer install ownership or recover it with the private fleet credential.
     #[command(subcommand)]
     Controller(crate::cluster::controller::Controller),
-    /// Push every agent file in a folder to an install (`push.rs`).
+    /// Register or update a named agent, or push a directory of JSON/YAML files.
+    #[command(
+        display_order = 1,
+        after_help = "Examples:\n  agentd push ./agents\n  agentd push helper --model openai/gpt-6-luna --instructions 'Answer briefly.'"
+    )]
     Push {
-        /// A folder of agent definitions, one `.json` or `.yaml` per agent.
-        dir: PathBuf,
-        #[arg(long, env = "AGENTD_URL", default_value = "http://127.0.0.1:7700")]
-        url: String,
-        #[arg(long, env = "AGENTD_API_KEY")]
-        api_key: Option<String>,
-        /// Delete the install's agents that have no file.
+        /// Agent name with --model and --instructions, otherwise a directory.
+        target: PathBuf,
+        /// Configured provider and model, e.g. openrouter/meta/muse-ember-1.1.
+        #[arg(long, requires = "instructions", conflicts_with = "prune")]
+        model: Option<String>,
+        /// System instructions for the agent. Replaces its entire definition.
+        #[arg(long, requires = "model")]
+        instructions: Option<String>,
+        #[command(flatten)]
+        connection: run_chat::Connection,
+        /// Delete agents missing from the directory.
         #[arg(long)]
         prune: bool,
     },
+    /// Print saved session text without calling a model.
+    #[command(display_order = 4)]
+    History {
+        /// Session ID printed by chat.
+        session: String,
+        #[command(flatten)]
+        connection: run_chat::Connection,
+    },
     /// Create a session for a pushed agent and run one prompt.
+    #[command(display_order = 2)]
     Run {
         /// A previously pushed agent id.
         agent: String,
@@ -355,6 +373,7 @@ enum Mode {
         client: crate::cli::run_chat::ClientOptions,
     },
     /// Create a session for a pushed agent and chat until EOF.
+    #[command(display_order = 3)]
     Chat {
         /// A previously pushed agent id.
         agent: String,
@@ -939,13 +958,29 @@ where
             served.shutdown().await;
             Ok(())
         }
+        Mode::History {
+            session,
+            connection,
+        } => run_chat::history(&session, connection).await,
         Mode::Push {
-            dir,
-            url,
-            api_key,
+            target,
+            model,
+            instructions,
+            connection,
             prune,
         } => {
-            let pushed = crate::push::push(&url, api_key.as_deref(), &dir, prune).await?;
+            let url = &connection.url;
+            let key = connection.api_key.as_deref();
+            let pushed = match (model, instructions) {
+                (Some(model), Some(instructions)) => {
+                    let id = target
+                        .to_str()
+                        .ok_or_else(|| anyhow::anyhow!("invalid agent name"))?;
+                    push::push_inline(url, key, id, &model, &instructions).await?
+                }
+                (None, None) => push::push(url, key, &target, prune).await?,
+                _ => anyhow::bail!("provide both --model and --instructions"),
+            };
             for p in &pushed {
                 println!("{:<10} {} (revision {})", p.outcome, p.id, p.revision);
             }
