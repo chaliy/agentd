@@ -50,7 +50,13 @@ jobs:
       - run: cargo build --release --locked --bin agentd
       - name: Exercise the release binary and archive it
         run: |
-          test "$(target/release/agentd --version)" = "agentd $VERSION"
+          target/release/agentd --version >version.txt 2>startup.log
+          cat startup.log >&2
+          test "$(cat version.txt)" = "agentd $VERSION"
+          if grep -F '<jemalloc>:' startup.log; then
+            echo "::error::jemalloc rejected the allocator configuration on $PLATFORM"
+            exit 1
+          fi
           python3 verifiers/standalone.py target/release/agentd
           mkdir dist package
           cp target/release/agentd LICENSE package/

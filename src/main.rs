@@ -14,11 +14,17 @@
 #[global_allocator]
 static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
+// The macOS build lacks jemalloc's background worker support. Even setting
+// background_thread:false can emit a startup warning there, so omit the key.
+#[cfg(target_os = "linux")]
+const MALLOC_OPTIONS: &[u8] = b"background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0\0";
+#[cfg(not(target_os = "linux"))]
+const MALLOC_OPTIONS: &[u8] = b"dirty_decay_ms:1000,muzzy_decay_ms:0\0";
+
 /// jemalloc's options (a C string; `_RJEM_MALLOC_CONF` overrides them).
 #[allow(non_upper_case_globals)]
 #[unsafe(export_name = "_rjem_malloc_conf")]
-pub static malloc_conf: Option<&u8> =
-    Some(&b"background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0\0"[0]);
+pub static malloc_conf: Option<&u8> = Some(&MALLOC_OPTIONS[0]);
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
