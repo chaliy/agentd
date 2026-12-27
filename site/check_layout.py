@@ -32,6 +32,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
                 route = "/" + path.relative_to(root).as_posix().removesuffix("index.html")
                 page.goto(origin + route)
                 page.evaluate("document.fonts.ready")
+                title = page.locator("h1")
+                assert title.count() == 1 and title.is_visible() and title.inner_text().strip(), route
                 overflow = page.evaluate("""() => [
                     document.documentElement, ...document.querySelectorAll('pre, pre code, pre .line, .nb-table-scroll')
                 ].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1)

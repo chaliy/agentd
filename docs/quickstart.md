@@ -1,14 +1,23 @@
 # Run your first agent
 
-Ask a bike shop whether you can drop off a bike on Monday. You’ll save its
-opening hours once, then start a conversation from the CLI or over HTTP.
+Build a bike shop assistant that answers questions about opening hours.
+Give it one instruction, “Open Tuesday to Saturday,” then ask if you can
+bring a bike on Monday. After you restart agentd, you’ll retrieve the
+conversation without asking the model again.
 
-[Start agentd](install.md) on your own machine. Use Bash, curl and jq in
-one client terminal throughout this guide. For Docker, keep the shell with
-`AGENTD_API_KEY`. For `serve --dev`, open a second terminal without that key.
+## Before you start
 
-Want to try one command from a checkout? The [Python demo](examples/demo.md)
-starts a temporary server and cleans up afterward.
+[Start a local server](install.md) if you haven’t already. Choose the
+terminal for this guide based on how you started agentd.
+
+- **Homebrew or `agentd serve --dev`** — Leave the server running. Open
+  a second terminal with `AGENTD_API_KEY` unset.
+- **Docker** — Stay in the terminal where you exported `AGENTD_API_KEY`.
+  You’ll need it to authenticate requests.
+
+Use Bash with `curl` and `jq`. Keep this terminal open so the commands
+share variables. When you reach registration, choose **CLI** if you have
+the `agentd` command or **HTTP** to use curl alone.
 
 ## Connect to the server
 
