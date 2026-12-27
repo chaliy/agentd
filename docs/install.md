@@ -4,6 +4,19 @@ Run one server for your applications. It listens on port 7700 and keeps
 sessions, files and execution history in a data directory. You can try
 it locally without a database, a provider key or an Everruns account.
 
+## Agent
+
+Paste this prompt into a coding agent with terminal access on the machine
+where you want to run agentd.
+
+```text
+Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
+```
+
+The [setup skill](../skills/agentd/SKILL.md) checks for an existing server
+before installing anything. On a fresh install it starts the daemon, sends
+a simulated turn and reads the saved message back. No provider key is needed.
+
 ## Homebrew
 
 On Apple Silicon or Linux (x86-64 or ARM64), add this repository as a

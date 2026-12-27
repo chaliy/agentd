@@ -27,6 +27,17 @@ laptop is enough to start. There is no PostgreSQL dependency.
 
 ## Install and run
 
+### With a coding agent
+
+Paste this into a coding agent with access to your terminal.
+
+```text
+Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
+```
+
+[Read the setup skill](skills/agentd/SKILL.md). Verification uses a local
+simulated reply and needs no model key.
+
 ### Homebrew
 
 For Apple Silicon and Linux (x86-64 or ARM64).

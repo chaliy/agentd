@@ -48,3 +48,9 @@ describes both the Cloudflare Git integration and the Actions fallback.
 Publishing a preview or an older branch to the production hostname would
 misrepresent the API. Restrict the Actions publisher to the main branch
 of this repository and check the revision served by the custom domain.
+
+The [installation guide](../../docs/install.md) owns the copyable setup prompt.
+Use the [repository skill](../../skills/agentd/SKILL.md) as its target so a new
+installation can proceed even when the docs domain is unavailable. The
+[site checks](../../site/check.py) compare the published skill with its source.
+Local verification uses a simulated turn to avoid consuming a provider budget.

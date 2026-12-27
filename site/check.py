@@ -32,6 +32,16 @@ pages = {"/" + str(p.relative_to(ROOT)).removesuffix("index.html"): Page(p)
          for p in ROOT.rglob("index.html")}
 errors = []
 repo = ROOT.parents[1]
+skill = repo / "skills/agentd/SKILL.md"
+published_skill = ROOT / "skill.md"
+if not published_skill.is_file() or published_skill.read_bytes() != skill.read_bytes():
+    errors.append("missing or outdated setup skill")
+guide = (repo / "docs/install.md").read_text()
+prompt = guide.split("## Agent\n", 1)[1].split("```text\n", 1)[1].split("\n```", 1)[0]
+if not prompt or "skills/agentd/SKILL.md" not in prompt or prompt not in (repo / "README.md").read_text():
+    errors.append("README and install guide must share the agent setup prompt")
+if prompt not in (ROOT / "index.html").read_text() or "/skill.md" not in pages["/"].urls:
+    errors.append("homepage is missing the setup prompt or skill link")
 for asset in [repo / "openapi.json", repo / "favicon.ico", *repo.glob("logo*.svg"), *repo.glob("logo*.png")]:
     published = ROOT / asset.name
     if not published.is_file() or published.read_bytes() != asset.read_bytes():

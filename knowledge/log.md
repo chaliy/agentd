@@ -2,6 +2,8 @@
 
 ## 2026-12-27
 
+- Documented [agent-assisted installation](foundations/upstream.md) and its provider-free verification.
+
 - Distinguished [live provider evidence](operations/testing.md) from automated example checks.
 
 - Recorded [site publication ownership](foundations/upstream.md) and production revision checks.
