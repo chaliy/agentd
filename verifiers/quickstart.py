@@ -21,7 +21,7 @@ def commands(section):
     return re.findall(r"```bash\n(.*?)```", body, re.S)
 
 
-CONNECT, = commands("Connect to the server")
+HEALTH, CONNECT = commands("Connect to the server")
 EMBER, OPENAI, CLAUDE, OFFLINE, BIND = commands("Choose one model")
 FILE, PUSH, PUT = commands("1. Register the agent")
 RUN, CHAT, CREATE, SEND = commands("2. Start a conversation")
@@ -82,6 +82,11 @@ def verify(dev):
                         time.sleep(0.2)
                 else:
                     raise TimeoutError("server did not start")
+                health = subprocess.check_output(
+                    ["bash", "-ec", HEALTH.replace("127.0.0.1:7700", address)], env=env, text=True,
+                )
+                if health.strip() != "ok":
+                    raise RuntimeError(f"unexpected health response {health!r}")
                 script = script.replace("127.0.0.1:7700", address)
                 output = subprocess.check_output(
                     ["bash", "-eo", "pipefail", "-c", script], cwd=directory,

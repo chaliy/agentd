@@ -1,28 +1,24 @@
 # Run your first agent
 
-Build a bike shop assistant that answers questions about opening hours.
-Give it one instruction, “Open Tuesday to Saturday,” then ask if you can
-bring a bike on Monday. After you restart agentd, you’ll retrieve the
-conversation without asking the model again.
-
-## Before you start
-
-[Start a local server](install.md) if you haven’t already. Choose the
-terminal for this guide based on how you started agentd.
-
-- **Homebrew or `agentd serve --dev`** — Leave the server running. Open
-  a second terminal with `AGENTD_API_KEY` unset.
-- **Docker** — Stay in the terminal where you exported `AGENTD_API_KEY`.
-  You’ll need it to authenticate requests.
-
-Use Bash with `curl` and `jq`. Keep this terminal open so the commands
-share variables. When you reach registration, choose **CLI** if you have
-the `agentd` command or **HTTP** to use curl alone.
-
 ## Connect to the server
 
-This helper adds the server address and authentication to each request.
-The server key grants access to agentd. Your provider key authorizes model calls.
+Check that agentd is listening on your machine.
+
+```bash
+curl -fsS http://127.0.0.1:7700/health
+```
+
+```text
+ok
+```
+
+If the connection fails, [start agentd](install.md) and try again.
+
+Run the remaining commands in one Bash terminal with `curl` and `jq`.
+For Docker, use the terminal where you exported `AGENTD_API_KEY`.
+For `agentd serve --dev`, use a second terminal with that variable unset.
+
+Define `api` once to send requests to agentd with your server key when set.
 
 ```bash
 api() {
@@ -32,10 +28,7 @@ api() {
     -H 'Content-Type: application/json' \
     -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" "$@"
 }
-api /health
 ```
-
-Expect `ok`. If the connection fails, check that agentd is still running.
 
 ## Choose one model
 
@@ -90,8 +83,8 @@ unset key
 
 ## 1. Register the agent
 
-Create a temporary folder for the agent definition. The file contains the
-shop’s instructions and model name. The key stays out of the file.
+Create a bike shop assistant named `demo`. Give it the shop’s opening
+hours so it can answer questions about drop-offs. The key stays on the server.
 
 ```bash
 agents=$(mktemp -d)
