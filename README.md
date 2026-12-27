@@ -68,6 +68,8 @@ Send a message, restart the server and read the reply using the same ID.
 See [installation](docs/install.md) for supported
 platforms, downloads, Compose and source builds.
 
+For an existing cluster, see [Deploy on Kubernetes](docs/kubernetes.md).
+
 ## Run a packaged agent
 
 From a checkout with Python 3.11+ and agentd installed, export the key for
@@ -121,7 +123,7 @@ This is an independent copy of [the standalone Everruns runtime](https://github.
 under the [MIT license](LICENSE). The package, library and binary are named
 `agentd`. The engine, contracts, capabilities, integrations and drivers are
 pinned together in [Cargo.toml](Cargo.toml). Everruns still uses its in-tree
-implementation. The standalone image comes from this repository. The Kubernetes
-helper uses the upstream Everruns Helm chart.
+implementation. This repository publishes both the container image and the
+[standalone Kubernetes chart](docs/kubernetes.md).
 
 See [Contributing](CONTRIBUTING.md) for development checks and design guidance.

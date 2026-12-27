@@ -80,6 +80,11 @@
     "description": "Configure agentd for production: per-customer namespaces, scoped secrets, named MCP services, auth, TLS, S3 storage, and multi-cell HA."
   },
   {
+    "slug": "kubernetes",
+    "title": "Kubernetes",
+    "description": "Run agentd as one pod or a replicated cluster with shared S3 storage. Connect to the API and manage the release."
+  },
+  {
     "slug": "operations",
     "title": "Guarantees & Operations",
     "description": "What agentd promises about committed writes and tool side effects, failure costs for 1-node vs 3-node shards, Prometheus metrics, and point-in-time restore."

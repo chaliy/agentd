@@ -182,28 +182,6 @@ A small deployment can skip the gateways: `agentd node --install` (or
 `/v1/stream` on its own listener, behind the fleet link token. Put a Service
 over the nodes and point your controller at it.
 
-On Kubernetes, `agentd k8s up --ha` deploys a 3-node HA cell with separate
-executors and gateways using the official Helm chart:
-
-```bash
-kubectl create namespace agentd
-kubectl -n agentd create secret generic s3 \
-  --from-literal=AWS_ACCESS_KEY_ID=... \
-  --from-literal=AWS_SECRET_ACCESS_KEY=... \
-  --from-literal=AWS_REGION=us-east-1
-agentd k8s up --ha \
-  --store s3://my-bucket/agentd \
-  --store-secret s3 \
-  --executors 2 \
-  --gateways 2
-```
-
-`--store-secret` mounts its keys into the pods' environment (add `AWS_ENDPOINT`
-and `AWS_ALLOW_HTTP=true` for S3-compatible stores such as SeaweedFS or MinIO).
-In HA mode, `--slots` applies per executor and `--memory-budget-mb` per cell
-node. Every HTTP route, API key, and CLI command stays identical to a single-pod
-setup.
-
-A Kubernetes deployment keeps its initial shape (one-pod vs `--ha`) from its
-first `up`: to switch from one pod to HA, deploy the HA cluster under a new
-`--name`.
+For Kubernetes, follow the [deployment guide](kubernetes.md) to choose between
+a single pod and an HA installation with shared object storage. In HA mode,
+`--slots` applies per executor and `--memory-budget-mb` per cell node.

@@ -97,16 +97,13 @@ What `agentd` does **not** promise:
 
 ## Choose a setup
 
-- **Keep the object store off the shard's machine.** The Compose default,
-  `file:///store` on a local volume, shares fate with the host. Set
-  `AGENTD_STORE=s3://bucket/prefix` (with `AWS_*` credentials); on the Platform
-  Helm chart, enabling [S3](https://everruns.com/docs/getting-started/kubernetes/#keep-files-in-s3)
-  wires `storage.s3` automatically.
+- **Keep the object store off the shard's machine.** Set
+  `AGENTD_STORE=s3://bucket/prefix` or configure the [Kubernetes chart](kubernetes.md)
+  with `store` and `storeEnvSecret`.
 - **Run three shard nodes to survive a lost node or disk** while retaining quorum.
-  Allow for leader election delays. Use `dataPlane.shard.nodes=3` in the Platform Helm chart or
-  `agentd k8s up --ha` for standalone installs, spread across three zones.
+  Spread the nodes across three zones and allow for leader election delays.
 - **Give shard nodes memory headroom.** Set container memory limits to roughly
-  1.5× `AGENTD_MEMORY_BUDGET_MB` (`dataPlane.shard.memoryBudgetMb`) so
+  1.5× `AGENTD_MEMORY_BUDGET_MB` (`ha.shard.memoryBudgetMb`) so
   snapshots have working room.
 - **Verify a new object store before relying on it:**
 
@@ -226,8 +223,7 @@ organizations untouched:
 agentd restore-org --org <org-id> --at 2026-11-22T14:00:00Z
 ```
 
-In the container image the binary is `/app/agentd-testnode`; Compose and Helm
-supply `AGENTD_TOPOLOGY` and `AGENTD_STORE`, which restore commands also read.
+In the standalone image the binary is `/usr/local/bin/agentd`. The HA chart sets `AGENTD_TOPOLOGY` and `AGENTD_STORE`, which restore commands also read.
 
 ## Moving from data plane v1
 

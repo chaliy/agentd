@@ -123,26 +123,8 @@ including `dp.key`, run `brew update && brew upgrade chaliy/agentd/agentd`,
 then restart with the same data directory. See [physical architecture](physical.md)
 for what the server stores there.
 
-## Kubernetes with the upstream Everruns chart
+## Kubernetes
 
-`agentd k8s up` deploys the official `agentd` Helm chart (requires `kubectl`
-and `helm`). In a terminal it asks which context to use, whether to run one pod
-or a high-availability cluster, S3 details for HA, and whether to copy provider
-keys from your shell. Pass `--yes` to skip prompts and use the current context:
-
-```bash
-agentd k8s up
-agentd k8s port-forward &
-export AGENTD_URL=http://127.0.0.1:7700 AGENTD_API_KEY="$(agentd k8s key)"
-```
-
-Re-run `agentd k8s up` anytime to update flags (`--store`,
-`--slots`, `--memory-budget-mb`, `--set key=value`); existing keys never rotate
-unexpectedly. `agentd k8s status`, `logs`, `uninstall` (keeps the volume and
-keys), and `destroy` (deletes everything after confirmation) handle day-to-day
-lifecycle. Or install with Helm directly:
-
-```bash
-kubectl create secret generic agentd-keys --from-file=api-keys=keys/api-keys
-helm install agentd oci://ghcr.io/everruns/charts/agentd --set apiKeys.existingSecret=agentd-keys
-```
+Already have a cluster? Follow the [Kubernetes guide](kubernetes.md) to run
+one pod with persistent storage or deploy a highly available cluster.
+Homebrew and Docker users can skip this step.
