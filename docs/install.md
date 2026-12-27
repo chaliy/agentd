@@ -44,7 +44,7 @@ network. The key goes in the Authorization header, without the `app:` prefix.
 export AGENTD_API_KEY="$(openssl rand -hex 24)"
 docker run -d --name agentd -p 127.0.0.1:7700:7700 \
   -e AGENTD_API_KEYS="app:$AGENTD_API_KEY" -v agentd-data:/data \
-  ghcr.io/chaliy/agentd:0.1.0
+  ghcr.io/chaliy/agentd:0.1.2
 ```
 
 Keep this shell open for the [HTTP quickstart](quickstart-http.md). Docker administrators
@@ -61,10 +61,10 @@ This example uses the GitHub CLI and verifies the file before loading it.
 ```sh
 arch=arm64
 file="agentd-image-linux-$arch.tar.gz"
-gh release download v0.1.0 -R chaliy/agentd -p "$file" -p SHA256SUMS &&
+gh release download v0.1.2 -R chaliy/agentd -p "$file" -p SHA256SUMS &&
 grep -F "  $file" SHA256SUMS | shasum -a 256 -c - &&
 docker load -i "$file" &&
-docker tag "ghcr.io/chaliy/agentd:0.1.0-$arch" ghcr.io/chaliy/agentd:0.1.0
+docker tag "ghcr.io/chaliy/agentd:0.1.2-$arch" ghcr.io/chaliy/agentd:0.1.2
 ```
 
 Run the Docker command above after loading the image.

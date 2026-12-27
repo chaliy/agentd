@@ -32,23 +32,15 @@ Use a separate namespace for an independent install.
 
 ## Start one pod
 
-With a CLI built from the current repository, run this command and select
-one pod. Decline the provider key import unless you want to copy keys from
-your shell into the cluster.
+Select one pod when prompted. Decline the provider key import unless you
+want to copy keys from your shell into the cluster.
 
 ```sh
 agentd k8s up
 ```
 
-**Using the published 0.1.0 CLI?** It predates the standalone chart.
-Use this command instead to select the matching chart and image explicitly.
-Keep both flags on subsequent `up` commands with that binary.
-
-```sh
-agentd k8s up \
-  --chart oci://ghcr.io/chaliy/charts/agentd \
-  --chart-version 0.1.0
-```
+The CLI selects the chart matching its version. If you have agentd 0.1.0,
+[upgrade the CLI](install.md) before deploying.
 
 The server writes sessions to its volume. A replacement pod can reopen
 that volume. Loss of the volume requires a backup for recovery.
@@ -66,8 +58,6 @@ intended prefix. Replace the example bucket and prefix below.
 
 ```sh
 agentd k8s up --ha \
-  --chart oci://ghcr.io/chaliy/charts/agentd \
-  --chart-version 0.1.0 \
   --store s3://my-bucket/agentd \
   --store-secret agentd-store
 ```
@@ -122,7 +112,7 @@ characters per secret. Keep the secret for authenticated requests.
 
 ```sh
 helm install agentd oci://ghcr.io/chaliy/charts/agentd \
-  --namespace agentd --version 0.1.0 \
+  --namespace agentd --version 0.1.2 \
   --set apiKeys.existingSecret=agentd-keys --wait
 kubectl -n agentd port-forward svc/agentd 7700:7700
 ```

@@ -121,10 +121,9 @@ Yes, we're open on Saturday.
 We're closed on Sunday.
 ```
 
-## Shortcuts in the source build
+## Register without a file and read saved messages
 
-These commands require a [build from main](install.md#build-from-source).
-Homebrew 0.1.0 supports steps 1–4 above.
+These commands require agentd 0.1.2 or later. Check with `agentd --version`.
 
 To skip the checkout in step 2, push the name, model and instructions directly.
 The first slash separates the provider from the model ID.

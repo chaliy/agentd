@@ -21,7 +21,7 @@
 
 services:
   agentd:
-    image: ghcr.io/chaliy/agentd:${AGENTD_TAG:-0.1.0}
+    image: ghcr.io/chaliy/agentd:${AGENTD_TAG:-0.1.2}
     command: ["serve", "--data", "/data", "--listen", "0.0.0.0:7700"]
     ports:
       - "127.0.0.1:${AGENTD_PORT:-7700}:7700"

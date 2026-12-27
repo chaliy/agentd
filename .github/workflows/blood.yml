@@ -35,7 +35,7 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -o pipefail
-          release=https://github.com/chaliy/agentd/releases/download/v0.1.0
+          release=https://github.com/chaliy/agentd/releases/download/v0.1.2
           file=agentd-linux-amd64.tar.gz
           curl -fsSLO "$release/$file"
           curl -fsSLO "$release/SHA256SUMS"

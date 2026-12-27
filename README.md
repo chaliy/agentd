@@ -57,7 +57,7 @@ provider credentials from your shell. Keep it private.
 export AGENTD_API_KEY="$(openssl rand -hex 24)"
 docker run -d --name agentd -p 127.0.0.1:7700:7700 \
   -e AGENTD_API_KEYS="app:$AGENTD_API_KEY" -v agentd-data:/data \
-  ghcr.io/chaliy/agentd:0.1.0
+  ghcr.io/chaliy/agentd:0.1.2
 ```
 
 Keep the same shell for Docker requests. For Homebrew, open a second terminal.
