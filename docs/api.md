@@ -8,7 +8,7 @@ storage, inspection and streams. Internal cluster protocols and additional
 workspace, SQL, scheduling and task APIs are outside its scope.
 
 The HTTP API served by `agentd serve` (or `agentd gateway --install`). See the
-[Quickstart](quickstart.md) for a walkthrough and
+[HTTP quickstart](quickstart-http.md) for a walkthrough and
 [Production & HA](production.md) for auth, TLS, and namespaces.
 
 Outside local `serve --dev`, every route except `/health` requires credentials: an API key or JWKS bearer

@@ -2,6 +2,8 @@
 
 ## 2026-12-27
 
+- Separated [CLI and HTTP walkthrough checks](operations/testing.md) and covered inline registration and history.
+
 - Moved [Helm packaging and version selection](foundations/upstream.md) into the standalone release.
 
 - Documented [agent-assisted installation](foundations/upstream.md) and its provider-free verification.

@@ -1,51 +1,64 @@
-"""Run the published Bash walkthrough with and without authentication."""
+"""Exercise the two quickstarts against isolated servers with simulated replies."""
 import json
 import os
 from pathlib import Path
 import re
 import runpy
 import secrets
+import shlex
 import socket
 import subprocess
 import tempfile
 import time
 from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = (ROOT / "docs/quickstart.md").read_text()
 
 
-def commands(section):
-    body = GUIDE.split(f"## {section}\n", 1)[1].split("\n## ", 1)[0]
-    return re.findall(r"```bash\n(.*?)```", body, re.S)
+HTTP = (ROOT / "docs/quickstart-http.md").read_text()
 
 
-HEALTH, CONNECT = commands("Connect to the server")
-EMBER, OPENAI, CLAUDE, OFFLINE, BIND = commands("Choose one model")
-FILE, PUSH, PUT = commands("1. Register the agent")
-RUN, CHAT, CREATE, SEND = commands("2. Start a conversation")
-RESUME, = commands("3. Read the conversation after a restart")
-FIRST_PROMPT = json.loads(re.findall(r"-d '([^']+)'", SEND)[-1])["text"]
+def blocks(page, language):
+    return re.findall(rf"```{language}\n(.*?)```", page, re.S)
+
+
+SERVE, MKDIR, PUSH, RUN, CHAT, *INLINE, HISTORY = blocks(GUIDE, "bash")
+FILES = blocks(GUIDE, "yaml")
+HEALTH, BIND, PUT, CREATE, SEND, RESUME = blocks(HTTP, "bash")
+PROMPT = json.loads(re.findall(r"--json '([^']+)'", SEND)[0])["text"]
 
 
 def check_models():
-    """Check shell selection against the demo defaults without calling a provider."""
     providers = runpy.run_path(str(ROOT / "examples/providers.py"))["PROVIDERS"]
-    guide = (ROOT / "docs/examples/demo.md").read_text()
-    for name, block in (("ember", EMBER), ("openai", OPENAI), ("claude", CLAUDE)):
-        driver, key, override, model = providers[name]
-        values = subprocess.check_output(
-            ["bash", "-eu", "-c", block + 'echo "$driver $model $key"'],
-            env={"PATH": os.environ["PATH"], key: "test-only"}, text=True,
-        )
-        if values.strip() != f"{driver} {model} test-only" or not all(
-            value in guide for value in (key, override, model)
-        ):
+    demo = (ROOT / "docs/examples/demo.md").read_text()
+    for name, file, command in zip(("ember", "openai", "claude"), FILES, INLINE, strict=True):
+        driver, key, _, model = providers[name]
+        if not (key in GUIDE and f"provider: {driver}" in file and f"model: {model}" in file
+                and f"--model {driver}/{model}" in command and model in demo and key in demo):
             raise RuntimeError(f"check {name} in quickstart and demo guide")
     package = json.loads((ROOT / "examples/demo/agent.json").read_text())
     if package["model"]["model"] != providers["ember"][3]:
         raise RuntimeError("demo package and provider defaults diverged")
+    if providers["openai"][3] not in PUT or providers["openai"][1] not in BIND:
+        raise RuntimeError("HTTP guide and OpenAI default diverged")
+
+
+def scripts(dev):
+    if dev:
+        # The fixture supplies a simulated provider under the guide's provider name.
+        first = MKDIR + "cat > agents/bike-shop.yaml <<'YAML'\n" + FILES[0] + "YAML\n"
+        first += PUSH + INLINE[0] + RUN
+        first += f'echo "{PROMPT}" | {CHAT.strip()} 2>chat-log\n'
+        first += "awk '/^Session / {sub(/[.]$/, \"\", $2); print $2}' chat-log >session-id\n"
+        second = re.sub(r"session_[a-z0-9]+", "$(cat session-id)", HISTORY)
+    else:
+        first = HEALTH + BIND.replace('"openai"', '"llmsim"')
+        first += PUT.replace('"openai"', '"llmsim"').replace('"gpt-6-luna"', '"llmsim-default"')
+        first += CREATE + SEND + 'echo "$messages" > messages-url\n'
+        second = 'auth="Authorization: Bearer ${AGENTD_API_KEY:?}"\nmessages=$(cat messages-url)\n' + RESUME
+    return first, second
 
 
 def verify(dev):
@@ -63,12 +76,10 @@ def verify(dev):
         env["HOME"] = directory
         cmd = [ROOT / "target/debug/agentd", "serve", "--data", directory, "--listen", address]
         if dev:
-            cmd.append("--dev")
-        # Each interface has to work on its own on a clean install.
-        register = PUSH + RUN if dev else PUT
-        first = CONNECT + OFFLINE + BIND + FILE + register + CREATE + SEND
-        first += 'echo "$session" > session-id\n'
-        second = CONNECT + 'session=$(cat session-id)\n' + RESUME
+            cmd = shlex.split(SERVE.replace("./agentd-data", directory)) + ["--listen", address]
+        else:
+            env["OPENAI_API_KEY"] = "simulated-only"
+        first, second = scripts(dev)
         for script, resumed in ((first, False), (second, True)):
             server = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL)
             try:
@@ -82,26 +93,30 @@ def verify(dev):
                         time.sleep(0.2)
                 else:
                     raise TimeoutError("server did not start")
-                health = subprocess.check_output(
-                    ["bash", "-ec", HEALTH.replace("127.0.0.1:7700", address)], env=env, text=True,
-                )
-                if health.strip() != "ok":
-                    raise RuntimeError(f"unexpected health response {health!r}")
+                if dev and not resumed:
+                    body = {"value": "unused", "bind": {"model": "openrouter", "provider_type": "llmsim"}}
+                    request = Request(f"http://{address}/v1/secrets/test", method="PUT",
+                                      headers={"Content-Type": "application/json"}, data=json.dumps(body).encode())
+                    with urlopen(request, timeout=10):
+                        pass
                 script = script.replace("127.0.0.1:7700", address)
                 output = subprocess.check_output(
                     ["bash", "-eo", "pipefail", "-c", script], cwd=directory,
                     env=env, timeout=90, text=True,
                 )
+                if not dev and not resumed and not output.startswith("ok"):
+                    raise RuntimeError("unexpected health response")
                 if "simulated LLM response" not in output:
                     raise RuntimeError(output)
                 if not resumed:
-                    revision = "demo (revision 1)" if dev else '"changed":true'
-                    for expected in (revision, "completed"):
+                    expected_output = ("created    bike-shop (revision 1)", "unchanged  bike-shop") if dev else (
+                        '"changed":true', "completed")
+                    for expected in expected_output:
                         if expected not in output:
                             raise RuntimeError(output)
                     if output.count("simulated LLM response") != (2 if dev else 1):
                         raise RuntimeError(output)
-                if resumed and FIRST_PROMPT not in output:
+                if resumed and PROMPT not in output:
                     raise RuntimeError("previous conversation missing")
             finally:
                 server.terminate()

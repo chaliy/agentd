@@ -1,218 +1,180 @@
 # Run your first agent
 
-## Connect to the server
+## 1. Start agentd
 
-Check that agentd is listening on your machine.
+Choose a model. Load the indicated key from your secret manager in the
+terminal where you’ll run [agentd](install.md). If the server is already
+running with your key, go to step 2.
+
+**Muse Ember**
+
+For Muse Ember 1.1, set `OPENROUTER_API_KEY`.
+
+**OpenAI**
+
+For GPT-6 Luna, set `OPENAI_API_KEY`.
+
+**Claude**
+
+For Claude Sonnet 5.6, set `ANTHROPIC_API_KEY`.
+
+---
 
 ```bash
-curl -fsS http://127.0.0.1:7700/health
+agentd serve --dev --data ./agentd-data
+```
+
+Leave the server running. Development mode reads provider keys at startup
+and lets local users access the server without a password. Use a private
+machine. If you started agentd before loading the key, restart it.
+
+Using Docker without the CLI? Follow the [HTTP quickstart](quickstart-http.md).
+
+## 2. Register a bike shop assistant
+
+In a second terminal, make a directory for the agent definition.
+
+```bash
+mkdir -p agents
+```
+
+Save this file as **`agents/bike-shop.yaml`**. Its filename gives the agent
+its ID, `bike-shop`. The provider tells agentd which key to use.
+
+**Muse Ember**
+
+```yaml
+name: bike-shop
+instructions: Open Tuesday to Saturday. Answer briefly.
+model:
+  provider: openrouter
+  model: meta/muse-ember-1.1
+```
+
+**OpenAI**
+
+```yaml
+name: bike-shop
+instructions: Open Tuesday to Saturday. Answer briefly.
+model:
+  provider: openai
+  model: gpt-6-luna
+```
+
+**Claude**
+
+```yaml
+name: bike-shop
+instructions: Open Tuesday to Saturday. Answer briefly.
+model:
+  provider: anthropic
+  model: claude-sonnet-5-6
+```
+
+---
+
+Push the directory to register the agent. This sends every agent file in
+the directory. Pushing unchanged files keeps the same revision.
+
+```bash
+agentd push agents
 ```
 
 ```text
-ok
+created    bike-shop (revision 1)
 ```
 
-If the connection fails, [start agentd](install.md) and try again.
+## 3. Ask a question
 
-Run the remaining commands in one Bash terminal with `curl` and `jq`.
-For Docker, use the terminal where you exported `AGENTD_API_KEY`.
-For `agentd serve --dev`, use a second terminal with that variable unset.
-
-Define `api` once to send requests to agentd with your server key when set.
+Each run starts a new session. Live model calls can incur charges.
+The wording of the reply will vary.
 
 ```bash
-api() {
-  local path=$1
-  shift
-  curl -fsS "http://127.0.0.1:7700$path" \
-    -H 'Content-Type: application/json' \
-    -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" "$@"
-}
+agentd run bike-shop "Can I bring my bike on Monday?"
 ```
 
-## Choose one model
+```text
+We're closed on Monday. You can bring your bike on Tuesday.
+```
 
-Choose Muse Ember 1.1, GPT-6 Luna or Claude Sonnet 5.6. Export the indicated
-key before running the selected block. Live calls may incur charges.
-Choose Offline for a simulated reply without a key.
+## 4. Ask follow-up questions
+
+Use `chat` to keep several questions in one session. Type your questions
+at the `>` prompt and press Ctrl-D to leave.
+
+```bash
+agentd chat bike-shop
+```
+
+```text
+Session session_01a2b930a40f763a9ffe23cf46184a41. Ctrl-D to leave.
+> Are you open on Saturday?
+Yes, we're open on Saturday.
+> And the next day?
+We're closed on Sunday.
+```
+
+## Shortcuts in the source build
+
+These commands require a [build from main](install.md#build-from-source).
+Homebrew 0.1.0 supports steps 1–4 above.
+
+To skip the file in step 2, push the name, model and instructions directly.
+The first slash separates the provider from the model ID.
+Pushing an existing name replaces its entire definition.
 
 **Muse Ember**
 
 ```bash
-driver=openrouter
-model=meta/muse-ember-1.1
-key=${OPENROUTER_API_KEY:?}
+agentd push bike-shop --model openrouter/meta/muse-ember-1.1 \
+  --instructions "Open Tuesday to Saturday. Answer briefly."
+```
+
+```text
+created    bike-shop (revision 1)
 ```
 
 **OpenAI**
 
 ```bash
-driver=openai
-model=gpt-6-luna
-key=${OPENAI_API_KEY:?}
+agentd push bike-shop --model openai/gpt-6-luna \
+  --instructions "Open Tuesday to Saturday. Answer briefly."
+```
+
+```text
+created    bike-shop (revision 1)
 ```
 
 **Claude**
 
 ```bash
-driver=anthropic
-model=claude-sonnet-5-6
-key=${ANTHROPIC_API_KEY:?}
+agentd push bike-shop --model anthropic/claude-sonnet-5-6 \
+  --instructions "Open Tuesday to Saturday. Answer briefly."
 ```
 
-**Offline**
-
-```bash
-driver=llmsim
-model=llmsim-default
-key=unused
+```text
+created    bike-shop (revision 1)
 ```
 
 ---
 
-Save the selected key on your local server. The agent will refer to this
-connection as `shop`. Use a fresh install to avoid replacing an existing key.
+To read a saved conversation, substitute the session ID printed by `chat`.
+You can restart the server with the same data directory first.
+Reading saved messages makes no model call.
 
 ```bash
-printf '%s' "${key:?Choose a model first}" |
-  jq -Rs --arg driver "$driver" \
-    '{value: ., bind: {model: "shop", provider_type: $driver}}' |
-  api /v1/secrets/shop -X PUT --data-binary @-
-unset key
-```
-
-## 1. Register the agent
-
-Create a bike shop assistant named `demo`. Give it the shop’s opening
-hours so it can answer questions about drop-offs. The key stays on the server.
-
-```bash
-agents=$(mktemp -d)
-cat > "$agents/demo.json" <<JSON
-{
-  "name": "demo",
-  "instructions": "Open Tuesday to Saturday. Answer briefly.",
-  "model": {"provider": "shop", "model": "$model"}
-}
-JSON
-```
-
-Choose CLI if you have the agentd binary, or HTTP if you only have Docker.
-Run one command to register `demo`.
-
-**CLI**
-
-```bash
-agentd push "$agents"
+agentd history session_01a2b930a40f763a9ffe23cf46184a41
 ```
 
 ```text
-created    demo (revision 1)
+user: Are you open on Saturday?
+agent: Yes, we're open on Saturday.
+user: And the next day?
+agent: We're closed on Sunday.
 ```
-
-**HTTP**
-
-```bash
-api /v1/agents/demo -X PUT --data-binary @"$agents/demo.json"
-```
-
-```json
-{"changed":true,"id":"demo","revision":1}
-```
-
----
-
-Pushing the same file again keeps revision 1. Editing it creates a new
-revision for future sessions.
-
-## 2. Start a conversation
-
-**CLI**
-
-```bash
-agentd run demo "Can I bring my bike on Monday?"
-```
-
-An example answer from a live model might look like this.
-
-```text
-We're closed on Monday. You can bring your bike on Tuesday.
-```
-
-For a conversation with follow-up questions, start a new chat. Save the
-session ID it prints, ask your question and press Ctrl-D to exit.
-
-```bash
-agentd chat demo
-```
-
-After exiting, paste the printed ID at this prompt to save it in your shell.
-
-```sh
-read -r -p "Session ID: " session
-```
-
-**HTTP**
-
-Create a session and save the ID returned by the server.
-
-```bash
-session=$(api /v1/sessions \
-  -d '{"agent_id":"demo"}' | jq -er .id)
-echo "$session"
-```
-
-```text
-session_01a2b930a40f763a9ffe23cf46184a41
-```
-
-Send a question. The server waits for the turn to finish. Print its status
-and the text of the reply.
-
-```bash
-messages="/v1/sessions/$session/messages"
-api "$messages?wait=true" \
-  -d '{"text":"Can I bring my bike on Monday?"}' |
-  jq -r '.status, (.messages[].content[] | .text // empty)'
-```
-
-Example output with a live model. Your session ID and wording will vary.
-
-```text
-completed
-We're closed on Monday. You can bring your bike on Tuesday.
-```
-
----
-
-**Offline mode** returns `Hello! I'm a simulated LLM response.` It tests
-the session flow without interpreting the opening hours.
-
-## 3. Read the conversation after a restart
-
-Stop and restart the server with the same data directory. With Docker use
-`docker restart agentd`. Wait for `api /health` to return `ok`.
-
-In the same client terminal, read the saved conversation with the ID from
-step 2. This request makes no additional model call.
-
-```bash
-api "/v1/sessions/$session/messages" |
-  jq -r '.data[] | [.role, .content[0].text] | @tsv'
-```
-
-For the Monday question, expect both sides of the conversation.
-
-```text
-user       Can I bring my bike on Monday?
-agent      We're closed on Monday. You can bring your bike on Tuesday.
-```
-
-Your app can send another message to the same session ID to continue.
-Check the signed-in user's access before reading or writing a session.
 
 ## Next steps
 
-- [Call agentd from Python](examples/demo.md) or [Blood](examples/blood.md).
-- [Share a conversation](examples/multiuser.md) between two authorized users.
-- [Follow events and usage](api.md) across sessions or [operate a cluster](kubernetes.md).
+- [Run a packaged agent in Python](examples/demo.md), including a free offline test.
+- [Send requests over HTTP](quickstart-http.md) or [use Blood](examples/blood.md).
+- [Share one session between users](examples/multiuser.md).

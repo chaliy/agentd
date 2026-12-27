@@ -208,7 +208,7 @@ const hasPagination = Astro.slots.has("pagination");
                     {!description && !markdownUrl && audience !== "human" && <div class="mb-4" />}
                   </Fragment>
                 )}
-                <article class="docs-content max-w-none" data-quickstart={Astro.url.pathname.replace(/\/$/, "") === "/quickstart" ? "" : undefined}>
+                <article class="docs-content max-w-none" data-quickstart={["/quickstart", "/quickstart-http"].includes(Astro.url.pathname.replace(/\/$/, "")) ? "" : undefined}>
                   <slot />
                 </article>
                 {hasContentFooter ? (

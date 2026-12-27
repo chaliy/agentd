@@ -14,7 +14,7 @@ struct Turn { status: str, messages: Vec<Message> }
 
 fn start() -> Session needs { http.Client } fails { http.ClientError } {
     let req = http.ClientRequest.post("http://127.0.0.1:7700/v1/sessions")
-        .with_json_body(r#"{"agent_id":"demo"}"#)
+        .with_json_body(r#"{"agent_id":"bike-shop"}"#)
     http.Client.execute(req)?.filter_status_ok()?.json<Session>()?
 }
 
@@ -43,7 +43,7 @@ pub fn main() fails { http.ClientError, std.sys.IoError } {
 
 test "a turn waits for the reply in the session returned by agentd" {
     provide { http.Client.Stub(.empty()) } {
-        http.ClientStubCtrl.on_post("/v1/sessions", 201, r#"{"id":"session_42","agent_id":"demo"}"#)
+        http.ClientStubCtrl.on_post("/v1/sessions", 201, r#"{"id":"session_42","agent_id":"bike-shop"}"#)
         http.ClientStubCtrl.on(
             http.Method.Post,
             http.StubMatch.Target { target: "/v1/sessions/session_42/messages?wait=true" },

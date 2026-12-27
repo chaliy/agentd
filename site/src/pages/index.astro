@@ -19,9 +19,9 @@ const installs = [
   { name: "Agent", code: commands("Agent", "text"),
     note: "Paste into your coding agent. It checks your machine, starts agentd and verifies a session without a model key." },
   { name: "Homebrew", code: commands("Homebrew"),
-    note: "Local development only. Keep this terminal open and use a second one for requests." },
+    note: "Load your model key before starting agentd. Leave this terminal running." },
   { name: "Docker", code: commands("Docker"),
-    note: "Keep this shell open for requests. The named volume holds your sessions." },
+    note: "Keep this shell open for the HTTP quickstart. The named volume holds your sessions." },
 ];
 
 const head = [{
@@ -71,7 +71,7 @@ const head = [{
             {installs.map(({ code, note }, i) => (
               <div data-instructions hidden={i !== 0}>
                 <pre><code>{code}</code></pre>
-                <p>{note} {i === 0 && <a href="/skill.md">Read the skill ↗</a>}</p>
+                <p>{note} {i === 2 && <a href="/quickstart-http/">Run with curl ↗</a>} {i === 0 && <a href="/skill.md">Read the skill ↗</a>}</p>
               </div>
             ))}
           </div>

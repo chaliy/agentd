@@ -64,7 +64,8 @@ Keep the same shell for Docker requests. For Homebrew, open a second terminal.
 Check the server with `curl -fsS http://127.0.0.1:7700/health`.
 
 **[Run your first agent](docs/quickstart.md)** with Muse Ember, OpenAI or Claude.
-Send a message, restart the server and read the reply using the same ID.
+Use the CLI to push an agent and chat. For Docker, follow the
+[HTTP quickstart](docs/quickstart-http.md) to send and retrieve messages with curl.
 See [installation](docs/install.md) for supported
 platforms, downloads, Compose and source builds.
 
@@ -90,7 +91,7 @@ Use `--provider openai` for GPT-6 Luna or `--provider claude` for Claude
 Sonnet 5.6. Use `--offline` for a simulated reply. See the
 [provider setup](docs/examples/demo.md), [client](examples/demo.py) and
 [agent package](examples/demo/agent.json). To keep the conversation on
-disk, use the [CLI or HTTP quickstart](docs/quickstart.md).
+disk, use the [CLI](docs/quickstart.md) or [HTTP](docs/quickstart-http.md) quickstart.
 
 ## Pick an integration
 

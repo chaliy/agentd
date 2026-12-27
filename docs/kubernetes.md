@@ -98,10 +98,10 @@ curl -fsS -H "Authorization: Bearer $AGENTD_API_KEY" \
   "$AGENTD_URL/v1/agents"
 ```
 
-Expect `ok` followed by a JSON response. Follow the [quickstart](quickstart.md)
-to register an agent and send a message. Leave the port forward running
-and skip the local server startup. Ctrl-C ends the tunnel and leaves the
-cluster running.
+Expect `ok` followed by a JSON response. Leave the port forward running and
+follow the [HTTP quickstart](quickstart-http.md) from this shell. Skip the
+Docker commands and the credential upload if OpenAI is already configured.
+Ctrl-C ends the tunnel and leaves the cluster running.
 
 ## Manage the release
 

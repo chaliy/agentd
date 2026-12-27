@@ -42,16 +42,25 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
                     raise SystemExit(f"{route} overflows at {width}px: {overflow}")
                 if route == "/quickstart/":
                     article = page.locator("article.docs-content")
-                    for label, model in [("Muse Ember", "driver=openrouter"), ("OpenAI", "driver=openai"),
-                                         ("Claude", "driver=anthropic"), ("Offline", "driver=llmsim")]:
-                        article.get_by_role("button", name=label, exact=True).click()
-                        assert model in article.inner_text()
-                    for label, shown, hidden in [("HTTP", "messages?wait=true", "agentd run demo"),
-                                                  ("CLI", "agentd run demo", "messages?wait=true")]:
+                    for label, provider, key in [
+                        ("Muse Ember", "openrouter", "OPENROUTER_API_KEY"),
+                        ("OpenAI", "openai", "OPENAI_API_KEY"),
+                        ("Claude", "anthropic", "ANTHROPIC_API_KEY"),
+                    ]:
                         article.get_by_role("button", name=label, exact=True).first.click()
-                        assert shown in article.inner_text() and hidden not in article.inner_text()
-                        assert article.locator('.guide-choices [aria-pressed="true"]').all_text_contents() == [
-                            "Offline", label, label]
+                        shown = article.inner_text()
+                        assert key in shown and f"provider: {provider}" in shown
+                        assert f"--model {provider}/" in shown and "curl " not in shown
+                    command = article.locator("figure").filter(has_text="agentd push agents")
+                    output = command.locator("xpath=following-sibling::*[1]")
+                    assert "revision 1" in output.inner_text()
+                    assert abs(command.bounding_box()["y"] + command.bounding_box()["height"]
+                               - output.bounding_box()["y"]) < 1
+                    command.locator(".nb-code-copy").click()
+                    page.wait_for_function("async () => (await navigator.clipboard.readText()).trim() === 'agentd push agents'")
+                if route == "/quickstart-http/":
+                    shown = page.locator("article.docs-content").inner_text()
+                    assert "messages?wait=true" in shown and "agentd push" not in shown
                 if route == "/install/":
                     block = page.locator("figure").filter(has_text="docker compose up -d")
                     page.evaluate("navigator.clipboard.writeText('')")

@@ -3,8 +3,7 @@
 export function setupChoices(root: Element) {
   const restore: Array<() => void> = [];
   const groups = [
-    { label: "Model", options: ["Muse Ember", "OpenAI", "Claude", "Offline"] },
-    { label: "Client", options: ["CLI", "HTTP"] },
+    { label: "Model", options: ["Muse Ember", "OpenAI", "Claude"] },
   ];
   for (const { label, options } of groups) {
     const choices: { button: HTMLButtonElement; panel: HTMLElement }[] = [];

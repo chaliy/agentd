@@ -32,7 +32,7 @@ chosen driver. The optional Doppler lookup requests just that key and
 fails closed if the lookup fails. Keep provider calls out of unattended checks. The
 [quickstart verifier](../../verifiers/quickstart.py) checks model IDs and key names against
 the [demo](../../examples/providers.py), then runs the published CLI and HTTP
-commands offline. The [browser test](../../site/check_layout.py) switches
-models and interfaces and checks the clipboard against the source guide. A simulated answer verifies session plumbing.
+commands separately against isolated servers with simulated provider bindings. The [browser test](../../site/check_layout.py) switches
+models and verifies that terminal prompts and replies stay out of copied commands. A simulated answer verifies session plumbing.
 Only a completed [live demo](../../docs/examples/demo.md) with a named model
 tests provider access and the answer to the opening-hours question.

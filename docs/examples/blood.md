@@ -6,19 +6,12 @@ Ask a bike shop whether Monday works for a repair. The [Blood](https://github.co
 program creates one session, submits one question and prints the session ID,
 turn status and text. The model key stays on the daemon.
 
-## Start the shop
+## Register the agent
 
-Use a private development server on your own machine. Blood is pre-alpha.
-This example uses unauthenticated HTTP on loopback and expects text replies.
-
-```sh
-agentd serve --dev --data ./shop-data
-```
-
-In a second shell, follow [step 1 of the quickstart](../quickstart.md)
-to register the `demo` agent. Choose Muse Ember, OpenAI or Claude.
-Stop before step 2. Blood will create the session. The provider receives
-the prompt and may charge for the call.
+Follow [steps 1 and 2 of the CLI quickstart](../quickstart.md) to start a
+private development server with your provider key and register `bike-shop`.
+Leave agentd running. Blood creates its own session and sends a billable
+question over unauthenticated loopback HTTP.
 
 ## Run the client
 
@@ -49,7 +42,7 @@ curl -fsS http://127.0.0.1:7700/v1/sessions/SESSION_ID/messages | jq
 
 ## Follow the requests
 
-1. `start()` posts `{"agent_id":"demo"}` to `/v1/sessions` and decodes the
+1. `start()` posts `{"agent_id":"bike-shop"}` to `/v1/sessions` and decodes the
    server-generated ID into a Blood struct.
 2. `ask()` uses Blood's JSON encoder for the question. The request goes to
    `/v1/sessions/{id}/messages?wait=true` so the client can read the reply
@@ -61,5 +54,3 @@ curl -fsS http://127.0.0.1:7700/v1/sessions/SESSION_ID/messages | jq
 
 After dependency setup, `blood test` uses Blood's HTTP stub to check the
 session path, wait parameter and response decoding without a daemon.
-To exercise a real daemon without a provider, choose **Offline**
-in the quickstart before registering the agent. The reply is simulated.

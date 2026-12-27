@@ -7,7 +7,12 @@
   {
     "slug": "quickstart",
     "title": "Run your first agent",
-    "description": "Send a message, restart agentd and continue the same conversation. Choose Muse Ember, OpenAI or Claude."
+    "description": "Register an agent and chat from the CLI with Muse Ember, OpenAI or Claude."
+  },
+  {
+    "slug": "quickstart-http",
+    "title": "Run an agent over HTTP",
+    "description": "Use curl with Docker to register an agent, send a message and retrieve it after a restart."
   },
   {
     "slug": "concepts",

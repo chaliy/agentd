@@ -47,7 +47,7 @@ docker run -d --name agentd -p 127.0.0.1:7700:7700 \
   ghcr.io/chaliy/agentd:0.1.0
 ```
 
-Keep this shell open for the [quickstart](quickstart.md). Docker administrators
+Keep this shell open for the [HTTP quickstart](quickstart-http.md). Docker administrators
 can inspect environment variables. Use a mounted key file and TLS for
 [production](production.md). To stop and resume locally, run `docker stop agentd`
 and `docker start agentd`. Reuse the named volume when replacing the container.
