@@ -6,6 +6,7 @@ with no control plane, database, or separate UI:
 | Example | Code | Language | What it demonstrates |
 | --- | --- | --- | --- |
 | [Packaged agent](examples/demo.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/demo.py) | Python SDK | Start a private daemon, push a JSON agent and ask Muse Ember, OpenAI or Claude. |
+| [Blood HTTP client](examples/blood.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/blood/main.blood) | Blood | Create a bike shop session and decode a completed turn using the native HTTP client. |
 | [Shared session](examples/multiuser.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/multiuser.py) | Python SDK | Give two members the same history and reject a third user. |
 | [Daytona coding agent](examples/daytona.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/daytona/app.py) | Python + Daytona | Repair and test a fixture in a disposable sandbox with a tool-capable model. |
 | [Coding agent](examples/coding-agent.md) | [GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/coding-agent/app.py) | Python (stdlib) | Inspect source, reproduce a failing test, edit a comparison and verify the fix. |

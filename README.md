@@ -78,6 +78,7 @@ for a repair. [View the Python code](examples/demo.py). From source use
 | Goal | Example |
 | --- | --- |
 | Call the daemon from an application | [Python SDK](sdk/python/README.md) · [OpenAPI 3.1](openapi.json) |
+| Call agentd from Blood | [Walkthrough](docs/examples/blood.md) · [Blood client](examples/blood/main.blood) |
 | Share a conversation with room members | [Multi-user session](docs/examples/multiuser.md) |
 | Diagnose a failing test and verify a fix | [Local coding agent](examples/coding-agent/) · [Daytona sandbox](docs/examples/daytona.md) |
 | Manage customers, sessions and usage over HTTP | [Python controller](examples/agentd-standalone/) |

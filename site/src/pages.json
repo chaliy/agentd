@@ -40,6 +40,11 @@
     "description": "Launch agentd and submit an Everruns JSON package with the Python SDK. Ask Muse Ember, OpenAI or Claude about shop hours."
   },
   {
+    "slug": "examples/blood",
+    "title": "Blood HTTP client",
+    "description": "Start a bike shop session and read the reply with Blood’s native HTTP client."
+  },
+  {
     "slug": "examples/multiuser",
     "title": "Multi-user sessions",
     "description": "Share a session between two members and verify that a third user cannot read or write it."
