@@ -1,6 +1,10 @@
 name: Helm chart
 on:
   workflow_call:
+    inputs:
+      publish_release:
+        type: boolean
+        default: false
   workflow_dispatch:
   pull_request:
     paths: ["charts/**", "verifiers/chart.py", ".github/workflows/chart.yml", "Cargo.toml"]
@@ -25,7 +29,8 @@ jobs:
     needs: verify
     if: >-
       github.repository == 'chaliy/agentd' &&
-      (github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+      (github.ref_type == 'tag' || (github.ref == 'refs/heads/main' &&
+       (github.event_name == 'workflow_dispatch' || inputs.publish_release)))
     runs-on: ubuntu-24.04
     permissions:
       contents: write

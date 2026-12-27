@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ startsWith(github.event.head_commit.message, 'release: agentd v') && github.sha || 'checks' }}
   cancel-in-progress: true
 
 env:
@@ -127,6 +127,17 @@ jobs:
           done
           echo "::error::The production domain does not serve the deployed build"
           exit 1
+
+  release:
+    if: >-
+      github.repository == 'chaliy/agentd' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      startsWith(github.event.head_commit.message, 'release: agentd v')
+    needs: [runtime, knowledge, site, design]
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/release.yml
 
   design:
     runs-on: ubuntu-latest

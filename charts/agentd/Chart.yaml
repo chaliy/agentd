@@ -2,8 +2,8 @@ apiVersion: v2
 name: agentd
 description: Run the standalone agentd API, session storage and executors on Kubernetes.
 type: application
-version: 0.1.0
-appVersion: "0.1.0"
+version: 0.1.1
+appVersion: "0.1.1"
 home: https://agentd.chaliy.name
 icon: https://agentd.chaliy.name/logo.svg
 sources:

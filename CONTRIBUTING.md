@@ -44,7 +44,11 @@ Live provider and sandbox runs are opt-in and can incur charges.
 1. Update the package version, lockfile and both version fields in
    `charts/agentd/Chart.yaml`. Run `just check-chart` with Helm and PyYAML. Run `just verify`, `just docs` and
    the Release workflow on a branch to check the native builds without publishing.
-2. On a green main commit, push a matching stable tag such as `v0.1.0`.
+2. To release after CI passes, use the exact main commit message
+   `release: agentd v0.1.1` with the matching package version. CI checks all
+   four jobs before the release workflow builds and tags that commit.
+   Alternatively, push a matching stable tag on an already green commit.
+   Use only one method per version.
    The workflow checks native binaries, verifies recovery in both Linux
    containers and publishes the archives, checksums and GHCR manifest.
    The Helm workflow then publishes the chart to GHCR and attaches it and
