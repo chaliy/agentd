@@ -1,5 +1,5 @@
 import { execFile as execFileCallback } from "node:child_process";
-import { copyFile, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, cp, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 
@@ -7,7 +7,15 @@ const dist = resolve(import.meta.dirname, "../dist");
 const repo = resolve(import.meta.dirname, "../..");
 const execFile = promisify(execFileCallback);
 
-await copyFile(resolve(repo, "skills/agentd/SKILL.md"), resolve(dist, "skill.md"));
+// The skill's relative links resolve from /skill.md when its folders sit beside it.
+const skill = resolve(repo, "skills/agentd");
+await copyFile(resolve(skill, "SKILL.md"), resolve(dist, "skill.md"));
+for (const folder of ["references", "scripts"]) {
+  await cp(resolve(skill, folder), resolve(dist, folder), {
+    recursive: true,
+    filter: (path) => !path.includes("__pycache__"),
+  });
+}
 await rename(resolve(dist, "sitemap-0.xml"), resolve(dist, "sitemap.xml"));
 await rm(resolve(dist, "sitemap-index.xml"));
 

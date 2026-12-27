@@ -2,6 +2,8 @@
 
 ## 2026-12-27
 
+- Widened the [agentd skill](foundations/upstream.md) from setup to task guides and linked it from the CLI help.
+
 - Separated [CLI and HTTP walkthrough checks](operations/testing.md) and covered inline registration and history.
 
 - Moved [Helm packaging and version selection](foundations/upstream.md) into the standalone release.

@@ -56,4 +56,7 @@ The [installation guide](../../docs/install.md) owns the copyable setup prompt.
 Use the [repository skill](../../skills/agentd/SKILL.md) as its target so a new
 installation can proceed even when the docs domain is unavailable. The
 [site checks](../../site/check.py) compare the published skill with its source.
+The CLI help links to the same repository file. The main file holds concepts,
+rules and a map of tasks. Installation is one of its guides, and checks live
+in their own guide and script, so an agent loads only what its task needs.
 Local verification uses a simulated turn to avoid consuming a provider budget.
