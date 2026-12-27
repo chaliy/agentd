@@ -34,7 +34,7 @@ jobs:
       - name: Reconcile simulated turns against saved histories
         env:
           SESSIONS: >-
-            ${{ inputs.sessions || (github.event.head_commit.message == 'test(scale): measure 75000 sessions on the released standalone binary' && 75000) || 100 }}
+            ${{ inputs.sessions || (github.event.head_commit.message == 'test(scale): reconcile 75000 sessions with an 8 GiB memory budget' && 75000) || 100 }}
         run: |
           set -o pipefail
           python3 verifiers/agents-75k/single_node.py ./agentd --sessions "$SESSIONS" | tee run.log

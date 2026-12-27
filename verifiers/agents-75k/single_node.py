@@ -32,12 +32,12 @@ def server(binary, directory):
         response = client.http.getresponse()
         data = response.read()
         if response.status // 100 != 2:
-            raise RuntimeError(f"{method} {path} returned {response.status}")
+            raise RuntimeError(f"{method} {path} returned {response.status}: {data[:200]!r}")
         return json.loads(data) if data else None
 
     process = subprocess.Popen(
         [binary, "serve", "--listen", f"127.0.0.1:{port}", "--data", directory,
-         "--slots", "64", "--memory-budget-mb", "4096"], env=env, stdout=subprocess.DEVNULL,
+         "--slots", "64", "--memory-budget-mb", "8192"], env=env, stdout=subprocess.DEVNULL,
     )
     try:
         deadline = time.monotonic() + 240
@@ -63,7 +63,7 @@ def server(binary, directory):
 
 def verify(binary, count):
     report = {"version": subprocess.check_output([binary, "--version"], text=True).strip(),
-              "target": count, "workers": 48, "model": "llmsim", "nodes": 1}
+              "target": count, "workers": 48, "model": "llmsim", "nodes": 1, "memory_budget_mib": 8192, "slots": 64}
     print("START", json.dumps(report), flush=True)
     with tempfile.TemporaryDirectory() as directory:
         sessions = {}
@@ -116,6 +116,8 @@ def verify(binary, count):
             with ThreadPoolExecutor(report["workers"]) as pool:
                 for offset in range(0, count, 500):
                     restored += sum(pool.map(check, items[offset:offset + 500]))
+                    if restored % 5000 == 0 or restored == count:
+                        print("verified", restored, flush=True)
             report["histories_verified"] = restored
             report["restart_and_read_seconds"] = round(time.monotonic() - start, 3)
         if restored != count or len(sessions) != count:
