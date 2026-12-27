@@ -1,5 +1,6 @@
 """Fail a static build on missing destinations, anchors or canonical URLs."""
 import json
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -32,10 +33,36 @@ pages = {"/" + str(p.relative_to(ROOT)).removesuffix("index.html"): Page(p)
          for p in ROOT.rglob("index.html")}
 errors = []
 repo = ROOT.parents[1]
-skill = repo / "skills/agentd/SKILL.md"
-published_skill = ROOT / "skill.md"
-if not published_skill.is_file() or published_skill.read_bytes() != skill.read_bytes():
-    errors.append("missing or outdated setup skill")
+skill = repo / "skills/agentd"
+skill_files = [skill / "SKILL.md", *skill.glob("references/*.md"), *skill.glob("scripts/*.py")]
+skill_text = (skill / "SKILL.md").read_text()
+for source in skill_files:
+    name = source.relative_to(skill)
+    published = ROOT / ("skill.md" if name.name == "SKILL.md" else name)
+    if not published.is_file() or published.read_bytes() != source.read_bytes():
+        errors.append(f"missing or outdated skill file {name}")
+    if name.parts[0] == "references" and f"({name})" not in skill_text:
+        errors.append(f"SKILL.md does not link to {name}")
+    if source.suffix != ".md":
+        continue
+    for link in re.findall(r"\]\(([^)\s]+)\)", source.read_text()):
+        path, _, fragment = link.partition("#")
+        if path.startswith(ORIGIN):
+            route = path.removeprefix(ORIGIN)
+            if route in pages:
+                if fragment and fragment not in pages[route].ids:
+                    errors.append(f"skill file {name} links to missing anchor {link}")
+            elif not (ROOT / route.lstrip("/")).is_file():
+                errors.append(f"skill file {name} links to missing {link}")
+        elif not urlsplit(link).scheme:
+            target = (source.parent / path) if path else source
+            if not target.is_file():
+                errors.append(f"skill file {name} links to missing {link}")
+            elif fragment and fragment not in {
+                re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+                for title in re.findall(r"^#+ (.+)$", target.read_text(), re.M)
+            }:
+                errors.append(f"skill file {name} links to missing anchor {link}")
 guide = (repo / "docs/install.md").read_text()
 prompt = guide.split("## Agent\n", 1)[1].split("```text\n", 1)[1].split("\n```", 1)[0]
 if not prompt or "skills/agentd/SKILL.md" not in prompt or prompt not in (repo / "README.md").read_text():

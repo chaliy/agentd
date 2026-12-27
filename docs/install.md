@@ -13,9 +13,11 @@ where you want to run agentd.
 Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
 ```
 
-The [setup skill](../skills/agentd/SKILL.md) checks for an existing server
+The [agentd skill](../skills/agentd/SKILL.md) checks for an existing server
 before installing anything. On a fresh install it starts the daemon, sends
 a simulated turn and reads the saved message back. No provider key is needed.
+The same skill has guides for writing agents, connecting an app, adding tools,
+running in production and troubleshooting.
 
 ## Homebrew
 

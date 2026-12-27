@@ -169,3 +169,26 @@ fn local_workflow_leads_command_help() {
         .collect();
     assert_eq!(commands, ["serve", "push", "run", "chat", "history"]);
 }
+
+#[test]
+fn help_links_to_a_skill_that_exists() {
+    use clap::CommandFactory;
+
+    let link = "https://github.com/chaliy/agentd/blob/main/";
+    for help in [
+        Cli::command().render_help(),
+        Cli::command().render_long_help(),
+    ] {
+        let help = help.to_string();
+        let path = help
+            .split_whitespace()
+            .find_map(|word| word.strip_prefix(link))
+            .expect("help links to the skill");
+        assert!(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join(path)
+                .is_file(),
+            "{path} is missing"
+        );
+    }
+}
