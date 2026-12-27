@@ -26,7 +26,9 @@ fn ask(session: Session, question: str) -> Turn needs { http.Client } fails { ht
 }
 
 pub fn main() fails { http.ClientError, std.sys.IoError } {
-    provide { http.Client.Host } {
+    // Both endpoints above are fixed to the local development daemon.
+    let local = http.ClientFetchConfig { allow_http: true, allow_private_ips: true }
+    provide { std.sys.Host, http.DnsLookup, http.ClientFetch(local) } {
         let session = start()?
         std.sys.Stdio.write_out("Session: ${session.id}\n")?
         let turn = ask(session, "Can I drop off my bike on Monday?")?
