@@ -12,6 +12,7 @@ def register(client, provider=None, doppler=None):
     definition = json.loads(package.read_text())
     if provider:
         configure(client, definition, provider, doppler)
+        print("Model", definition["model"]["model"])
     else:
         definition["model"] = {"provider": "Sim", "model": "llmsim-default"}
         secret = {"value": "unused", "bind": {"model": "Sim", "provider_type": "llmsim"}}
@@ -34,7 +35,7 @@ def main():
         client = Client(*address)
         agent = register(client, args.provider, args.doppler)
         sid = client.create_session(agent)
-        print("Session", sid, "using", args.provider or "simulated replies")
+        print("Session", sid, "" if args.provider else "(simulated replies)")
         print("You:", args.prompt)
         reply = client.send(sid, args.prompt)
         if reply["status"] != "completed":

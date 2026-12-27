@@ -39,8 +39,9 @@ The server address, session ID and answer will vary. Here is an illustrative
 live response.
 
 ```text
+Model meta/muse-ember-1.1
 Submitted agent.json → bike-shop revision 1
-Session session_… using ember
+Session session_…
 You: Can I drop off my bike on Monday?
 Agent: We're closed on Monday. Tuesday works.
 ```
@@ -53,6 +54,19 @@ Agent: We're closed on Monday. Tuesday works.
 | [gpt-6-luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | `OPENAI_MODEL` |
 | [claude-sonnet-5-6](https://platform.claude.com/docs/en/about-claude/models/overview) | `ANTHROPIC_MODEL` |
 
+To run Claude through OpenRouter, use the same connection as Ember and
+override its model. Only `OPENROUTER_API_KEY` is needed.
+
+```sh
+OPENROUTER_MODEL=anthropic/claude-sonnet-5.6 \
+  python3 examples/demo.py --provider ember
+```
+
+If your network requires a proxy or a private certificate authority, the
+temporary server inherits `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`,
+`SSL_CERT_FILE` and `SSL_CERT_DIR`. Include `127.0.0.1` in `NO_PROXY`
+to keep local requests off the proxy.
+
 ## Use Doppler
 
 With the Doppler CLI signed in, replace `my-project` and `dev` with your
@@ -62,7 +76,7 @@ project and config. Choose one provider per run.
 python3 examples/demo.py --provider ember --doppler my-project dev
 ```
 
-The demo requests only the API key named in the table for that provider.
+The demo requests only the API key listed above for that provider.
 It passes the key to the temporary daemon over loopback. If the lookup
 fails, the demo stops before sending a prompt. Model overrides still
 come from your shell.

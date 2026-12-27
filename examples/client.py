@@ -30,6 +30,14 @@ def endpoint(replay):
         yield address
 
 
+def _daemon_env(data, key):
+    # Keep the host's network path without inheriting provider or Doppler keys.
+    network = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "SSL_CERT_FILE", "SSL_CERT_DIR")
+    env = {name: os.environ[name] for name in network if name in os.environ}
+    env.update(AGENTD_API_KEYS="demo:" + key, HOME=data, PATH=os.defpath)
+    return env
+
+
 @contextmanager
 def private_daemon(binary=None):
     binary = Path(binary or os.getenv("AGENTD_BIN") or shutil.which("agentd") or ROOT / "target/debug/agentd")
@@ -42,7 +50,7 @@ def private_daemon(binary=None):
     with tempfile.TemporaryDirectory() as data:
         child = subprocess.Popen(
             [binary, "serve", "--listen", address, "--data", data],
-            env={"AGENTD_API_KEYS": "demo:" + key, "HOME": data, "PATH": os.defpath},
+            env=_daemon_env(data, key),
             stdout=subprocess.DEVNULL,
         )
         try:
