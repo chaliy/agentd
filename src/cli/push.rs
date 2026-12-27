@@ -86,7 +86,9 @@ fn inline(id: &str, model: &str, instructions: &str) -> anyhow::Result<Value> {
     let (provider, name) = model
         .split_once('/')
         .filter(|(provider, name)| !provider.trim().is_empty() && !name.trim().is_empty())
-        .ok_or_else(|| anyhow::anyhow!("expected --model PROVIDER/MODEL, e.g. openai/gpt-6-luna"))?;
+        .ok_or_else(|| {
+            anyhow::anyhow!("expected --model PROVIDER/MODEL, e.g. openai/gpt-6-luna")
+        })?;
     Ok(serde_json::json!({
         "name": id, "instructions": instructions,
         "model": { "provider": provider, "model": name }

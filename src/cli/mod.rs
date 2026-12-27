@@ -294,15 +294,15 @@ enum Mode {
         #[command(flatten)]
         options: InstallOptions,
     },
-    /// Run a whole install in one process: a one-node shard, its executor
-    /// and the API on one port (`serve.rs`).
+    /// Start agentd. Use --dev on a private development machine.
+    #[command(display_order = 0)]
     Serve {
         /// Where the install keeps its state.
         #[arg(long, env = "AGENTD_DATA", default_value = ".agentd")]
         data: PathBuf,
         #[arg(long, env = "AGENTD_LISTEN", default_value = "127.0.0.1:7700")]
         listen: SocketAddr,
-        /// Localhost only, no auth: for development.
+        /// Allow local access without authentication and load provider keys from the environment.
         #[arg(long)]
         dev: bool,
         /// Turns run at once.
@@ -334,6 +334,10 @@ enum Mode {
     #[command(subcommand)]
     Controller(crate::cluster::controller::Controller),
     /// Register or update a named agent, or push a directory of JSON/YAML files.
+    #[command(
+        display_order = 1,
+        after_help = "Examples:\n  agentd push ./agents\n  agentd push helper --model openai/gpt-6-luna --instructions 'Answer briefly.'"
+    )]
     Push {
         /// Agent name with --model and --instructions, otherwise a directory.
         target: PathBuf,
@@ -350,6 +354,7 @@ enum Mode {
         prune: bool,
     },
     /// Print saved session text without calling a model.
+    #[command(display_order = 4)]
     History {
         /// Session ID printed by chat.
         session: String,
@@ -357,6 +362,7 @@ enum Mode {
         connection: run_chat::Connection,
     },
     /// Create a session for a pushed agent and run one prompt.
+    #[command(display_order = 2)]
     Run {
         /// A previously pushed agent id.
         agent: String,
@@ -366,6 +372,7 @@ enum Mode {
         client: crate::cli::run_chat::ClientOptions,
     },
     /// Create a session for a pushed agent and chat until EOF.
+    #[command(display_order = 3)]
     Chat {
         /// A previously pushed agent id.
         agent: String,

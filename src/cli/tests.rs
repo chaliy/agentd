@@ -137,3 +137,20 @@ fn a_statefulset_pod_names_its_ordinal() {
     assert_eq!(super::ordinal("shard0"), None);
     assert_eq!(super::ordinal("shard0-x"), None);
 }
+
+#[test]
+fn inline_push_requires_both_fields_and_never_allows_pruning() {
+    let parse = |flags: &[&str]| {
+        Cli::try_parse_from(
+            ["agentd", "push", "helper"]
+                .into_iter()
+                .chain(flags.iter().copied()),
+        )
+    };
+    assert!(parse(&["--model", "openai/test"]).is_err());
+    assert!(parse(&["--instructions", "hello"]).is_err());
+    let flags = ["--model", "openai/test", "--instructions", "hello"];
+    assert!(parse(&flags).is_ok());
+    assert!(parse(&[&flags[..], &["--prune"]].concat()).is_err());
+    assert!(parse(&["--prune"]).is_ok());
+}
