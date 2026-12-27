@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}-${{ startsWith(github.event.head_commit.message, 'release: agentd v') && github.sha || 'checks' }}
+  group: >-
+    ci-${{ github.ref }}-${{ startsWith(github.event.head_commit.message, 'release: agentd v') && github.sha || 'checks' }}
   cancel-in-progress: true
 
 env:
