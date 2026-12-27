@@ -22,3 +22,42 @@ Building and checking the site requires no hosting credentials.
 The site components and build scripts adapt the
 [Svit documentation site](https://github.com/everruns/svit/tree/9d8f9d0c509b278572d549f541ead904109a3039/site)
 under its [MIT license](LICENSE).
+
+## Cloudflare Workers Builds
+
+The [Worker configuration](wrangler.jsonc) serves only the files in `dist/`
+at `agentd.chaliy.name`. Cloudflare handles directory indexes, the static
+404 page, DNS and TLS. The agentd daemon runs separately.
+
+In the Cloudflare account that manages the active `chaliy.name` zone,
+open Workers & Pages and import the Git repository as a Worker.
+Give the Cloudflare Workers and Pages GitHub app access to `chaliy/agentd`.
+
+| Setting | Value |
+| --- | --- |
+| Worker name | `agentd-site` |
+| Repository and production branch | `chaliy/agentd` on `main` |
+| Root directory | `/site` |
+| Build command | `pnpm run build` |
+| Deploy command | `pnpm exec wrangler deploy` |
+| Build environment | `NODE_VERSION=24`, `PNPM_VERSION=10.33.0` |
+| Non-production branch builds | Disabled |
+| Build watch paths | Leave unrestricted so edits in `docs/` trigger builds |
+
+Check the hostname for an existing DNS record before deploying. A conflicting
+CNAME must be resolved before Cloudflare can attach the custom domain.
+Do not add a GitHub Pages CNAME. The first deployment creates the domain
+binding. Verify the homepage, `/quickstart/` and `/llms.txt` over HTTPS.
+
+For a local check, run the following from `site/`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run deploy --dry-run
+pnpm run preview:cf
+```
+
+The dry run checks types, builds the guides and validates the Worker package
+without publishing. For a one-off production deploy in an authenticated
+environment, run `pnpm run deploy` from `site/`. Workers Builds handles
+subsequent pushes after the Git integration is connected.
