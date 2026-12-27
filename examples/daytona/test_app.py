@@ -1,6 +1,7 @@
 """Exercise the adapter without opening a Daytona account or sending credentials."""
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -25,13 +26,13 @@ class SandboxTest(unittest.TestCase):
             ("openai", "openai", "OPENAI_API_KEY", "OPENAI_MODEL"),
             ("anthropic", "anthropic", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"),
         ]:
-            with self.subTest(provider=name), patch.dict(app.os.environ, {}, clear=True):
+            with self.subTest(provider=name), patch.dict(os.environ, {}, clear=True):
                 client = Mock()
                 definition = {}
                 with self.assertRaisesRegex(SystemExit, key):
                     app.configure(client, definition, name)
                 client.call.assert_not_called()
-                app.os.environ.update({key: "test-key", model: "chosen-model"})
+                os.environ.update({key: "test-key", model: "chosen-model"})
                 app.configure(client, definition, name)
                 self.assertEqual(definition["model"], {"provider": driver, "model": "chosen-model"})
                 client.call.assert_called_once_with(
