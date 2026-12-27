@@ -11,3 +11,7 @@ node_modules/
 /site/src/content/docs/
 /site/.nimbus/
 /site/.wrangler/
+
+.venv/
+/sdk/python/build/
+/sdk/python/*.egg-info/

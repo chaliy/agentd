@@ -3,14 +3,20 @@ import argparse
 import json
 import os
 import secrets
+import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.error
-import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "sdk/python"))
+from agentd import Client
 
 
 @contextmanager
@@ -19,9 +25,15 @@ def endpoint(replay):
         yield os.getenv("AGENTD_URL", "http://127.0.0.1:7700").rstrip("/"), os.getenv("AGENTD_API_KEY")
         return
 
-    binary = Path(__file__).resolve().parents[1] / "target/debug/examples/replay"
+    with private_daemon(ROOT / "target/debug/examples/replay") as address:
+        yield address
+
+
+@contextmanager
+def private_daemon(binary=None):
+    binary = Path(binary or os.getenv("AGENTD_BIN") or shutil.which("agentd") or ROOT / "target/debug/agentd")
     if not binary.is_file():
-        raise SystemExit("Run cargo build --locked --example replay first")
+        raise SystemExit(f"Missing {binary}. Build agentd or the replay example first")
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         address = f"127.0.0.1:{sock.getsockname()[1]}"
@@ -36,7 +48,7 @@ def endpoint(replay):
             url = "http://" + address
             for _ in range(150):
                 if child.poll() is not None:
-                    raise RuntimeError("replay daemon exited")
+                    raise RuntimeError("daemon exited")
                 try:
                     Client(url, key).call("GET", "/v1/agents", timeout=2)
                     break
@@ -44,7 +56,7 @@ def endpoint(replay):
                     time.sleep(0.2)
             else:
                 raise TimeoutError("daemon did not start")
-            print("agentd ready  |  simulated model  |  real local tools")
+            print(f"{binary.name} serve ready at {url}")
             yield url, key
         finally:
             child.terminate()
@@ -55,23 +67,11 @@ def endpoint(replay):
                 child.wait()
 
 
-class Client:
-    def __init__(self, url, key):
-        self.url = url
-        self.key = key
+class ToolSession(Client):
+    def start(self, definition):
+        self.push(definition)
+        self.path = "/v1/sessions/" + self.create_session(definition["name"])
         self.after = 0
-
-    def call(self, method, path, body=None, timeout=60):
-        request = urllib.request.Request(
-            self.url + path, method=method,
-            data=None if body is None else json.dumps(body).encode(),
-            headers={"content-type": "application/json"},
-        )
-        if self.key:
-            request.add_header("authorization", f"Bearer {self.key}")
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            text = response.read().decode()
-        return json.loads(text) if text else None
 
     def ask(self, text, tools):
         print(f"> {text}")
@@ -112,15 +112,14 @@ def session(file):
     definition = json.loads(file.read_text())
     name = definition["name"]
     with endpoint(replay) as (url, key):
-        client = Client(url, key)
+        client = ToolSession(url, key)
         if replay:
             definition["model"] = {"provider": "replay", "model": name}
         else:
+            definition["model"]["model"] = os.getenv("OPENAI_MODEL") or definition["model"]["model"]
             secret = os.getenv("OPENAI_API_KEY")
             if not secret:
                 raise SystemExit("Set OPENAI_API_KEY or use --replay")
             client.call("PUT", "/v1/secrets/openai", {"value": secret, "bind": {"model": "openai"}})
-        client.call("PUT", "/v1/agents/" + name, definition)
-        sid = client.call("POST", "/v1/sessions", {"agent_id": name})["id"]
-        client.path = "/v1/sessions/" + sid
+        client.start(definition)
         yield client
