@@ -21,8 +21,20 @@ smoke:
     python3 verifiers/standalone.py
     python3 verifiers/quickstart.py
 
+# Start an isolated stock daemon and submit an Everruns package
+demo:
+    cargo build --locked --bin agentd
+    AGENTD_BIN=target/debug/agentd python3 examples/demo.py
+
+# Evaluate the pinned model and coding workload, without a fleet dispatch
+verify-75k:
+    verifiers/agents-75k/verify --quick
+
 examples:
-    cargo build --locked --example replay
+    cargo build --locked --bin agentd --example replay
+    AGENTD_BIN=target/debug/agentd python3 examples/demo.py
+    AGENTD_BIN=target/debug/agentd python3 examples/multiuser.py
+    python3 examples/daytona/test_app.py
     python3 examples/coding-agent/app.py --replay
     python3 examples/agentd-client-tools/app.py --replay
 
