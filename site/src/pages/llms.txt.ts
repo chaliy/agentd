@@ -13,6 +13,7 @@ export async function GET() {
     config.description ?? "Documentation index for AI agents.",
     "",
     `Full corpus (all pages, one document): ${new URL("/llms-full.txt", config.site).href}`,
+    `Skill for coding agents, with task guides: ${new URL("/skill.md", config.site).href}`,
     "",
     "## Pages",
     "",

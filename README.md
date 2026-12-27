@@ -35,8 +35,9 @@ Paste this into a coding agent with access to your terminal.
 Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
 ```
 
-[Read the setup skill](skills/agentd/SKILL.md). Verification uses a local
-simulated reply and needs no model key.
+Verification uses a local simulated reply and needs no model key. The
+[agentd skill](skills/agentd/SKILL.md) also teaches your coding agent to write
+agents, call them from an app, add tools, deploy and troubleshoot.
 
 ### Homebrew
 

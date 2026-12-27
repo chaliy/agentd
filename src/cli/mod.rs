@@ -35,8 +35,13 @@ use crate::node::{Node, NodeConfig};
 use crate::state::ShardId;
 use crate::types::NodeId;
 
+/// The skill's source rather than the site's copy: it stays reachable when the
+/// docs domain is not, and its guides sit beside it.
+const SKILL_HELP: &str = "Using a coding agent? Give it the agentd skill:
+  https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md";
+
 #[derive(Parser)]
-#[command(next_display_order = 100)]
+#[command(next_display_order = 100, after_help = SKILL_HELP)]
 #[command(version, about = "Run agents and keep durable sessions over HTTP")]
 struct Cli {
     /// Operator-owned capability composition, loaded before serving work.

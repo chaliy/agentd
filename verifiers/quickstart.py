@@ -72,13 +72,16 @@ def scripts(dev):
 
 
 def verify_snippets(env, directory, address):
-    for source, expected in [
-        ("skills/agentd/SKILL.md", ("Verified simulated session session_",)),
-        ("sdk/python/README.md", ("completed", PROMPT, "simulated LLM response")),
+    # The script takes AGENTD_URL. The SDK snippet has the default address inline.
+    snippet, = blocks((ROOT / "sdk/python/README.md").read_text(), "python")
+    skill_check = "skills/agentd/scripts/verify.py"
+    for source, args, expected in [
+        (skill_check, [str(ROOT / skill_check)], ("Verified simulated session session_",)),
+        ("sdk/python/README.md", ["-c", snippet.replace("127.0.0.1:7700", address)],
+         ("completed", PROMPT, "simulated LLM response")),
     ]:
-        snippet, = blocks((ROOT / source).read_text(), "python")
         output = subprocess.check_output(
-            [sys.executable, "-c", snippet.replace("127.0.0.1:7700", address)],
+            [sys.executable, *args],
             env={**env, "PYTHONPATH": str(ROOT / "sdk/python")}, cwd=directory,
             text=True, timeout=100,
         )
