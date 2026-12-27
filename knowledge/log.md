@@ -1,5 +1,9 @@
 # agentd knowledge history
 
+## 2026-12-27
+
+- Distinguished historical fleet measurements from [offline verification](verification.md) of the standalone extraction.
+
 ## 2026-12-25
 
 - Recorded [distribution ownership](upstream.md) for native binaries, Homebrew and images.
