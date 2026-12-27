@@ -2,12 +2,17 @@ default:
     @just --list
 
 # Formatting, package boundaries and knowledge links
-check:
+check: check-okf
     cargo fmt --all --check
     python3 verifiers/boundary.py
     python3 verifiers/layout.py
     bash verifiers/control-plane.sh
-    python3 verifiers/okf.py
+
+# Validate the knowledge bundle and exercise its regression tests.
+check-okf:
+    python3 -m unittest discover -s verifiers -p test_okf.py
+    python3 verifiers/okf.py knowledge
+    @if command -v okf-lint >/dev/null; then okf-lint knowledge --max-line-length 10000; else echo "okf-lint unavailable locally. CI runs the pinned linter."; fi
 
 lint:
     cargo clippy --locked --all-targets -- -D warnings

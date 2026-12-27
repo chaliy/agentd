@@ -4,12 +4,12 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import json
 import pathlib
 import re
 import sys
 
-RESERVED = ("index.md", "log.md")
 DATE_HEADING = re.compile(r"^## \d{4}-\d{2}-\d{2}\s*$")
 LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 EXTERNAL = re.compile(r"\A(?:[a-z][a-z0-9+.-]*:|//|#)")
@@ -74,16 +74,6 @@ def scalar_value(value: object) -> str | None:
     return value
 
 
-def index_targets(path: pathlib.Path) -> set[str]:
-    if not path.exists():
-        return set()
-    _, body = split_frontmatter(path.read_text())
-    return {
-        target.split("#", 1)[0].rstrip("/")
-        for target in LINK.findall(strip_code(body))
-    }
-
-
 def check_links(path: pathlib.Path, rel: str, errors: list[str]) -> None:
     _, body = split_frontmatter(path.read_text())
     for target in LINK.findall(strip_code(body)):
@@ -101,7 +91,8 @@ def check_concept(path: pathlib.Path, rel: str, errors: list[str]) -> None:
         return
     metadata = parse_frontmatter(frontmatter)
     for field in ("type", "title", "description"):
-        if not metadata.get(field):
+        value = scalar_value(metadata.get(field))
+        if not value or not value.strip() or value.strip() in ("|", ">", "[]", "{}", "null", "~"):
             errors.append(f"{rel}: frontmatter must contain a non-empty '{field}'")
     if "summary" in metadata:
         errors.append(f"{rel}: 'summary' is not an OKF field; use 'description'")
@@ -110,12 +101,32 @@ def check_concept(path: pathlib.Path, rel: str, errors: list[str]) -> None:
 def check_index(path: pathlib.Path, rel: str, is_root: bool, errors: list[str]) -> None:
     frontmatter, body = split_frontmatter(path.read_text())
     metadata = parse_frontmatter(frontmatter) if frontmatter is not None else {}
+    if not is_root and frontmatter is not None:
+        errors.append(f"{rel}: domain indexes must omit frontmatter")
     allowed = {"okf_version"} if is_root else set()
     extra = sorted(set(metadata) - allowed)
     if extra:
         errors.append(f"{rel}: index.md has forbidden frontmatter keys: {extra}")
     if is_root and metadata.get("okf_version") not in ('"0.2"', "'0.2'", "0.2"):
         errors.append(f"{rel}: root index must declare okf_version: \"0.2\"")
+    expected = {child.name for child in path.parent.iterdir()
+                if child.is_dir() or (child.suffix == ".md" and child.name != "index.md")}
+    listed = set()
+    for line in body.splitlines():
+        if not line.strip() or re.match(r"^#{1,6} ", line):
+            continue
+        match = re.fullmatch(r"[-*] \[[^]]+\]\(([^)]+)\)(?: .*)?", line)
+        if not match or len(LINK.findall(line)) != 1:
+            errors.append(f"{rel}: expected a single list link per line: {line}")
+            continue
+        name = match[1].removesuffix("/")
+        if name not in expected:
+            errors.append(f"{rel}: expected an immediate child, got {name}")
+        if name in listed:
+            errors.append(f"{rel}: duplicate entry for {name}")
+        listed.add(name)
+    for missing in sorted(expected - listed):
+        errors.append(f"{rel}: missing entry for {missing}")
     if not body.strip():
         errors.append(f"{rel}: index.md body is empty")
 
@@ -124,34 +135,30 @@ def check_log(path: pathlib.Path, rel: str, errors: list[str]) -> None:
     frontmatter, body = split_frontmatter(path.read_text())
     if frontmatter is not None:
         errors.append(f"{rel}: log.md may not carry frontmatter")
-    headings = [line for line in body.splitlines() if line.startswith("## ")]
+    headings = [line for line in FENCED_CODE.sub("", body).splitlines() if line.startswith("## ")]
     if not headings:
         errors.append(f"{rel}: log.md needs a '## YYYY-MM-DD' heading")
+    previous = None
     for heading in headings:
-        if not DATE_HEADING.match(heading):
+        try:
+            current = date.fromisoformat(heading[3:].strip())
+            if not DATE_HEADING.fullmatch(heading):
+                raise ValueError
+            if previous is not None and current >= previous:
+                errors.append(f"{rel}: group updates by date, newest first")
+            previous = current
+        except ValueError:
             errors.append(f"{rel}: invalid log heading: {heading!r}")
 
 
 def check_bundle(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
     errors: list[str] = []
     counts = {"concepts": 0, "indexes": 0, "logs": 0}
-    if not (root / "index.md").exists():
-        errors.append("index.md: bundle root index is missing")
-
-    directories = sorted(path for path in root.rglob("*") if path.is_dir()) + [root]
-    for directory in directories:
-        listed = index_targets(directory / "index.md")
-        for child in sorted(directory.iterdir()):
-            rel = child.relative_to(root).as_posix()
-            if child.is_dir():
-                if not (child / "index.md").exists():
-                    errors.append(f"{rel}/: subdirectory has no index.md")
-                if child.name not in listed:
-                    errors.append(f"{rel}/: not listed in {directory.name}/index.md")
-            elif child.suffix == ".md" and child.name not in RESERVED:
-                if child.name not in listed:
-                    index_rel = (directory / "index.md").relative_to(root).as_posix()
-                    errors.append(f"{rel}: not listed in {index_rel}")
+    if not (root / "log.md").is_file():
+        errors.append("log.md: bundle update log is missing")
+    for directory in [root, *sorted(p for p in root.rglob("*") if p.is_dir())]:
+        if not (directory / "index.md").is_file():
+            errors.append(f"{directory.relative_to(root)}/index.md: missing index")
 
     for path in sorted(root.rglob("*.md")):
         rel = path.relative_to(root).as_posix()

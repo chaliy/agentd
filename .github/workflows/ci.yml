@@ -53,7 +53,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - run: python3 verifiers/okf.py
+      - run: python3 -m unittest discover -s verifiers -p test_okf.py
+      - run: python3 verifiers/okf.py knowledge
       - run: cargo install okf-lint --version 0.1.1 --locked
       - run: okf-lint knowledge --max-line-length 10000
 
