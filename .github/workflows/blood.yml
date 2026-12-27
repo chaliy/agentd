@@ -31,3 +31,25 @@ jobs:
           blood check
           blood lint
           blood build shop.main -o "$RUNNER_TEMP/shop"
+      - name: Exercise the client against a local daemon with simulated replies
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          release=https://github.com/chaliy/agentd/releases/download/v0.1.0
+          file=agentd-linux-amd64.tar.gz
+          curl -fsSLO "$release/$file"
+          curl -fsSLO "$release/SHA256SUMS"
+          grep -F "  $file" SHA256SUMS | sha256sum --check
+          tar -xzf "$file" agentd
+          ./agentd serve --dev --data ./shop-data &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          api=http://127.0.0.1:7700
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 "$api/health"
+          curl -fsS -X PUT "$api/v1/secrets/sim" -H 'Content-Type: application/json' \
+            -d '{"value":"unused","bind":{"model":"Sim","provider_type":"llmsim"}}'
+          curl -fsS -X PUT "$api/v1/agents/demo" -H 'Content-Type: application/json' \
+            -d '{"name":"demo","instructions":"Answer briefly.","model":{"provider":"Sim","model":"llmsim-default"}}'
+          ./shop | tee reply.txt
+          grep -F 'Status: completed' reply.txt
+          grep -F 'simulated LLM response' reply.txt
