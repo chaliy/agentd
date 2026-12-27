@@ -13,6 +13,10 @@ pnpm --dir site run typecheck
 pnpm --dir site run dev
 ```
 
+After building, run `python3 site/check_layout.py` with Playwright for Python
+and Chromium or Chrome installed. It checks code wrapping across the site
+and copies the Compose example at three viewport sizes.
+
 Astro and Nimbus generate static files in `site/dist`. Serve that directory
 at the root of https://agentd.chaliy.name with directory indexes enabled.
 The CI site job uploads the verified `agentd-site` archive. Extract it at the

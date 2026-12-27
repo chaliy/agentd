@@ -80,7 +80,8 @@ host, restrict access to the directory and keep the key out of Git.
 mkdir -p keys
 export AGENTD_API_KEY="$(openssl rand -hex 24)"
 printf 'app:%s\n' "$AGENTD_API_KEY" > keys/api-keys
-curl -fsSLO https://raw.githubusercontent.com/chaliy/agentd/main/infra/agentd/compose.yaml
+repo=https://raw.githubusercontent.com/chaliy/agentd/main
+curl -fsSLO "$repo/infra/agentd/compose.yaml"
 docker compose up -d
 ```
 
