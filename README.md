@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/logo.svg" width="90" height="90" alt="">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo-dark.svg">
+    <img src="logo.svg" width="112" height="112" alt="agentd Ghost Daemon">
+  </picture>
 </p>
 
 <h1 align="center">agentd</h1>
@@ -10,7 +13,7 @@
   <a href="docs/install.md">Install</a> ·
   <a href="docs/quickstart.md">Quickstart</a> ·
   <a href="docs/api.md">HTTP API</a> ·
-  <a href="knowledge/index.md">Design decisions</a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
   <a href="verifiers/README.md">Verifiers</a>
 </p>
 
@@ -23,6 +26,17 @@ You bring the model and decide who can use each agent. One process on a
 laptop is enough to start. There is no PostgreSQL dependency.
 
 ## Install and run
+
+### With a coding agent
+
+Paste this into a coding agent with access to your terminal.
+
+```text
+Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
+```
+
+[Read the setup skill](skills/agentd/SKILL.md). Verification uses a local
+simulated reply and needs no model key.
 
 ### Homebrew
 
@@ -43,28 +57,56 @@ provider credentials from your shell. Keep it private.
 export AGENTD_API_KEY="$(openssl rand -hex 24)"
 docker run -d --name agentd -p 127.0.0.1:7700:7700 \
   -e AGENTD_API_KEYS="app:$AGENTD_API_KEY" -v agentd-data:/data \
-  ghcr.io/chaliy/agentd:0.1.0
+  ghcr.io/chaliy/agentd:0.1.2
 ```
 
 Keep the same shell for Docker requests. For Homebrew, open a second terminal.
 Check the server with `curl -fsS http://127.0.0.1:7700/health`.
 
-**[Run your first agent](docs/quickstart.md)** with a built-in simulator.
-Send a message, restart the server and read the reply using the same ID.
-No provider account required. See [installation](docs/install.md) for supported
+**[Run your first agent](docs/quickstart.md)** with Muse Ember, OpenAI or Claude.
+Use the CLI to push an agent and chat. For Docker, follow the
+[HTTP quickstart](docs/quickstart-http.md) to send and retrieve messages with curl.
+See [installation](docs/install.md) for supported
 platforms, downloads, Compose and source builds.
+
+For an existing cluster, see [Deploy on Kubernetes](docs/kubernetes.md).
+
+## Run a packaged agent
+
+From a checkout with Python 3.11+ and agentd installed, export
+`OPENROUTER_API_KEY` via your secret manager. This command starts its own
+temporary server and sends one billable question to Muse Ember.
+
+```sh
+python3 examples/demo.py --provider openrouter
+```
+
+Illustrative reply to “Can I drop off my bike on Monday?”
+
+```text
+Agent: We're closed on Monday. Tuesday works.
+```
+
+Use `--provider openai` for GPT-6 Luna or `--provider anthropic` for Claude
+Sonnet 5.6. Use `--offline` for a simulated reply. See the
+[provider setup](docs/examples/demo.md), [client](examples/demo.py) and
+[agent package](examples/demo/agent.json). To keep the conversation on
+disk, use the [CLI](docs/quickstart.md) or [HTTP](docs/quickstart-http.md) quickstart.
 
 ## Pick an integration
 
 | Goal | Example |
 | --- | --- |
-| Diagnose a failing test and verify a fix | [Coding agent](examples/coding-agent/) · [Video](docs/assets/coding-agent.mp4) |
+| Call the daemon from an application | [Python SDK](sdk/python/README.md) · [OpenAPI 3.1](openapi.json) |
+| Call agentd from Blood | [Walkthrough](docs/examples/blood.md) · [Blood client](examples/blood/main.blood) |
+| Share a conversation with room members | [Multi-user session](docs/examples/multiuser.md) |
+| Diagnose a failing test and verify a fix | [Local coding agent](examples/coding-agent/) · [Daytona sandbox](docs/examples/daytona.md) |
 | Manage customers, sessions and usage over HTTP | [Python controller](examples/agentd-standalone/) |
-| Execute tools against private data in your app | [Python client tools](examples/agentd-client-tools/) · [Video](docs/assets/client-tools.mp4) |
+| Execute tools against private data in your app | [Python client tools](examples/agentd-client-tools/) |
 | Compile a provider and native tool into your own binary | [Rust host](examples/agentd-assistant/) |
 
-Both recordings use scripted model responses and real local tools. Run
-`just examples` to reproduce them without credentials.
+Run `just examples` for local checks without provider credentials.
+See the [75k verifier and results](docs/scale.md) for the limits of existing scale evidence.
 
 ## Read the design
 
@@ -88,8 +130,7 @@ This is an independent copy of [the standalone Everruns runtime](https://github.
 under the [MIT license](LICENSE). The package, library and binary are named
 `agentd`. The engine, contracts, capabilities, integrations and drivers are
 pinned together in [Cargo.toml](Cargo.toml). Everruns still uses its in-tree
-implementation. The standalone image comes from this repository. The Kubernetes
-helper uses the upstream Everruns Helm chart.
+implementation. This repository publishes both the container image and the
+[standalone Kubernetes chart](docs/kubernetes.md).
 
-See [Contributing](CONTRIBUTING.md) for checks and the [OKF bundle](knowledge/index.md)
-for the reasoning behind the runtime.
+See [Contributing](CONTRIBUTING.md) for development checks and design guidance.

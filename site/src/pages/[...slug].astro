@@ -68,6 +68,7 @@ const socialImage = entry.data.socialImage ?? `/og/${entry.id}.png`;
   entryId={entry.id}
 >
   <div slot="page-title" class="mt-4 mb-2">
+    <h1 class="text-foreground mb-2 text-3xl font-semibold tracking-tight [text-wrap:balance]">{entry.data.title}</h1>
     <PageActions markdownUrl={markdownUrl} lastUpdated={lastUpdated} />
   </div>
   <Content components={components} />

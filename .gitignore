@@ -10,3 +10,8 @@ node_modules/
 /site/dist/
 /site/src/content/docs/
 /site/.nimbus/
+/site/.wrangler/
+
+.venv/
+/sdk/python/build/
+/sdk/python/*.egg-info/

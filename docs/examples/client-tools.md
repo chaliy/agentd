@@ -1,6 +1,6 @@
 # Client-side Tools
 
-Source: [`examples/agentd-client-tools`](https://github.com/chaliy/agentd/tree/main/examples/agentd-client-tools)
+> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-client-tools/app.py)** · `examples/agentd-client-tools/app.py`
 
 In this example, `agentd` holds the session and calls the model, while your app
 owns its internal order records and executes tools locally. Private data never
@@ -16,7 +16,29 @@ leaves your app: `agentd` sees only the tool results your code chooses to return
    result back to `POST /v1/sessions/{session}/tool-results`.
 5. Lets `agentd` resume the turn and produce the final answer (`turn.completed`).
 
-[Watch the order session (MP4)](../assets/client-tools.mp4)
+## Run with a live model
+Set `OPENAI_API_KEY` in your client shell. Live calls can incur charges.
+Use `--provider openrouter` or `--provider anthropic` with a [matching key](demo.md)
+to try another tool-capable model.
+
+Start a dedicated server in one terminal.
+
+```sh
+agentd serve --dev --data ./orders-data
+```
+
+From the checkout in a second terminal, run the client. It asks about
+order A-1042, then changes the delivery address for A-1043.
+
+```sh
+python3 examples/agentd-client-tools/app.py --provider openai
+```
+
+The last line confirms the change in the app’s own order records.
+
+```text
+Verified in the in-memory order: 9 Station Road
+```
 
 ## Replay without credentials
 
@@ -28,89 +50,28 @@ cargo build --locked --example replay
 python3 examples/agentd-client-tools/app.py --replay
 ```
 
-## Run with a live model
+## Return a tool result
 
-Start a local `agentd` install:
+The [agent definition](../../examples/agentd-client-tools/agents/orders.json)
+describes which arguments the model can send. The [app](../../examples/agentd-client-tools/app.py)
+looks up the requested tool in an allowlist. It rejects an address change
+if the order has already shipped.
 
-```bash
-agentd serve --dev --data ./agentd-data
-```
-
-Or from the repository:
-
-```bash
-cargo run -p agentd -- serve --dev
-```
-
-Run the Python app (standard library only):
-
-```bash
-export OPENAI_API_KEY=...
-python3 examples/agentd-client-tools/app.py
-```
-
-The client prints each requested tool and the final answer. It checks
-that both tools ran and the in-memory address changed to 9 Station Road.
-See the [shared client](../../examples/client.py) for the full event loop.
-
-## Key snippets
-
-### 1. Declare `client_side` tools in the agent definition
+When the app receives `tool.call_requested`, it returns the tool’s result
+and the original call ID to `POST /v1/sessions/{id}/tool-results`.
+Here is an illustrative payload for one successful change.
 
 ```json
 {
-  "name": "orders",
-  "instructions": "You help customers of a small bike shop with their orders. Look orders up with lookup_order and never guess an order's state. To change a delivery address, call change_address; tell the customer what the shop system answered.",
-  "model": { "provider": "openai", "model": "gpt-6-luna" },
-  "tools": [
-    {
-      "type": "client_side",
-      "name": "lookup_order",
-      "description": "Look up an order by its id in the shop system.",
-      "parameters": {
-        "type": "object",
-        "properties": { "order_id": { "type": "string", "description": "Such as A-1042" } },
-        "required": ["order_id"]
-      }
-    },
-    {
-      "type": "client_side",
-      "name": "change_address",
-      "description": "Change where an order is delivered. Fails for orders that have shipped.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "order_id": { "type": "string" },
-          "address": { "type": "string" }
-        },
-        "required": ["order_id", "address"]
-      }
-    }
-  ]
+  "tool_results": [{
+    "tool_call_id": "call_123",
+    "result": {"order_id":"A-1043", "address":"9 Station Road", "changed":true}
+  }]
 }
 ```
 
-### 2. Answer `tool.call_requested` and resume the turn
-
-```python
-call("POST", f"/v1/sessions/{session}/messages", {"text": text})
-while True:
-    events = call("GET", f"/v1/sessions/{session}/events?order_desc=true&limit=100")["data"]
-    for event in sorted(events, key=lambda e: e["sequence"]):
-        if event["sequence"] <= after:
-            continue
-        after = event["sequence"]
-        if event["type"] == "turn.completed":
-            return event["data"].get("final_answer_preview", ""), ran, after
-        if event["type"] != "tool.call_requested":
-            continue
-        results = []
-        for tool_call in event["data"]["tool_calls"]:
-            tool = TOOLS.get(tool_call["name"])
-            result = tool(**tool_call["arguments"]) if tool else {"error": "unknown tool"}
-            results.append({"tool_call_id": tool_call["id"], "result": result})
-        call("POST", f"/v1/sessions/{session}/tool-results", {"tool_results": results})
-```
+The [shared client](../../examples/client.py) polls for the next event and
+stops on completion, failure or timeout.
 
 ## Related guides
 

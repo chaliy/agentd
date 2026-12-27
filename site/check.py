@@ -31,6 +31,21 @@ class Page(HTMLParser):
 pages = {"/" + str(p.relative_to(ROOT)).removesuffix("index.html"): Page(p)
          for p in ROOT.rglob("index.html")}
 errors = []
+repo = ROOT.parents[1]
+skill = repo / "skills/agentd/SKILL.md"
+published_skill = ROOT / "skill.md"
+if not published_skill.is_file() or published_skill.read_bytes() != skill.read_bytes():
+    errors.append("missing or outdated setup skill")
+guide = (repo / "docs/install.md").read_text()
+prompt = guide.split("## Agent\n", 1)[1].split("```text\n", 1)[1].split("\n```", 1)[0]
+if not prompt or "skills/agentd/SKILL.md" not in prompt or prompt not in (repo / "README.md").read_text():
+    errors.append("README and install guide must share the agent setup prompt")
+if prompt not in (ROOT / "index.html").read_text() or "/skill.md" not in pages["/"].urls:
+    errors.append("homepage is missing the setup prompt or skill link")
+for asset in [repo / "openapi.json", repo / "favicon.ico", *repo.glob("logo*.svg"), *repo.glob("logo*.png")]:
+    published = ROOT / asset.name
+    if not published.is_file() or published.read_bytes() != asset.read_bytes():
+        errors.append(f"missing or outdated asset {asset.name}")
 docs = ROOT.parents[1] / "docs"
 sources = {str(p.relative_to(docs).with_suffix("")) for p in docs.rglob("*.md")}
 catalog = [item["slug"] for item in json.loads((ROOT.parent / "src/pages.json").read_text())]
@@ -45,6 +60,12 @@ for route in ["/"] + [f"/{slug}/" for slug in catalog]:
     if route not in pages:
         errors.append("missing page " + route)
 for route, page in pages.items():
+    if route.startswith("/examples/") and route != "/examples/":
+        prefix = "https://github.com/chaliy/agentd/"
+        example_paths = [url.split("/main/", 1)[1] for url in page.urls
+                   if url.startswith((prefix + "blob/main/examples/", prefix + "tree/main/examples/"))]
+        if not example_paths or not all((repo / path).exists() for path in example_paths):
+            errors.append(f"{route} has missing example sources: {example_paths}")
     if page.canonical != ORIGIN + route:
         errors.append(f"{route} has unexpected canonical URL {page.canonical}")
     for link in sorted(page.urls):

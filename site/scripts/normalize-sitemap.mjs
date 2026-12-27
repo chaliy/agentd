@@ -1,5 +1,5 @@
 import { execFile as execFileCallback } from "node:child_process";
-import { readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 
@@ -7,6 +7,7 @@ const dist = resolve(import.meta.dirname, "../dist");
 const repo = resolve(import.meta.dirname, "../..");
 const execFile = promisify(execFileCallback);
 
+await copyFile(resolve(repo, "skills/agentd/SKILL.md"), resolve(dist, "skill.md"));
 await rename(resolve(dist, "sitemap-0.xml"), resolve(dist, "sitemap.xml"));
 await rm(resolve(dist, "sitemap-index.xml"));
 
@@ -57,3 +58,7 @@ async function rewriteSitemapLinks(directory) {
 }
 
 await rewriteSitemapLinks(dist);
+
+// Both Workers Builds and GitHub Actions check out the source before building.
+const { stdout: revision } = await execFile("git", ["rev-parse", "HEAD"], { cwd: repo });
+await writeFile(resolve(dist, "revision.txt"), revision.trim() + "\n");

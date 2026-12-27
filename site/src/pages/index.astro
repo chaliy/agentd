@@ -9,17 +9,19 @@ import guide from "../../../docs/install.md?raw";
 const documents = pages.map(({ slug, title, description }) => [title, description, `/${slug}/`]);
 
 // Keep the copy buttons identical to the commands tested in the install guide.
-function commands(name: string) {
-  const block = guide.split(`## ${name}\n`)[1]?.split("```sh\n")[1]?.split("\n```")[0];
+function commands(name: string, language = "sh") {
+  const block = guide.split(`## ${name}\n`)[1]?.split("```" + language + "\n")[1]?.split("\n```")[0];
   if (!block) throw new Error(`Missing install instructions for ${name}`);
   return block;
 }
 
 const installs = [
+  { name: "Agent", code: commands("Agent", "text"),
+    note: "Paste into your coding agent. It checks your machine, starts agentd and verifies a session without a model key." },
   { name: "Homebrew", code: commands("Homebrew"),
-    note: "Local development only. Keep this terminal open and use a second one for requests." },
+    note: "Load your model key before starting agentd. Leave this terminal running." },
   { name: "Docker", code: commands("Docker"),
-    note: "Keep this shell open for requests. The named volume holds your sessions." },
+    note: "Keep this shell open for the HTTP quickstart. The named volume holds your sessions." },
 ];
 
 const head = [{
@@ -69,7 +71,7 @@ const head = [{
             {installs.map(({ code, note }, i) => (
               <div data-instructions hidden={i !== 0}>
                 <pre><code>{code}</code></pre>
-                <p>{note}</p>
+                <p>{note} {i === 2 && <a href="/quickstart-http/">Run with curl ↗</a>} {i === 0 && <a href="/skill.md">Read the skill ↗</a>}</p>
               </div>
             ))}
           </div>
@@ -80,20 +82,24 @@ const head = [{
         <h2 id="summary-title">What the server owns</h2>
         <div>
           <p>Register an agent once. Start a session for each conversation. Your app handles users and permissions. The server calls models, coordinates tools and saves messages, files and execution history on disk.</p>
-          <p class="status-note">Built on Everruns Core. No PostgreSQL installation or provider account is needed to <a href="/quickstart/">try the simulator</a>.</p>
+          <p class="status-note"><a href="/quickstart/">Try a conversation</a> with Muse Ember, OpenAI or Claude. No PostgreSQL installation required.</p>
         </div>
       </section>
 
       <section class="project-summary" aria-labelledby="demo-title">
+        <h2 id="demo-title">Run a packaged agent</h2>
         <div>
-          <h2 id="demo-title">Watch a coding agent</h2>
-          <p class="demo-description">A failing test, a one-line edit and a passing rerun. The model is scripted. The tools run locally.</p>
-          <a href="/examples/coding-agent/">Run this example →</a>
+          <p>From the repository root with agentd and Python installed, start a private daemon, submit a bike shop agent and ask it a question.</p>
+          <div class="commands"><pre><code>python3 examples/demo.py --provider openrouter</code></pre></div>
+          <p class="demo-description">Set OPENROUTER_API_KEY to ask Muse Ember whether the shop takes repairs on Monday. Live calls may incur charges.</p>
+          <nav class="start-links" aria-label="Examples">
+            <a href="/examples/demo/">Try the demo →</a>
+            <a href="https://github.com/chaliy/agentd/blob/main/examples/demo.py">View code on GitHub ↗</a>
+            <a href="/examples/daytona/">Code in Daytona</a>
+            <a href="/examples/multiuser/">Share a session</a>
+            <a href="/openapi.json">OpenAPI</a>
+          </nav>
         </div>
-        <video controls muted playsinline preload="metadata" width="1280" height="720"
-          aria-label="Coding agent fixes a free shipping threshold" src="/docs-assets/coding-agent.mp4#t=0.1">
-          <a href="/docs-assets/coding-agent.mp4">Download the recording</a>
-        </video>
       </section>
 
       <section class="project-documents" aria-labelledby="documents-title">

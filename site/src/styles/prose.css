@@ -4,13 +4,8 @@
   font-size: 0.9375rem;
   line-height: 1.75;
   color: var(--nb-foreground);
-  /* Break a long unbroken token (URL, hash, no-space string) so it wraps within
-     the content column instead of leaking past the page width. Inherited, so it
-     covers headings, paragraphs, list items, and inline code; `pre` code blocks
-     are unaffected (their `white-space: pre` doesn't wrap — they scroll instead,
-     via `pre.astro-code { overflow-x: auto }`), and wide tables keep their own
-     `.nb-table-scroll` handling. */
-  overflow-wrap: break-word;
+  /* Wrap long identifiers without changing the copied text. */
+  overflow-wrap: anywhere;
 }
 
 /* Vertical rhythm — every direct child gets spacing by default.
@@ -200,7 +195,7 @@
   background: var(--nb-muted);
   font-weight: 600;
   font-size: 0.8125rem;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .docs-content :where(tbody:not([class]) tr:not([class]):last-child td:not([class])) {
@@ -328,4 +323,101 @@
 .docs-content :where(dd:not([class])) {
   margin-left: 1rem;
   color: var(--nb-muted-foreground);
+}
+
+.guide-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-block: 1.25rem 1rem;
+  border-bottom: 1px solid var(--nb-border);
+}
+.guide-choices button {
+  padding: 0.55rem 0.75rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--nb-muted-foreground);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.guide-choices button[aria-pressed="true"] {
+  color: var(--nb-foreground);
+  border-color: var(--nb-primary);
+}
+.docs-content > .guide-choices { margin-top: 1.25rem; }
+.guide-choices ~ div[hidden] {
+  display: none;
+}
+
+@media (max-width: 38rem) {
+  .guide-choices button {
+    padding-inline: 0.375rem;
+    font-size: 0.8125rem;
+  }
+  .docs-content :where(th:not([class]), td:not([class])) {
+    padding: 0.5rem;
+  }
+}
+
+/* Keep input and output in separate pre elements so Copy gets only the command.
+   Adjacent fences share one terminal frame, even without JavaScript. */
+[data-quickstart] .nb-code-figure:is([data-nb-lang="bash"], [data-nb-lang="text"]) {
+  background: #0b1629;
+  border-color: #263951;
+  color: #edf5ff;
+  border-radius: 10px;
+}
+[data-quickstart] .nb-code-figure[data-nb-lang="bash"]::before {
+  display: none;
+}
+[data-quickstart] figure[data-nb-lang="bash"]:has(+ figure[data-nb-lang="text"]) {
+  margin-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  border-bottom: none;
+}
+[data-quickstart] figure[data-nb-lang="bash"] + figure[data-nb-lang="text"] {
+  margin-top: 0;
+  border-radius: 0 0 10px 10px;
+  border-top: none;
+  color: #b9cbe2;
+}
+[data-quickstart] figure[data-nb-lang="text"] .nb-code-copy {
+  display: none;
+}
+[data-quickstart] figure[data-nb-lang="bash"] .nb-code-copy {
+  top: 0.7rem;
+  right: 0.65rem;
+  opacity: 1;
+  color: #c6d6ea;
+  background: #15243b;
+  border-color: #31445e;
+}
+[data-quickstart] figure[data-nb-lang="bash"] .nb-code-copy:is(:hover, :focus-visible, [data-state="copied"]) {
+  color: #74efda;
+  border-color: currentColor;
+}
+[data-quickstart] figure:is([data-nb-lang="bash"], [data-nb-lang="text"]) pre.astro-code {
+  background: transparent !important;
+  color: inherit !important;
+  padding: 1rem 0 1rem 1.1rem;
+}
+[data-quickstart] figure[data-nb-lang="bash"] pre.astro-code {
+  padding-right: 2rem;
+}
+[data-quickstart] figure[data-nb-lang="bash"] + figure[data-nb-lang="text"] pre.astro-code {
+  padding-top: 0;
+}
+[data-quickstart] figure:is([data-nb-lang="bash"], [data-nb-lang="text"]) pre span {
+  color: inherit !important;
+}
+[data-quickstart] figure[data-nb-lang="bash"] .line:first-child::before {
+  content: "$";
+  position: absolute;
+  left: 1rem;
+  color: #67efda;
+  user-select: none;
+}
+[data-quickstart] figure pre ::selection {
+  background: #70ead0;
+  color: #0b1629;
 }

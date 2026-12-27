@@ -43,6 +43,7 @@ function rewriteLinks(markdown, source) {
     const { path, hash } = splitTarget(target);
     const resolved = repositoryPath(source, path);
     if (resolved.startsWith("docs/assets/")) return `](/docs-assets/${resolved.slice(12)}${hash})`;
+    if (resolved === "openapi.json") return "](/openapi.json)";
     const route = routeBySource.get(resolved);
     if (route) return `](${route}${hash})`;
     return `](https://github.com/chaliy/agentd/blob/main/${resolved}${hash})`;

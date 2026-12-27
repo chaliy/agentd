@@ -1,184 +1,186 @@
 # Run your first agent
 
-[Install and start agentd](install.md), then follow one conversation through
-a server restart. This example uses the built-in simulator, `curl` and `jq`.
-It makes no external model calls. With Docker, keep the terminal where you
-set `AGENTD_API_KEY`. With `serve --dev`, open another terminal and leave
-that variable unset.
+## 1. Start agentd
 
-## 1. Register an agent
+Choose a model. Load the indicated key from your secret manager in the
+terminal where you’ll run [agentd](install.md). If the server is already
+running with your key, go to step 2.
 
-Define a small shell function to send JSON to the local server. It adds the
-API key for authenticated installs.
+**Muse Ember**
 
-```bash
-api() {
-  local path="$1"
-  shift
-  curl -fsS -H 'Content-Type: application/json' \
-    -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" \
-    "http://127.0.0.1:7700$path" "$@"
-}
-api /health
-api /v1/secrets/sim -X PUT \
-  -d '{"value":"unused","bind":{"model":"Sim","provider_type":"llmsim"}}'
-api /v1/agents/demo -X PUT \
-  -d '{"name":"demo","instructions":"Answer briefly.","model":{"provider":"Sim","model":"llmsim-default"}}'
-```
+For Muse Ember 1.1, set `OPENROUTER_API_KEY`.
 
-The first push creates revision 1. The simulator accepts a placeholder
-credential. Your application can reuse the same agent for many users.
+**OpenAI**
 
-## 2. Start a conversation
+For GPT-6 Luna, set `OPENAI_API_KEY`.
+
+**Claude**
+
+For Claude Sonnet 5.6, set `ANTHROPIC_API_KEY`.
+
+---
 
 ```bash
-SESSION=$(api /v1/sessions -d '{"agent_id":"demo"}' | jq -er .id)
-echo "$SESSION"
-api "/v1/sessions/$SESSION/messages?wait=true" -d '{"text":"ping"}' | jq
+agentd serve --dev --data ./agentd-data
 ```
 
-Look for `"status": "completed"` and a simulated response. Keep the session
-ID. In an app, store it against the signed-in user's conversation and
-check ownership before forwarding each request.
+Leave the server running. Development mode reads provider keys at startup
+and lets local users access the server without a password. Use a private
+machine. If you started agentd before loading the key, restart it.
 
-## 3. Restart and read the reply
+Using Docker without the CLI? Follow the [HTTP quickstart](quickstart-http.md).
 
-For a native install, stop the server with Ctrl-C and repeat the same
-`agentd serve` command with the same data directory. For Docker, run
-`docker restart agentd`. After the health check succeeds, return to the
-terminal that still has the `SESSION` variable.
+## 2. Register a bike shop assistant
+
+In a second terminal, clone the [bike shop example](https://github.com/chaliy/agentd/tree/main/examples/bike-shop).
+If you already have a checkout, open its `examples/bike-shop` directory instead.
 
 ```bash
-api "/v1/sessions/$SESSION/messages" | jq
-api "/v1/sessions/$SESSION/messages?wait=true" -d '{"text":"continue"}' | jq
+git clone --depth 1 https://github.com/chaliy/agentd.git agentd-example
+cd agentd-example/examples/bike-shop
 ```
 
-The first request retrieves the prior exchange from disk. The second adds
-a turn to that same conversation. Starting a new session would give you a
-fresh history.
+Push the directory for the provider you chose in step 1. Each contains
+one `bike-shop.yaml` file. Its filename gives the agent its ID, `bike-shop`.
 
-## 4. Connect a real model
-
-Model calls can incur charges. Use a model available to your account.
-
-A secret stores a sensitive value; binding it to a model provider tells `agentd`
-which key to use when calling that provider. Here we push a default OpenAI key
-(with `serve --dev`, `OPENAI_API_KEY` from your shell is already loaded for
-you):
+**Muse Ember**
 
 ```bash
-curl -fsS -X PUT http://127.0.0.1:7700/v1/secrets/openai-key \
-  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" -H 'content-type: application/json' \
-  -d "{\"value\": \"$OPENAI_API_KEY\", \"bind\": {\"model\": \"openai\"}}"
+agentd push openrouter
 ```
 
-Next, push an [agent definition](https://everruns.com/docs/reference/agent-package/) under an id:
+```text
+created    bike-shop (revision 1)
+```
+
+[View the agent definition ↗](../examples/bike-shop/openrouter/bike-shop.yaml)
+
+**OpenAI**
 
 ```bash
-curl -fsS -X PUT http://127.0.0.1:7700/v1/agents/helper \
-  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" -H 'content-type: application/json' \
-  -d '{"name": "helper", "instructions": "Answer briefly.", "model": {"provider": "openai", "model": "gpt-6.2-sol"}}'
+agentd push openai
 ```
 
-The response includes the agent's `revision`. Pushing the exact same definition
-again is a no-op (`"changed": false`); pushing an edit creates the next
-revision. Invalid definitions are rejected immediately (`400`) instead of
-failing on the first turn.
+```text
+created    bike-shop (revision 1)
+```
 
-For the following CLI commands, install the native binary alongside the server.
-Docker users can skip ahead to [HTTP requests](#over-http).
+[View the agent definition ↗](../examples/bike-shop/openai/bike-shop.yaml)
 
-If you keep agents in git, put one `.json` or `.yaml` file per agent in a folder
-(the filename becomes the agent id) and sync the whole folder:
+**Claude**
 
 ```bash
-agentd push ./agents --url http://127.0.0.1:7700
+agentd push anthropic
 ```
 
-Add `--prune` to remove agents that no longer have a file. Sessions already in
-progress keep the revision they started with.
+```text
+created    bike-shop (revision 1)
+```
 
-## 5. Run the new agent
+[View the agent definition ↗](../examples/bike-shop/anthropic/bike-shop.yaml)
 
-### From the CLI
+---
 
-Use `agentd run` for a single prompt or `agentd chat` for an interactive chat
-until Ctrl-D. Both accept `--url`, `--api-key` (or `AGENTD_URL` and
-`AGENTD_API_KEY`), and repeated `--label name=value` flags:
+## 3. Run a single prompt
+
+`agentd run` starts a fresh session, prints the answer to standard output
+and exits. Live calls may incur charges. The exact reply will vary.
 
 ```bash
-agentd run helper "What is agentd?" --label customer=c-42
-agentd chat helper --label customer=c-42
+agentd run bike-shop "Can I bring my bike on Monday?"
 ```
 
-Pass `-` as the prompt to `agentd run` to read from stdin. `chat` prints the new
-session id on stderr so you can inspect it afterward.
+```text
+We're closed on Monday. You can bring your bike on Tuesday.
+```
 
-### Over HTTP
-
-Create a session with whatever labels your app uses to organize sessions (for
-example, customer id or channel):
+For scripts, use `-` to read the prompt from standard input.
 
 ```bash
-SESSION=$(curl -fsS -X POST http://127.0.0.1:7700/v1/sessions \
-  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" -H 'content-type: application/json' \
-  -d '{"agent_id": "helper", "labels": {"customer": "c-42", "channel": "web"}}' \
-  | jq -r .id)
+printf '%s\n' 'Are you open Monday?' | agentd run bike-shop -
 ```
 
-Send a message. `?wait=true` blocks until the turn finishes; omit it to return
-immediately while the turn runs in the background:
+```text
+No, we're closed on Monday.
+```
+
+## 4. Optional conversation
+
+Use `chat` to keep several questions in one session. Type your questions
+at the `>` prompt and press Ctrl-D to leave.
 
 ```bash
-curl -fsS -X POST "http://127.0.0.1:7700/v1/sessions/$SESSION/messages?wait=true" \
-  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" -H 'content-type: application/json' \
-  -d '{"text": "What is agentd?"}'
+agentd chat bike-shop
 ```
 
-Labels never change once a session is created, and they appear on every event
-and usage record for that session. Filter sessions by label with
-`GET /v1/sessions?label=customer=c-42`. `agentd` automatically adds
-`agentd.agent` (the agent id) and reserves the `agentd.` prefix.
+```text
+Session session_01a2b930a40f763a9ffe23cf46184a41. Ctrl-D to leave.
+> Are you open on Saturday?
+Yes, we're open on Saturday.
+> And the next day?
+We're closed on Sunday.
+```
 
-Your app can also store small string key-value pairs on a session at
-`/v1/sessions/{id}/storage/values/{key}` (`PUT` with `{"value": "..."}`, `GET`
-for a single key, `DELETE` to remove it; missing keys return `404`, values are
-capped at 256 KiB). Session secrets stay on `/v1/sessions/{id}/secrets/{name}`
-and are never returned through storage reads.
+## Register without a file and read saved messages
 
-## 6. Read the event stream
+These commands require agentd 0.1.2 or later. Check with `agentd --version`.
 
-Instead of polling every session one by one, your app can read `GET /v1/stream`:
-a single chronological feed of everything happening across `agentd` (session
-events, token usage and dollar cost per turn, session summaries, and agent
-changes). Every record includes its session's labels so you can filter by
-customer, channel, or event type:
+To skip the checkout in step 2, push the name, model and instructions directly.
+The first slash separates the provider from the model ID.
+Pushing an existing name replaces its entire definition.
+
+**Muse Ember**
 
 ```bash
-curl -fsS "http://127.0.0.1:7700/v1/stream?label=customer=c-42&wait=20" \
-  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}"
+agentd push bike-shop --model openrouter/meta/muse-ember-1.1 \
+  --instructions "Open Tuesday to Saturday. Answer briefly."
 ```
 
-Each response returns `{"data": [...], "cursor": "..."}`. Pass the cursor back
-as `after=` on the next request to resume without missing or duplicating
-records. `wait=` long-polls for up to 30 seconds until new records arrive.
-Filter with repeated `label=name=value` and `type=` parameters (record kinds
-such as `Usage`, `Session`, `Event`, or specific event types such as
-`turn.completed`).
+```text
+created    bike-shop (revision 1)
+```
 
-Send `Accept: text/event-stream` to receive the same feed as Server-Sent Events
-with each record's cursor as the SSE `id`, so reconnecting with `Last-Event-ID`
-picks up right where you left off. Records are retained for 30 days; an expired
-cursor returns `410 Gone`.
+**OpenAI**
+
+```bash
+agentd push bike-shop --model openai/gpt-6-luna \
+  --instructions "Open Tuesday to Saturday. Answer briefly."
+```
+
+```text
+created    bike-shop (revision 1)
+```
+
+**Claude**
+
+```bash
+agentd push bike-shop --model anthropic/claude-sonnet-5-6 \
+  --instructions "Open Tuesday to Saturday. Answer briefly."
+```
+
+```text
+created    bike-shop (revision 1)
+```
+
+---
+
+To read a saved conversation, substitute the session ID printed by `chat`.
+You can restart the server with the same data directory first.
+Reading saved messages makes no model call.
+
+```bash
+agentd history session_01a2b930a40f763a9ffe23cf46184a41
+```
+
+```text
+user: Are you open on Saturday?
+agent: Yes, we're open on Saturday.
+user: And the next day?
+agent: We're closed on Sunday.
+```
 
 ## Next steps
 
-- [Examples](examples.md) include the [coding agent](examples/coding-agent.md),
-  [Multi-tenant controller](examples/controller.md),
-  [Client-side tools](examples/client-tools.md),
-  and [Custom Rust binary](examples/custom-binary.md).
-- [Production & HA](production.md): per-customer namespaces, scoped
-  secrets and external secret resolvers, auth, TLS, S3, and 3-node HA cells.
-- [HTTP API](api.md): complete endpoint reference.
-- [Guarantees & Operations](operations.md): failure guarantees, Prometheus
-  metrics, `agentd inspect`, and point-in-time restore.
+- [Run a packaged agent in Python](examples/demo.md), including a free offline test.
+- [Send requests over HTTP](quickstart-http.md) or [use Blood](examples/blood.md).
+- [Share one session between users](examples/multiuser.md).

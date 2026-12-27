@@ -6,7 +6,8 @@ agentd that identifier is a session ID. The server stores the session and
 runs the next turn, even if a different application process sends the next
 message. The protocol is HTTP. No Postgres server or SQL driver is required.
 
-There are two common ways to run it.
+This repository distributes the standalone server. The upstream project also
+uses its own copy inside the Everruns Platform.
 
 - **Standalone**, as the backend behind your own application. Push agent
   definitions and model keys in, create sessions tagged with your own labels,
@@ -54,6 +55,10 @@ for processes and storage, and [extensibility](extensibility.md) for host hooks.
 ## How it works and how cells scale
 
 ![agentd horizontal scaling architecture: your app calls stateless Gateways over HTTP and reads GET /v1/stream; Gateways route each session to one of many independent Raft Cells (shards); adding Cells scales session capacity while adding stateless Executors scales concurrent turns; Cells ship logs to S3 every 10 seconds and ship-first before non-repeatable tools, while Executors page idle history on demand and call LLM providers, tools, MCP servers, and sandboxes.](assets/architecture.svg)
+
+Cells determine how many sessions the system can store. Executors determine
+how many turns can run at once. The [75k verifier and results](scale.md)
+show how to test both limits together and which measurements are still missing.
 
 Every `agentd` deployment is built from four simple parts:
 

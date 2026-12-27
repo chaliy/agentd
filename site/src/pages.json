@@ -7,7 +7,12 @@
   {
     "slug": "quickstart",
     "title": "Run your first agent",
-    "description": "Send a message, restart agentd and continue the same conversation. Try it without a model key."
+    "description": "Register an agent and chat from the CLI with Muse Ember, OpenAI or Claude."
+  },
+  {
+    "slug": "quickstart-http",
+    "title": "Run an agent over HTTP",
+    "description": "Use curl with Docker to register an agent, send a message and retrieve it after a restart."
   },
   {
     "slug": "concepts",
@@ -25,6 +30,11 @@
     "description": "Plan placement, ports, persistent storage and recovery across failure domains."
   },
   {
+    "slug": "scale",
+    "title": "75k verifier and results",
+    "description": "Inspect historical fleet measurements and reproduce the offline capacity checks."
+  },
+  {
     "slug": "extensibility",
     "title": "Extensibility",
     "description": "Choose where to run tools, supply providers and embed a custom Rust host."
@@ -33,6 +43,26 @@
     "slug": "examples",
     "title": "Examples",
     "description": "Run a coding agent, build a controller, handle client tools or embed a custom Rust host."
+  },
+  {
+    "slug": "examples/demo",
+    "title": "Run a packaged agent",
+    "description": "Launch agentd and submit an Everruns JSON package with the Python SDK. Ask Muse Ember, OpenAI or Claude about shop hours."
+  },
+  {
+    "slug": "examples/blood",
+    "title": "Blood HTTP client",
+    "description": "Start a bike shop session and read the reply with Blood’s native HTTP client."
+  },
+  {
+    "slug": "examples/multiuser",
+    "title": "Multi-user sessions",
+    "description": "Share a session between two members and verify that a third user cannot read or write it."
+  },
+  {
+    "slug": "examples/daytona",
+    "title": "Daytona coding agent",
+    "description": "Reproduce a failure and verify a fix inside a disposable Daytona sandbox."
   },
   {
     "slug": "examples/controller",
@@ -60,6 +90,11 @@
     "description": "Configure agentd for production: per-customer namespaces, scoped secrets, named MCP services, auth, TLS, S3 storage, and multi-cell HA."
   },
   {
+    "slug": "kubernetes",
+    "title": "Kubernetes",
+    "description": "Run agentd as one pod or a replicated cluster with shared S3 storage. Connect to the API and manage the release."
+  },
+  {
     "slug": "operations",
     "title": "Guarantees & Operations",
     "description": "What agentd promises about committed writes and tool side effects, failure costs for 1-node vs 3-node shards, Prometheus metrics, and point-in-time restore."
@@ -72,6 +107,6 @@
   {
     "slug": "api",
     "title": "HTTP API",
-    "description": "Every HTTP endpoint served by standalone agentd, with request shapes, query parameters, and responses."
+    "description": "Standalone application endpoints, request shapes, authentication and the OpenAPI 3.1 download."
   }
 ]

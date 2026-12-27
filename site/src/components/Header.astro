@@ -6,7 +6,6 @@ import { ThemeToggle } from "./ui/theme-toggle";
 import { SearchTrigger } from "./ui/search";
 import { config } from "virtual:nimbus/config";
 import { getSidebarSections } from "@cloudflare/nimbus-docs";
-import logoUrl from "../../../assets/logo.svg?url";
 
 interface Props {
   collection?: string;
@@ -24,10 +23,12 @@ const showSections = sections.length >= 2;
   <div class="mx-auto flex h-14 items-center justify-between px-4 lg:px-6">
     <div class="flex items-center gap-3">
       <a href="/" class="group flex items-center gap-2 no-underline" aria-label="agentd home">
-        <img src={logoUrl} alt="" class="nb-brand-mark size-6" aria-hidden="true" />
+        <img src="/logo.svg" alt="" class="nb-brand-light size-6" />
+        <img src="/logo-dark.svg" alt="" class="nb-brand-dark size-6" />
         <span class="text-sm font-semibold text-foreground transition-colors group-hover:text-primary">{config.title}</span>
-        <span class="hidden border-l border-border pl-2 text-xs text-muted-foreground sm:inline">Everruns Core</span>
       </a>
+
+      <span class="hidden whitespace-nowrap border-l border-border pl-3 text-sm text-muted-foreground md:inline">Postgres for agents</span>
 
       {showSections && (
         <nav aria-label="Sections" class="ml-4 hidden h-6 items-center gap-1 border-l border-border pl-4 md:flex">

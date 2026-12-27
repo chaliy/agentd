@@ -1,6 +1,6 @@
 # Multi-tenant Controller
 
-Source: [`examples/agentd-standalone`](https://github.com/chaliy/agentd/tree/main/examples/agentd-standalone)
+> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-standalone/controller.py)** · `examples/agentd-standalone/controller.py`
 
 This example uses `agentd` as a standalone backend for a multi-tenant app.
 `controller.py` uses only the Python standard library. It owns customers, keys,
@@ -9,7 +9,7 @@ and spend limits, while `agentd` stores sessions and runs every turn.
 ## What it does
 
 1. Makes a namespace per customer (`acme` and `globex`) with `PUT /v1/namespaces/{ns}`.
-2. Pushes each namespace an OpenAI key bound to the `openai` provider and two
+2. Gives each namespace a copy of the same OpenAI key bound to the `openai` provider and two
    agent definitions (`triage` and `support`) from `agents/*.json`.
 3. Runs each customer's question through `triage` to classify the topic, then
    starts a `support` session labeled with the `topic`.
@@ -19,28 +19,22 @@ and spend limits, while `agentd` stores sessions and runs every turn.
 
 ## Run it
 
-Start `agentd`:
+Use a fresh local daemon. This example writes to the `acme` and `globex`
+namespaces, reopens them on each run and can close them after the run.
 
-```bash
-agentd serve --dev --data ./agentd-data
+```sh
+agentd serve --dev --data ./controller-data
 ```
 
-Or from the repository:
+In another terminal, export `OPENAI_API_KEY` using your secret manager.
+From the repository root run the Python client. Each run starts four
+billable turns, two for triage and two for support.
 
-```bash
-cargo run -p agentd -- serve --dev
-```
-
-In another terminal, export an OpenAI key and run the controller:
-
-```bash
-export OPENAI_API_KEY=...
+```sh
 python3 examples/agentd-standalone/controller.py
 ```
 
-Against a protected install, also set `AGENTD_URL` and `AGENTD_API_KEY`.
-
-Expected output:
+Example output on a fresh server. The labels, replies and costs vary.
 
 ```text
 acme agent support: revision 1
@@ -61,48 +55,19 @@ globex: $0.0006 spent of $0.50 (open)
 Running it a second time pushes the same agents (their revisions stay unchanged)
 and adds to each customer's spend.
 
-## Key snippets
+## How the limit works
 
-### 1. A namespace per customer, with its own key and agents
+Both customers use the same OpenAI key in this demo. The controller stores
+a binding in each namespace, then labels each support session with the
+category returned by the triage agent. Inspect the
+[agent files](https://github.com/chaliy/agentd/tree/main/examples/agentd-standalone/agents)
+to change either model.
 
-```python
-for customer in customers:
-    ns = f"/v1/namespaces/{customer}"
-    call("PUT", ns, {"open": True})
-    call("PUT", f"{ns}/secrets/openai", {"value": openai_key, "bind": {"model": "openai"}})
-    for agent_id, definition in agents():
-        call("PUT", f"{ns}/agents/{agent_id}", definition)
-```
-
-### 2. Chain agents with immutable session labels
-
-```python
-sessions = f"/v1/namespaces/{customer}/sessions"
-triage = call("POST", sessions, {"agent_id": "triage"})
-kind = call("POST", f"/v1/sessions/{triage['id']}/messages?wait=true", {"text": question})
-
-session = call("POST", sessions, {"agent_id": "support", "labels": {"topic": reply(kind).strip()}})
-answer = call("POST", f"/v1/sessions/{session['id']}/messages?wait=true", {"text": question})
-```
-
-### 3. Bill from one ordered stream, and enforce your own limits
-
-Every stream record carries its namespace and its session's labels. `agentd`
-keeps no balances: the controller decides, and closes a namespace to stop it.
-
-```python
-cost, cursor = {}, ""
-while True:
-    page = call("GET", f"/v1/stream?type=Usage&after={cursor}")
-    for record in page["data"]:
-        cost[record["namespace"]] = cost.get(record["namespace"], 0) + record["cost_micros"]
-    cursor = page["cursor"]
-    if not page["data"]:
-        break
-for customer, micros in cost.items():
-    if micros > LIMIT_MICROS:
-        call("PUT", f"/v1/namespaces/{customer}", {"open": False})
-```
+The controller follows the [usage stream](../api.md) cursor and sums recorded
+costs per namespace. It checks the limit **after** running the turns.
+This cannot prevent an individual request from exceeding the remaining budget.
+See the [controller source](../../examples/agentd-standalone/controller.py)
+for the loop and the [production guide](../production.md) for enforcement options.
 
 ## Related guides
 

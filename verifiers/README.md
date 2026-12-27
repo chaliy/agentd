@@ -4,10 +4,15 @@ Run from the repository root. A failed assertion or missing prerequisite returns
 
 | Command | Evidence | Limit |
 | --- | --- | --- |
+| `just check-okf` | Checks immediate indexes, metadata, links and date order against the [contract](../knowledge/knowledge-contract.md) | CI also requires upstream okf-lint |
 | `python3 verifiers/layout.py` | Checks subsystem directories, module discovery and direct dependency rules | Literal Rust paths only |
-| `python3 verifiers/quickstart.py` | Runs the published Bash snippets across a restart, with and without authentication | Requires a local debug binary, Bash, jq and curl |
+| `just check-chart` | Renders the packaged chart for single-pod and HA installs and rejects unsafe configurations | Helm and PyYAML |
+| `python3 site/check_layout.py` | Checks both guides, model selection, narrow screens and command-only copy in terminals and Compose | Built docs, Python Playwright and Chromium or Chrome |
+| `python3 verifiers/quickstart.py` | Exercises the setup skill and Python SDK README, checks model names, clones the example locally and tests one-shot, piped and interactive prompts plus HTTP history after restart | Requires a local debug binary, Git, Bash, jq and curl |
 | `bash verifiers/image.sh IMAGE` | Verifies default command, authentication and recovery after container replacement | Requires Docker, jq, curl and OpenSSL |
-| `just examples` | Exercises Python client tools, fixture repair and order changes against a fresh daemon | Scripted model responses |
+| `just examples` | Package submission, shared-room permissions, local repair, sandbox adapter cleanup and order changes | Simulated models and a local Daytona substitute |
+| `python3 verifiers/api_contract.py` | Validates OpenAPI 3.1 and the demo exchange with the debug binary | Install `openapi-spec-validator==0.9.0` first |
+| `just verify-75k` | [Pinned capacity model and historical evidence](../docs/scale.md) | Requires a fetched Cargo checkout. No fleet load. |
 | `python3 verifiers/boundary.py` | Checks package identity, Everruns pins, hosted features, dependency graph and product-specific calls | Static guard, no network execution |
 | `bash verifiers/control-plane.sh` | Checks outbound control-plane paths stay in the link module | Literal Rust paths only |
 | `cargo test --locked` | Unit, storage compatibility, hosting conformance, protocol simulation and Raft tests | Excludes the bounded model and ignored stress tests |

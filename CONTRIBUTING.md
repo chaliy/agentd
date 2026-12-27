@@ -7,6 +7,7 @@ commands. With [just](https://just.systems/) installed, run `just` to list them.
 | Task | Command |
 | --- | --- |
 | Fast checks for formatting, dependencies and knowledge | `just check` |
+| Knowledge indexes, links, history and validator tests | `just check-okf` |
 | Clippy, Rust tests and a restart with a simulated model | `just verify` |
 | Design and state machine models, including known bugs | `just models` |
 | Build and validate the static site with Node 24 | `just docs` |
@@ -21,32 +22,37 @@ The optional `monty` feature enables the Monty capability. Reserve
 ## Reviewing a change
 
 1. Read the relevant [knowledge](knowledge/index.md) and identify the invariant
-   or user-facing contract that changes.
+   or user-facing contract that changes. Follow the [maintenance contract](knowledge/knowledge-contract.md).
 2. Include a regression test. For concurrency failures record the seed, the
    observed order of events and the violated guarantee.
 3. Update public guides for changed commands or API behavior. Update the OKF
    concept and log for changed decisions or guarantees.
 4. Keep dependency updates and feature work in separate commits. Follow the
-   [upstream update procedure](knowledge/upstream.md) for framework changes.
+   [upstream update procedure](knowledge/foundations/upstream.md) for framework changes.
 
 Never include live credentials, customer logs or production snapshots in
 fixtures or bug reports. Use the simulator to reproduce issues where possible.
 
-## Record the examples
+## Check the examples
 
-Run `just examples` to build the offline host and verify both sessions.
-With Pillow, DejaVu Sans Mono and FFmpeg with libx264 installed, run
-`python3 scripts/record-examples.py` to capture fresh runs in `docs/assets`.
-It renders the successful commands' actual stdout with pauses for reading.
-The recordings contain no audio. Check the Markdown links with `just docs`.
+Run `just examples` for the package demo, room access checks, client tools
+and the local Daytona adapter tests. Use `just docs` to check the guides.
+Live provider and sandbox runs are opt-in and can incur charges.
 
 ## Release agentd
 
-1. Update the package version and lockfile. Run `just verify`, `just docs` and
+1. Update the package version, lockfile and both version fields in
+   `charts/agentd/Chart.yaml`. Run `just check-chart` with Helm and PyYAML. Run `just verify`, `just docs` and
    the Release workflow on a branch to check the native builds without publishing.
-2. On a green main commit, push a matching stable tag such as `v0.1.0`.
+2. Once CI passes, tag the tested commit with the package version prefixed
+   by `v` and push that tag. For example, to publish version `X.Y.Z`, run
+   `git tag vX.Y.Z <tested-commit>` and `git push origin vX.Y.Z`.
    The workflow checks native binaries, verifies recovery in both Linux
    containers and publishes the archives, checksums and GHCR manifest.
+   The Helm workflow then publishes the chart to GHCR and attaches it and
+   its checksum to the release. A manual run on main can add a missing chart
+   to an existing release of the same version. Verify anonymous access with
+   `helm show chart oci://ghcr.io/chaliy/charts/agentd --version VERSION`.
 3. Check that the package is public with an anonymous pull. Download
    `SHA256SUMS` from the corresponding GitHub release, then run
    `python3 scripts/update-homebrew.py SHA256SUMS` with Python 3.11 or later.

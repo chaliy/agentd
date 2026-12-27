@@ -4,6 +4,19 @@ Run one server for your applications. It listens on port 7700 and keeps
 sessions, files and execution history in a data directory. You can try
 it locally without a database, a provider key or an Everruns account.
 
+## Agent
+
+Paste this prompt into a coding agent with terminal access on the machine
+where you want to run agentd.
+
+```text
+Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
+```
+
+The [setup skill](../skills/agentd/SKILL.md) checks for an existing server
+before installing anything. On a fresh install it starts the daemon, sends
+a simulated turn and reads the saved message back. No provider key is needed.
+
 ## Homebrew
 
 On Apple Silicon or Linux (x86-64 or ARM64), add this repository as a
@@ -31,10 +44,10 @@ network. The key goes in the Authorization header, without the `app:` prefix.
 export AGENTD_API_KEY="$(openssl rand -hex 24)"
 docker run -d --name agentd -p 127.0.0.1:7700:7700 \
   -e AGENTD_API_KEYS="app:$AGENTD_API_KEY" -v agentd-data:/data \
-  ghcr.io/chaliy/agentd:0.1.0
+  ghcr.io/chaliy/agentd:0.1.2
 ```
 
-Keep this shell open for the [quickstart](quickstart.md). Docker administrators
+Keep this shell open for the [HTTP quickstart](quickstart-http.md). Docker administrators
 can inspect environment variables. Use a mounted key file and TLS for
 [production](production.md). To stop and resume locally, run `docker stop agentd`
 and `docker start agentd`. Reuse the named volume when replacing the container.
@@ -48,10 +61,10 @@ This example uses the GitHub CLI and verifies the file before loading it.
 ```sh
 arch=arm64
 file="agentd-image-linux-$arch.tar.gz"
-gh release download v0.1.0 -R chaliy/agentd -p "$file" -p SHA256SUMS &&
+gh release download v0.1.2 -R chaliy/agentd -p "$file" -p SHA256SUMS &&
 grep -F "  $file" SHA256SUMS | shasum -a 256 -c - &&
 docker load -i "$file" &&
-docker tag "ghcr.io/chaliy/agentd:0.1.0-$arch" ghcr.io/chaliy/agentd:0.1.0
+docker tag "ghcr.io/chaliy/agentd:0.1.2-$arch" ghcr.io/chaliy/agentd:0.1.2
 ```
 
 Run the Docker command above after loading the image.
@@ -67,7 +80,8 @@ host, restrict access to the directory and keep the key out of Git.
 mkdir -p keys
 export AGENTD_API_KEY="$(openssl rand -hex 24)"
 printf 'app:%s\n' "$AGENTD_API_KEY" > keys/api-keys
-curl -fsSLO https://raw.githubusercontent.com/chaliy/agentd/main/infra/agentd/compose.yaml
+repo=https://raw.githubusercontent.com/chaliy/agentd/main
+curl -fsSLO "$repo/infra/agentd/compose.yaml"
 docker compose up -d
 ```
 
@@ -104,32 +118,14 @@ agentd serve --dev --data ./agentd-data
 curl -fsS http://127.0.0.1:7700/health
 ```
 
-Expect `ok`. [Run your first agent](quickstart.md) with a simulated model.
+Expect `ok`. [Run your first agent](quickstart.md) with Muse Ember, OpenAI or Claude.
 To upgrade with Homebrew, stop the server, back up its full data directory
 including `dp.key`, run `brew update && brew upgrade chaliy/agentd/agentd`,
 then restart with the same data directory. See [physical architecture](physical.md)
 for what the server stores there.
 
-## Kubernetes with the upstream Everruns chart
+## Kubernetes
 
-`agentd k8s up` deploys the official `agentd` Helm chart (requires `kubectl`
-and `helm`). In a terminal it asks which context to use, whether to run one pod
-or a high-availability cluster, S3 details for HA, and whether to copy provider
-keys from your shell. Pass `--yes` to skip prompts and use the current context:
-
-```bash
-agentd k8s up
-agentd k8s port-forward &
-export AGENTD_URL=http://127.0.0.1:7700 AGENTD_API_KEY="$(agentd k8s key)"
-```
-
-Re-run `agentd k8s up` anytime to update flags (`--store`,
-`--slots`, `--memory-budget-mb`, `--set key=value`); existing keys never rotate
-unexpectedly. `agentd k8s status`, `logs`, `uninstall` (keeps the volume and
-keys), and `destroy` (deletes everything after confirmation) handle day-to-day
-lifecycle. Or install with Helm directly:
-
-```bash
-kubectl create secret generic agentd-keys --from-file=api-keys=keys/api-keys
-helm install agentd oci://ghcr.io/everruns/charts/agentd --set apiKeys.existingSecret=agentd-keys
-```
+Already have a cluster? Follow the [Kubernetes guide](kubernetes.md) to run
+one pod with persistent storage or deploy a highly available cluster.
+Homebrew and Docker users can skip this step.
