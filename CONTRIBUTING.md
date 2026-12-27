@@ -41,11 +41,16 @@ Live provider and sandbox runs are opt-in and can incur charges.
 
 ## Release agentd
 
-1. Update the package version and lockfile. Run `just verify`, `just docs` and
+1. Update the package version, lockfile and both version fields in
+   `charts/agentd/Chart.yaml`. Run `just check-chart` with Helm and PyYAML. Run `just verify`, `just docs` and
    the Release workflow on a branch to check the native builds without publishing.
 2. On a green main commit, push a matching stable tag such as `v0.1.0`.
    The workflow checks native binaries, verifies recovery in both Linux
    containers and publishes the archives, checksums and GHCR manifest.
+   The Helm workflow then publishes the chart to GHCR and attaches it and
+   its checksum to the release. A manual run on main can add a missing chart
+   to an existing release of the same version. Verify anonymous access with
+   `helm show chart oci://ghcr.io/chaliy/charts/agentd --version VERSION`.
 3. Check that the package is public with an anonymous pull. Download
    `SHA256SUMS` from the corresponding GitHub release, then run
    `python3 scripts/update-homebrew.py SHA256SUMS` with Python 3.11 or later.

@@ -94,3 +94,10 @@ jobs:
           docker buildx imagetools create -t "$repo:$version" -t "$repo:latest" \
             "$repo:$version-amd64" "$repo:$version-arm64"
           docker buildx imagetools inspect "$repo:$version"
+
+  chart:
+    needs: publish
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/chart.yml

@@ -23,8 +23,11 @@ The [release workflow](../../.github/workflows/release.yml) builds the CLI from
 the locked workspace. Homebrew uses the native release archives. The Linux
 images package the same executables and store state in `/data`. The
 [image verifier](../../verifiers/image.sh) replaces the container and reads
-the original session from its volume. Keep the Helm chart version separate
-from the standalone image tag.
+the original session from its volume. The [chart](../../charts/agentd/Chart.yaml) was extracted
+from the same upstream revision as the daemon. The CLI, chart and GHCR image
+use the same version without the Git tag's leading `v`. Check all roles with
+the [chart verifier](../../verifiers/chart.py) before publishing through
+the [chart workflow](../../.github/workflows/chart.yml).
 
 ## When updating Everruns
 
@@ -38,8 +41,8 @@ can produce incompatible Rust types even when signatures look identical.
    Review added verbs and routes against the gateway before committing the fixture.
 3. Regenerate the lockfile with Cargo, review the dependency diff, then run
    [verification](../operations/testing.md). Preserve protocol fixtures from older writers.
-4. Review the pinned upstream Helm chart in [k8s.rs](../../src/cli/k8s.rs) separately.
-   The local package version does not identify an Everruns chart release.
+4. Compare upstream chart changes with the local templates and the
+   [CLI settings](../../src/cli/k8s.rs). Preserve local image and chart ownership.
 
 ## Site ownership
 

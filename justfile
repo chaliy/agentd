@@ -53,3 +53,7 @@ models:
 docs:
     pnpm --dir site install --frozen-lockfile
     pnpm --dir site run build
+
+# Helm 3 and PyYAML. No Kubernetes context required.
+check-chart:
+    python3 verifiers/chart.py

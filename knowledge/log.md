@@ -2,6 +2,8 @@
 
 ## 2026-12-27
 
+- Moved [Helm packaging and version selection](foundations/upstream.md) into the standalone release.
+
 - Documented [agent-assisted installation](foundations/upstream.md) and its provider-free verification.
 
 - Distinguished [live provider evidence](operations/testing.md) from automated example checks.

@@ -1,0 +1,52 @@
+name: Helm chart
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths: ["charts/**", "verifiers/chart.py", ".github/workflows/chart.yml", "Cargo.toml"]
+  push:
+    branches: [main]
+    paths: ["charts/**", "verifiers/chart.py", ".github/workflows/chart.yml", "Cargo.toml"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install PyYAML==6.0.3
+      - run: python3 verifiers/chart.py
+
+  publish:
+    needs: verify
+    if: >-
+      github.repository == 'chaliy/agentd' &&
+      (github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Publish the chart for an existing release and image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(awk -F '"' '/^version = / {print $2; exit}' Cargo.toml)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          gh release view "v$version" --repo "$GITHUB_REPOSITORY"
+          docker buildx imagetools inspect "ghcr.io/chaliy/agentd:$version"
+          helm package charts/agentd
+          archive="agentd-$version.tgz"
+          sha256sum "$archive" > "$archive.sha256"
+          gh release upload "v$version" "$archive" "$archive.sha256" --repo "$GITHUB_REPOSITORY"
+          echo "$GH_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          helm push "$archive" oci://ghcr.io/chaliy/charts
+          helm pull oci://ghcr.io/chaliy/charts/agentd --version "$version" -d "$RUNNER_TEMP"
+          cmp "$archive" "$RUNNER_TEMP/$archive"
