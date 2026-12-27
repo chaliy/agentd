@@ -2,31 +2,56 @@
 
 > **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/demo.py)** · `examples/demo.py`
 
-Can a customer drop off a bike on Monday? Run one command from the
-[repository](https://github.com/chaliy/agentd) with Python 3.11+ and agentd
-installed. Choose a row and export its key using your secret manager.
-The prompt and shop instructions go to the selected provider. Calls can cost money.
+Run the [Python client](../../examples/demo.py) with Python 3.11+ and
+agentd installed. It starts a private server, registers a bike shop agent
+and asks whether Monday works for a repair. Each run sends one question
+and the shop instructions to a provider. Live answers can incur charges.
 
-| Model | API key | Default model ID | Override |
-| --- | --- | --- | --- |
-| Muse Ember via OpenRouter | `OPENROUTER_API_KEY` | `meta/muse-ember-1.1:free` | `OPENROUTER_MODEL` |
-| OpenAI | `OPENAI_API_KEY` | `gpt-4.1-mini` | `OPENAI_MODEL` |
-| Claude via Anthropic | `ANTHROPIC_API_KEY` | `claude-sonnet-4-6` | `ANTHROPIC_MODEL` |
+## Choose a provider
+
+Run **one** command from the repository root after exporting the matching
+key in your secret manager.
+
+**Muse Ember** via OpenRouter uses `OPENROUTER_API_KEY`.
 
 ```sh
 python3 examples/demo.py --provider ember
 ```
 
-To compare answers, run the same package with another provider.
+**OpenAI** uses `OPENAI_API_KEY`.
 
 ```sh
 python3 examples/demo.py --provider openai
+```
+
+**Claude** uses `ANTHROPIC_API_KEY`.
+
+```sh
 python3 examples/demo.py --provider claude
 ```
 
-With a source checkout and Rust, `just demo ember` builds and runs the local
-binary. Substitute `openai` or `claude` for the other models. If the free
-route is unavailable, set `OPENROUTER_MODEL` to an ID your account can use.
+If you are building from source, `just demo ember` builds the CLI first.
+You can substitute `openai` or `claude`.
+
+## What to expect
+
+The server address, session ID and answer will vary. Here is an illustrative
+live response.
+
+```text
+Submitted agent.json → bike-shop revision 1
+Session session_… using ember
+You: Can I drop off my bike on Monday?
+Agent: We're closed on Monday. Tuesday works.
+```
+
+## Change the model
+
+| Default model | Environment override |
+| --- | --- |
+| [meta/muse-ember-1.1](https://openrouter.ai/meta/muse-ember-1.1) | `OPENROUTER_MODEL` |
+| [gpt-6-luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | `OPENAI_MODEL` |
+| [claude-sonnet-5-6](https://platform.claude.com/docs/en/about-claude/models/overview) | `ANTHROPIC_MODEL` |
 
 ## Use Doppler
 

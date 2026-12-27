@@ -3,9 +3,9 @@ import os
 import subprocess
 
 PROVIDERS = {
-    "ember": ("openrouter", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "meta/muse-ember-1.1:free"),
-    "openai": ("openai", "OPENAI_API_KEY", "OPENAI_MODEL", "gpt-4.1-mini"),
-    "claude": ("anthropic", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "claude-sonnet-4-6"),
+    "ember": ("openrouter", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "meta/muse-ember-1.1"),
+    "openai": ("openai", "OPENAI_API_KEY", "OPENAI_MODEL", "gpt-6-luna"),
+    "claude": ("anthropic", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "claude-sonnet-5-6"),
 }
 
 

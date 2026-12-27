@@ -195,7 +195,7 @@
   background: var(--nb-muted);
   font-weight: 600;
   font-size: 0.8125rem;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .docs-content :where(tbody:not([class]) tr:not([class]):last-child td:not([class])) {
@@ -323,4 +323,38 @@
 .docs-content :where(dd:not([class])) {
   margin-left: 1rem;
   color: var(--nb-muted-foreground);
+}
+
+.guide-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-block: 1.25rem 1rem;
+  border-bottom: 1px solid var(--nb-border);
+}
+.guide-choices button {
+  padding: 0.55rem 0.75rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--nb-muted-foreground);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.guide-choices button[aria-pressed="true"] {
+  color: var(--nb-foreground);
+  border-color: var(--nb-primary);
+}
+.docs-content > .guide-choices { margin-top: 1.25rem; }
+.guide-choices ~ div[hidden] {
+  display: none;
+}
+
+@media (max-width: 38rem) {
+  .guide-choices button {
+    padding-inline: 0.375rem;
+    font-size: 0.8125rem;
+  }
+  .docs-content :where(th:not([class]), td:not([class])) {
+    padding: 0.5rem;
+  }
 }

@@ -33,11 +33,23 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
                 page.goto(origin + route)
                 page.evaluate("document.fonts.ready")
                 overflow = page.evaluate("""() => [
-                    document.documentElement, ...document.querySelectorAll('pre, pre code, pre .line')
+                    document.documentElement, ...document.querySelectorAll('pre, pre code, pre .line, .nb-table-scroll')
                 ].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1)
                   .map(el => [el.tagName, el.clientWidth, el.scrollWidth, el.innerText.slice(0, 60)])""")
                 if overflow:
                     raise SystemExit(f"{route} overflows at {width}px: {overflow}")
+                if route == "/quickstart/":
+                    article = page.locator("article.docs-content")
+                    for label, model in [("Muse Ember", "driver=openrouter"), ("OpenAI", "driver=openai"),
+                                         ("Claude", "driver=anthropic"), ("Offline", "driver=llmsim")]:
+                        article.get_by_role("button", name=label, exact=True).click()
+                        assert model in article.inner_text()
+                    for label, shown, hidden in [("HTTP", "messages?wait=true", "agentd run demo"),
+                                                  ("CLI", "agentd run demo", "messages?wait=true")]:
+                        article.get_by_role("button", name=label, exact=True).first.click()
+                        assert shown in article.inner_text() and hidden not in article.inner_text()
+                        assert article.locator('.guide-choices [aria-pressed="true"]').all_text_contents() == [
+                            "Offline", label, label]
                 if route == "/install/":
                     block = page.locator("figure").filter(has_text="docker compose up -d")
                     page.evaluate("navigator.clipboard.writeText('')")

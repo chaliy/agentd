@@ -33,7 +33,15 @@ blood run
 ```
 
 Look for `Status: completed` and an answer explaining that the shop opens
-Tuesday. To inspect the saved conversation, substitute the printed session ID.
+Tuesday. Here is an example with a live model.
+
+```text
+Session: session_…
+Status: completed
+We're closed Monday. Try Tuesday.
+```
+
+To inspect the saved conversation, substitute the printed session ID.
 
 ```sh
 curl -fsS http://127.0.0.1:7700/v1/sessions/SESSION_ID/messages | jq
@@ -53,5 +61,5 @@ curl -fsS http://127.0.0.1:7700/v1/sessions/SESSION_ID/messages | jq
 
 After dependency setup, `blood test` uses Blood's HTTP stub to check the
 session path, wait parameter and response decoding without a daemon.
-To exercise a real daemon without a provider, set `MODEL_PROVIDER=offline`
-in the quickstart shell before registering the agent. The reply is simulated.
+To exercise a real daemon without a provider, choose **Offline**
+in the quickstart before registering the agent. The reply is simulated.

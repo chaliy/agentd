@@ -56,7 +56,7 @@ machines use authentication. Avoid public listeners and production deployment.
 - Wait for `GET /health` to return `ok`. If startup fails, inspect the process
   and logs, redacting secrets. Check the port and data directory permissions.
 - On a fresh install, use the [quickstart](https://github.com/chaliy/agentd/blob/main/docs/quickstart.md)
-  with `export MODEL_PROVIDER=offline` in the client shell. Run steps 1 and 2,
+  using the Offline and HTTP options. Run steps 1 and 2,
   check for a completed turn, then read `GET /v1/sessions/{id}/messages`
   and verify the original question. Label this as a simulated response.
 - Only make live calls when requested. Use the selected provider and key
