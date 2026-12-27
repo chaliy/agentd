@@ -1,13 +1,12 @@
 """Run the shipping repair in a fresh Daytona sandbox."""
 import argparse
 import json
-import os
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from providers import configure, options
+from providers import configure, options, read_key
 from client import ROOT, ToolSession, private_daemon
 
 PROJECT = HERE.parent / "coding-agent"
@@ -57,10 +56,12 @@ def run(client, daytona, params):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     options(parser, "--replay")
-    provider = parser.parse_args().provider
-    if not os.getenv("DAYTONA_API_KEY"):
-        raise SystemExit("Set DAYTONA_API_KEY before starting")
-    from daytona import CreateSandboxFromSnapshotParams, Daytona
+    parser.add_argument("--doppler", nargs=2, metavar=("PROJECT", "CONFIG"),
+                        help="read the Daytona and selected provider keys using the Doppler CLI")
+    args = parser.parse_args()
+    provider = args.provider
+    key = read_key("DAYTONA_API_KEY", args.doppler)
+    from daytona import CreateSandboxFromSnapshotParams, Daytona, DaytonaConfig
 
     params = CreateSandboxFromSnapshotParams(
         language="python", network_block_all=True, auto_stop_interval=5, auto_delete_interval=0,
@@ -69,11 +70,11 @@ def main():
     with private_daemon(None if provider else ROOT / "target/debug/examples/replay") as address:
         client = ToolSession(*address)
         if provider:
-            configure(client, definition, provider)
+            configure(client, definition, provider, args.doppler)
         else:
             definition["model"] = {"provider": "replay", "model": "coding"}
         client.start(definition)
-        run(client, Daytona(), params)
+        run(client, Daytona(DaytonaConfig(api_key=key)), params)
 
 
 if __name__ == "__main__":

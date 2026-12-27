@@ -8,7 +8,7 @@ see the comparison change, and verify the fix without modifying your checkout.
 
 ## Let a model drive the repair
 
-Use Python 3.11+, Rust and a Daytona account. Set `DAYTONA_API_KEY` through
+Use Python 3.11+, [agentd](../install.md) and a Daytona account. Set `DAYTONA_API_KEY` through
 your shell's secret manager and choose a [model key](demo.md) for a model
 with tool support. Live calls send fixture source and test output to the
 provider and can incur charges. **Both modes create a billable Daytona sandbox.**
@@ -18,7 +18,6 @@ Run these commands from the repository root.
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r examples/daytona/requirements.txt
-cargo build --locked --bin agentd
 python examples/daytona/app.py --provider anthropic
 ```
 
@@ -33,6 +32,20 @@ A successful run prints the final file after the tests pass.
 Verified shipping.py: def free_shipping(cents):
     return cents >= 5000
 ```
+
+## Use Doppler
+
+With the Doppler CLI signed in, substitute your project and config below.
+Run this instead of the previous live command.
+
+```sh
+python examples/daytona/app.py --provider anthropic --doppler my-project dev
+```
+
+The client requests only `DAYTONA_API_KEY` and `ANTHROPIC_API_KEY`.
+It passes the first to the Daytona SDK and the second to the temporary
+daemon. Neither key is copied into the sandbox. A failed lookup stops
+the example before it creates a sandbox.
 
 ## Follow the tools
 
@@ -56,7 +69,7 @@ stop are fallback safeguards.
 
 ## Replay the tool sequence
 
-With the same Python dependencies and Daytona key, use a scripted model.
+With Rust, the same Python dependencies and a Daytona key, use a scripted model.
 The sandbox still runs the real tests and incurs Daytona charges.
 
 ```sh

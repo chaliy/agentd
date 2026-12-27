@@ -53,6 +53,21 @@ class SandboxTest(unittest.TestCase):
             app.configure(client, {}, "ember", ("project", "dev"))
         client.call.assert_called_once()
 
+    @patch("providers.subprocess.check_output")
+    def test_doppler_daytona(self, lookup):
+        sdk = Mock()
+        lookup.side_effect = ["sandbox-key\n", "model-key\n"]
+        with patch.dict("sys.modules", daytona=sdk), patch.object(app, "private_daemon"), \
+                patch.object(app, "ToolSession") as session, patch.object(app, "run"), \
+                patch("sys.argv", ["app.py", "--provider", "anthropic", "--doppler", "project", "dev"]):
+            app.main()
+        self.assertEqual([c.args[0][3] for c in lookup.call_args_list],
+                         ["DAYTONA_API_KEY", "ANTHROPIC_API_KEY"])
+        sdk.DaytonaConfig.assert_called_once_with(api_key="sandbox-key")
+        session.return_value.call.assert_called_once_with(
+            "PUT", "/v1/secrets/anthropic", {"value": "model-key", "bind": {"model": "anthropic"}}
+        )
+
     def test_repair(self):
         with tempfile.TemporaryDirectory() as cwd, app.private_daemon(
             app.ROOT / "target/debug/examples/replay"

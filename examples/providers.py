@@ -23,8 +23,7 @@ def options(parser, offline="--offline"):
                        help="use scripted replies")
 
 
-def configure(client, definition, provider, doppler=None):
-    driver, key_var, model_var, default = PROVIDERS[provider_name(provider)]
+def read_key(key_var, doppler=None):
     if doppler:
         project, config = doppler
         try:
@@ -38,6 +37,12 @@ def configure(client, definition, provider, doppler=None):
     else:
         key = os.getenv(key_var)
     if not key:
-        raise SystemExit(f"Set {key_var} for {provider}")
+        raise SystemExit(f"Missing {key_var}")
+    return key
+
+
+def configure(client, definition, provider, doppler=None):
+    driver, key_var, model_var, default = PROVIDERS[provider_name(provider)]
+    key = read_key(key_var, doppler)
     definition["model"] = {"provider": driver, "model": os.getenv(model_var) or default}
     client.call("PUT", f"/v1/secrets/{driver}", {"value": key, "bind": {"model": driver}})
