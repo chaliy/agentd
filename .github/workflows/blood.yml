@@ -48,8 +48,8 @@ jobs:
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 "$api/health"
           curl -fsS -X PUT "$api/v1/secrets/sim" -H 'Content-Type: application/json' \
             -d '{"value":"unused","bind":{"model":"Sim","provider_type":"llmsim"}}'
-          curl -fsS -X PUT "$api/v1/agents/demo" -H 'Content-Type: application/json' \
-            -d '{"name":"demo","instructions":"Answer briefly.","model":{"provider":"Sim","model":"llmsim-default"}}'
+          curl -fsS -X PUT "$api/v1/agents/bike-shop" -H 'Content-Type: application/json' \
+            -d '{"name":"bike-shop","instructions":"Answer briefly.","model":{"provider":"Sim","model":"llmsim-default"}}'
           ./shop | tee reply.txt
           grep -F 'Status: completed' reply.txt
           grep -F 'simulated LLM response' reply.txt
