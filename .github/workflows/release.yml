@@ -96,7 +96,7 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" != tag ]]; then
             tag=${COMMIT_MESSAGE#release: agentd }
             [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           fi
           echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
         env:
@@ -113,7 +113,18 @@ jobs:
         run: |
           sha256sum *.tar.gz openapi.json > SHA256SUMS
           cat SHA256SUMS
-          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            target=(--verify-tag)
+          else
+            # Only release the current main commit. Never reuse a tag from another build.
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --silent 2>/dev/null; then
+              echo "::error::Tag $RELEASE_TAG already exists"
+              exit 1
+            fi
+            target=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "${target[@]}" \
             --title "agentd $RELEASE_TAG" --generate-notes *.tar.gz openapi.json SHA256SUMS
       - name: Publish the tested multi-platform image
         env:
