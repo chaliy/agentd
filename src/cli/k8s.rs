@@ -1,11 +1,9 @@
-//! `agentd k8s`: run agentd on its own in a Kubernetes cluster with the
-//! `agentd` Helm chart (`charts/agentd`), the way `everruns k8s` runs the
-//! whole Platform.
+//! Deploy the standalone chart from charts/agentd into an existing cluster.
 //!
 //! Decisions:
 //! - `up` describes an end state (a healthy install the caller can reach with
-//!   a key) and is the repair path when run again. It never moves the chart
-//!   to another version unless asked (`--chart-version`).
+//!   a key) and is the repair path when run again. Upgrading the CLI also
+//!   selects its matching chart unless --chart-version is supplied.
 //! - The cluster is the record, so nothing is written on this machine. Helm
 //!   keeps the values the chart was installed with (`helm get values`); later
 //!   runs start from them, so a flag given once stays. The API key, the data
@@ -42,7 +40,7 @@ use serde_json::{Value, json};
 // The `everruns` CLI's terminal look, shared rather than copied.
 use everruns_cli_contract::ui;
 
-const CHART_OCI: &str = "oci://ghcr.io/everruns/charts/agentd";
+const CHART_OCI: &str = "oci://ghcr.io/chaliy/charts/agentd";
 const API_PORT: u16 = 7700;
 
 #[derive(Subcommand)]
@@ -108,10 +106,10 @@ pub struct UpArgs {
     /// Chart: a local path such as charts/agentd, or an OCI reference
     #[arg(long, default_value = CHART_OCI)]
     pub chart: String,
-    /// Chart version (default: Everruns 0.55.0 for the published chart)
+    /// Chart version (defaults to this CLI version for OCI charts)
     #[arg(long)]
     pub chart_version: Option<String>,
-    /// Image tag to run, such as v0.54.0 or latest (default: the chart's release)
+    /// Image tag to run, such as 0.1.0 or latest (default: the chart's release)
     #[arg(long)]
     pub image_tag: Option<String>,
     /// Object store for history, restore points and the stream
@@ -713,7 +711,7 @@ fn up(mut args: UpArgs) -> Result<()> {
         // no version to pick.
         args.chart
             .starts_with("oci://")
-            .then(|| "0.55.0".to_string())
+            .then(|| env!("CARGO_PKG_VERSION").to_string())
     });
     let mut cmd = cluster.helm();
     cmd.args(["upgrade", "--install", &cluster.name, &args.chart]);

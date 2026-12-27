@@ -35,13 +35,25 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: release-${{ matrix.platform }}
+      - name: Validate the matching chart before publication
+        if: matrix.platform == 'linux-amd64'
+        run: |
+          python3 -m pip install PyYAML==6.0.3
+          python3 verifiers/chart.py
       - run: cargo build --release --locked --bin agentd
       - name: Exercise the release binary and archive it
         run: |
-          test "$(target/release/agentd --version)" = "agentd $VERSION"
+          target/release/agentd --version >version.txt 2>startup.log
+          cat startup.log >&2
+          test "$(cat version.txt)" = "agentd $VERSION"
+          if grep -F '<jemalloc>:' startup.log; then
+            echo "::error::jemalloc rejected the allocator configuration on $PLATFORM"
+            exit 1
+          fi
           python3 verifiers/standalone.py target/release/agentd
           mkdir dist package
           cp target/release/agentd LICENSE package/
+          if [ "$PLATFORM" = linux-amd64 ]; then cp openapi.json dist/; fi
           tar -C package -czf "dist/agentd-$PLATFORM.tar.gz" agentd LICENSE
       - name: Exercise and archive the native image
         if: runner.os == 'Linux'
@@ -60,7 +72,7 @@ jobs:
           compression-level: 0
 
   publish:
-    if: github.ref_type == 'tag' && github.repository == 'chaliy/agentd'
+    if: github.repository == 'chaliy/agentd' && github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -76,9 +88,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum *.tar.gz > SHA256SUMS
+          sha256sum *.tar.gz openapi.json > SHA256SUMS
+          cat SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "agentd $GITHUB_REF_NAME" --generate-notes *.tar.gz SHA256SUMS
+            --title "agentd $GITHUB_REF_NAME" --generate-notes *.tar.gz openapi.json SHA256SUMS
       - name: Publish the tested multi-platform image
         env:
           GH_TOKEN: ${{ github.token }}
@@ -93,3 +106,10 @@ jobs:
           docker buildx imagetools create -t "$repo:$version" -t "$repo:latest" \
             "$repo:$version-amd64" "$repo:$version-arm64"
           docker buildx imagetools inspect "$repo:$version"
+
+  chart:
+    needs: publish
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/chart.yml
