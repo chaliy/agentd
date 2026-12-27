@@ -1,31 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg"
-     width="1024"
-     height="1024"
-     viewBox="0 0 512 512"
-     fill="none"
-     role="img"
-     aria-labelledby="agentd-logo-title agentd-logo-desc">
-  <!--
-    agentd primary mark: three stacked shard/log slabs on Everruns navy (#0A1636)
-    with gold (#D4A43A) leader and commit accents. Shares the rounded-tile
-    geometry (rx=112 on a 512x512 canvas) and navy/gold palette of the
-    Everruns project family.
-  -->
-  <title id="agentd-logo-title">agentd</title>
-  <desc id="agentd-logo-desc">A rounded navy tile with three stacked horizontal shard bars in gold, white with a gold commit block, and slate.</desc>
-  <defs>
-    <linearGradient id="agentd-tile" x1="0" y1="0" x2="0" y2="512" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#0E1E46"/>
-      <stop offset="1" stop-color="#08122C"/>
-    </linearGradient>
-    <linearGradient id="agentd-gold" x1="108" y1="124" x2="404" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#E5BC5A"/>
-      <stop offset="1" stop-color="#D4A43A"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#agentd-tile)"/>
-  <rect x="108" y="124" width="296" height="56" rx="16" fill="url(#agentd-gold)"/>
-  <rect x="108" y="228" width="204" height="56" rx="16" fill="#FFFFFF"/>
-  <rect x="336" y="228" width="68" height="56" rx="16" fill="#D4A43A"/>
-  <rect x="108" y="332" width="296" height="56" rx="16" fill="#6E7B99"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" role="img">
+  <title>agentd</title>
+  <desc>A little daemon with curved horns and two bright eyes behind a visor.</desc>
+  <rect width="64" height="64" rx="14" fill="#0a1636"/>
+  <path fill="#ffca18" d="M11 26C11 23 8 22 8 18C8 14 11 11 15 8Q16.5 7 16 9C15 14 15 18 21 18L21 26ZM53 26C53 23 56 22 56 18C56 14 53 11 49 8Q47.5 7 48 9C49 14 49 18 43 18L43 26Z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M9 31A13 13 0 0 1 22 18H42A13 13 0 0 1 55 31V42A8 8 0 0 1 47 50H46V54Q46 56 44 56H40Q38 56 38 54V50H26V54Q26 56 24 56H20Q18 56 18 54V50H17A8 8 0 0 1 9 42Z M20 26H44A8 8 0 0 1 44 42H20A8 8 0 0 1 20 26Z"/>
+  <g fill="#ffca18">
+    <rect x="22" y="29" width="5" height="10" rx="2.5"/>
+    <rect x="37" y="29" width="5" height="10" rx="2.5"/>
+  </g>
 </svg>
