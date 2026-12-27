@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - name: Install Blood 0.0.25
         run: |
-          curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/427981f4d5a53da52eaa1f70b75170bd23c2de46/tools/install/install.sh -o "$RUNNER_TEMP/install-blood.sh"
+          curl --retry 4 --retry-max-time 90 -fsSL https://raw.githubusercontent.com/anomalyco/blood/427981f4d5a53da52eaa1f70b75170bd23c2de46/tools/install/install.sh -o "$RUNNER_TEMP/install-blood.sh"
           sh "$RUNNER_TEMP/install-blood.sh" --version 0.0.25
           echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
       - name: Test HTTP contract and compile the client
@@ -37,8 +37,8 @@ jobs:
           set -o pipefail
           release=https://github.com/chaliy/agentd/releases/download/v0.1.2
           file=agentd-linux-amd64.tar.gz
-          curl -fsSLO "$release/$file"
-          curl -fsSLO "$release/SHA256SUMS"
+          curl --retry 4 --retry-max-time 90 -fsSLO "$release/$file"
+          curl --retry 4 --retry-max-time 90 -fsSLO "$release/SHA256SUMS"
           grep -F "  $file" SHA256SUMS | sha256sum --check
           tar -xzf "$file" agentd
           ./agentd serve --dev --data ./shop-data &
