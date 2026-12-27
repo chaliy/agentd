@@ -2,15 +2,18 @@
 
 ## 2026-12-27
 
-- Distinguished historical fleet measurements from [offline verification](verification.md) of the standalone extraction.
+- Adopted the [maintenance contract](knowledge-contract.md) and domain indexes.
+  Added the [HTTP boundary](protocols/http.md) and [client tool contract](protocols/client-tools.md).
+
+- Distinguished historical fleet measurements from [offline verification](operations/testing.md) of the standalone extraction.
 
 ## 2026-12-25
 
-- Recorded [distribution ownership](upstream.md) for native binaries, Homebrew and images.
-- Organized the runtime by [subsystem](module-layout.md) and retained existing imports.
+- Recorded [distribution ownership](foundations/upstream.md) for native binaries, Homebrew and images.
+- Organized the runtime by [subsystem](foundations/module-layout.md) and retained existing imports.
 
 ## 2026-12-24
 
-- Established the [upstream boundary](upstream.md), [ownership rules](runtime.md),
-  [recovery guarantees](recovery.md), [trust boundaries](security.md) and
-  [verification strategy](verification.md) for the independent repository.
+- Established the [upstream boundary](foundations/upstream.md), [ownership rules](execution/session-ownership.md),
+  [recovery guarantees](execution/recovery.md), [trust boundaries](security/threat-model.md) and
+  [verification strategy](operations/testing.md) for the independent repository.

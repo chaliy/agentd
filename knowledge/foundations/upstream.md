@@ -12,31 +12,31 @@ This is an independent copy. Everruns still builds its own runtime. A future
 switch to this library must keep the dependency graph acyclic.
 
 The package, library and executable share the name `agentd`. The engine owns
-turn semantics. This repository owns [session authority](runtime.md), the
+turn semantics. This repository owns [session authority](../execution/session-ownership.md), the
 standalone gateway and the CLI. A Rust embedder composes a host through
-[StandardHost](../examples/agentd-assistant/main.rs). Hosted credentials,
+[StandardHost](../../examples/agentd-assistant/main.rs). Hosted credentials,
 the product catalog, platform edge and fleet testkit stay upstream.
 
 ## Distribution
 
-The [release workflow](../.github/workflows/release.yml) builds the CLI from
+The [release workflow](../../.github/workflows/release.yml) builds the CLI from
 the locked workspace. Homebrew uses the native release archives. The Linux
 images package the same executables and store state in `/data`. The
-[image verifier](../verifiers/image.sh) replaces the container and reads
+[image verifier](../../verifiers/image.sh) replaces the container and reads
 the original session from its volume. Keep the Helm chart version separate
 from the standalone image tag.
 
 ## When updating Everruns
 
-Use a single commit for every framework dependency in [Cargo.toml](../Cargo.toml).
+Use a single commit for every framework dependency in [Cargo.toml](../../Cargo.toml).
 The shared contracts and host traits cross crate boundaries, so mixing versions
 can produce incompatible Rust types even when signatures look identical.
 
 1. Review changes to hosting traits, seals, session commands and durable formats.
-2. Refresh [session routes](../tests/fixtures/session-routes.json) with
+2. Refresh [session routes](../../tests/fixtures/session-routes.json) with
    `python3 verifiers/routes.py /path/to/everruns/docs/api/openapi.json` from that revision.
    Review added verbs and routes against the gateway before committing the fixture.
 3. Regenerate the lockfile with Cargo, review the dependency diff, then run
-   [verification](verification.md). Preserve protocol fixtures from older writers.
-4. Review the pinned upstream Helm chart in [k8s.rs](../src/cli/k8s.rs) separately.
+   [verification](../operations/testing.md). Preserve protocol fixtures from older writers.
+4. Review the pinned upstream Helm chart in [k8s.rs](../../src/cli/k8s.rs) separately.
    The local package version does not identify an Everruns chart release.

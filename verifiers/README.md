@@ -4,6 +4,7 @@ Run from the repository root. A failed assertion or missing prerequisite returns
 
 | Command | Evidence | Limit |
 | --- | --- | --- |
+| `just check-okf` | Checks immediate indexes, metadata, links and date order against the [contract](../knowledge/knowledge-contract.md) | CI also requires upstream okf-lint |
 | `python3 verifiers/layout.py` | Checks subsystem directories, module discovery and direct dependency rules | Literal Rust paths only |
 | `python3 verifiers/quickstart.py` | Runs the published Bash snippets across a restart, with and without authentication | Requires a local debug binary, Bash, jq and curl |
 | `bash verifiers/image.sh IMAGE` | Verifies default command, authentication and recovery after container replacement | Requires Docker, jq, curl and OpenSSL |

@@ -13,7 +13,7 @@
   <a href="docs/install.md">Install</a> ·
   <a href="docs/quickstart.md">Quickstart</a> ·
   <a href="docs/api.md">HTTP API</a> ·
-  <a href="knowledge/index.md">Design decisions</a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
   <a href="verifiers/README.md">Verifiers</a>
 </p>
 
@@ -110,5 +110,4 @@ pinned together in [Cargo.toml](Cargo.toml). Everruns still uses its in-tree
 implementation. The standalone image comes from this repository. The Kubernetes
 helper uses the upstream Everruns Helm chart.
 
-See [Contributing](CONTRIBUTING.md) for checks and the [OKF bundle](knowledge/index.md)
-for the reasoning behind the runtime.
+See [Contributing](CONTRIBUTING.md) for development checks and design guidance.

@@ -1,5 +1,5 @@
 //! A session's workspace in the shard (data plane v2 step 6, "a minimal
-//! durable workspace"; design in `knowledge/execution/data-plane-v2/fs.md`).
+//! durable workspace"; see `knowledge/execution/stored-objects.md`).
 //!
 //! Decisions:
 //! - A workspace is a path-ordered map of entries plus a version, held in

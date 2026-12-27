@@ -1,5 +1,5 @@
 //! Prompt parts stored many to an object (`prompt_parts.rs`,
-//! knowledge/execution/llm-request-store.md).
+//! knowledge/execution/stored-objects.md).
 //!
 //! Decisions (2026-12-22, the owner asked for fewer small objects; a median
 //! part is 1.7 KB, and one production session held 160,000 of them):

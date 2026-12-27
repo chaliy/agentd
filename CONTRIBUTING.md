@@ -7,6 +7,7 @@ commands. With [just](https://just.systems/) installed, run `just` to list them.
 | Task | Command |
 | --- | --- |
 | Fast checks for formatting, dependencies and knowledge | `just check` |
+| Knowledge indexes, links, history and validator tests | `just check-okf` |
 | Clippy, Rust tests and a restart with a simulated model | `just verify` |
 | Design and state machine models, including known bugs | `just models` |
 | Build and validate the static site with Node 24 | `just docs` |
@@ -21,13 +22,13 @@ The optional `monty` feature enables the Monty capability. Reserve
 ## Reviewing a change
 
 1. Read the relevant [knowledge](knowledge/index.md) and identify the invariant
-   or user-facing contract that changes.
+   or user-facing contract that changes. Follow the [maintenance contract](knowledge/knowledge-contract.md).
 2. Include a regression test. For concurrency failures record the seed, the
    observed order of events and the violated guarantee.
 3. Update public guides for changed commands or API behavior. Update the OKF
    concept and log for changed decisions or guarantees.
 4. Keep dependency updates and feature work in separate commits. Follow the
-   [upstream update procedure](knowledge/upstream.md) for framework changes.
+   [upstream update procedure](knowledge/foundations/upstream.md) for framework changes.
 
 Never include live credentials, customer logs or production snapshots in
 fixtures or bug reports. Use the simulator to reproduce issues where possible.
