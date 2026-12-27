@@ -8,7 +8,7 @@ Run from the repository root. A failed assertion or missing prerequisite returns
 | `python3 verifiers/layout.py` | Checks subsystem directories, module discovery and direct dependency rules | Literal Rust paths only |
 | `just check-chart` | Renders the packaged chart for single-pod and HA installs and rejects unsafe configurations | Helm and PyYAML |
 | `python3 site/check_layout.py` | Checks both guides, model selection, narrow screens and command-only copy in terminals and Compose | Built docs, Python Playwright and Chromium or Chrome |
-| `python3 verifiers/quickstart.py` | Checks model names and exercises registration, conversation and history after restart with and without authentication | Requires a local debug binary, Bash, jq and curl |
+| `python3 verifiers/quickstart.py` | Checks model names, clones the example locally and tests one-shot, piped and interactive prompts plus HTTP history after restart | Requires a local debug binary, Git, Bash, jq and curl |
 | `bash verifiers/image.sh IMAGE` | Verifies default command, authentication and recovery after container replacement | Requires Docker, jq, curl and OpenSSL |
 | `just examples` | Package submission, shared-room permissions, local repair, sandbox adapter cleanup and order changes | Simulated models and a local Daytona substitute |
 | `python3 verifiers/api_contract.py` | Validates OpenAPI 3.1 and the demo exchange with the debug binary | Install `openapi-spec-validator==0.9.0` first |

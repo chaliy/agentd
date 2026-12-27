@@ -32,62 +32,59 @@ Using Docker without the CLI? Follow the [HTTP quickstart](quickstart-http.md).
 
 ## 2. Register a bike shop assistant
 
-In a second terminal, make a directory for the agent definition.
+In a second terminal, clone the [bike shop example](https://github.com/chaliy/agentd/tree/main/examples/bike-shop).
+If you already have a checkout, open its `examples/bike-shop` directory instead.
 
 ```bash
-mkdir -p agents
+git clone --depth 1 https://github.com/chaliy/agentd.git agentd-example
+cd agentd-example/examples/bike-shop
 ```
 
-Save this file as **`agents/bike-shop.yaml`**. Its filename gives the agent
-its ID, `bike-shop`. The provider tells agentd which key to use.
+Push the directory for the provider you chose in step 1. Each contains
+one `bike-shop.yaml` file. Its filename gives the agent its ID, `bike-shop`.
 
 **Muse Ember**
 
-```yaml
-name: bike-shop
-instructions: Open Tuesday to Saturday. Answer briefly.
-model:
-  provider: openrouter
-  model: meta/muse-ember-1.1
-```
-
-**OpenAI**
-
-```yaml
-name: bike-shop
-instructions: Open Tuesday to Saturday. Answer briefly.
-model:
-  provider: openai
-  model: gpt-6-luna
-```
-
-**Claude**
-
-```yaml
-name: bike-shop
-instructions: Open Tuesday to Saturday. Answer briefly.
-model:
-  provider: anthropic
-  model: claude-sonnet-5-6
-```
-
----
-
-Push the directory to register the agent. This sends every agent file in
-the directory. Pushing unchanged files keeps the same revision.
-
 ```bash
-agentd push agents
+agentd push openrouter
 ```
 
 ```text
 created    bike-shop (revision 1)
 ```
 
-## 3. Ask a question
+[View the agent definition ↗](../examples/bike-shop/openrouter/bike-shop.yaml)
 
-Each run starts a new session. Live model calls can incur charges.
-The wording of the reply will vary.
+**OpenAI**
+
+```bash
+agentd push openai
+```
+
+```text
+created    bike-shop (revision 1)
+```
+
+[View the agent definition ↗](../examples/bike-shop/openai/bike-shop.yaml)
+
+**Claude**
+
+```bash
+agentd push anthropic
+```
+
+```text
+created    bike-shop (revision 1)
+```
+
+[View the agent definition ↗](../examples/bike-shop/anthropic/bike-shop.yaml)
+
+---
+
+## 3. Run a single prompt
+
+`agentd run` starts a fresh session, prints the answer to standard output
+and exits. Live calls may incur charges. The exact reply will vary.
 
 ```bash
 agentd run bike-shop "Can I bring my bike on Monday?"
@@ -97,7 +94,17 @@ agentd run bike-shop "Can I bring my bike on Monday?"
 We're closed on Monday. You can bring your bike on Tuesday.
 ```
 
-## 4. Ask follow-up questions
+For scripts, use `-` to read the prompt from standard input.
+
+```bash
+printf '%s\n' 'Are you open Monday?' | agentd run bike-shop -
+```
+
+```text
+No, we're closed on Monday.
+```
+
+## 4. Optional conversation
 
 Use `chat` to keep several questions in one session. Type your questions
 at the `>` prompt and press Ctrl-D to leave.
@@ -119,7 +126,7 @@ We're closed on Sunday.
 These commands require a [build from main](install.md#build-from-source).
 Homebrew 0.1.0 supports steps 1–4 above.
 
-To skip the file in step 2, push the name, model and instructions directly.
+To skip the checkout in step 2, push the name, model and instructions directly.
 The first slash separates the provider from the model ID.
 Pushing an existing name replaces its entire definition.
 

@@ -4,6 +4,9 @@ Start with the [packaged agent](examples/demo.md). All commands in these guides 
 
 ## Run a conversation
 
+- **[Bike shop CLI](quickstart.md)** · [View code ↗](https://github.com/chaliy/agentd/tree/main/examples/bike-shop) —
+  Push a checked-in agent and run one prompt from a shell or pipeline.
+
 - **[Packaged agent](examples/demo.md)** · [View code ↗](https://github.com/chaliy/agentd/blob/main/examples/demo.py) —
   Start a temporary daemon and ask about opening hours.
 

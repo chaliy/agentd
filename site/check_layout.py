@@ -49,15 +49,15 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
                     ]:
                         article.get_by_role("button", name=label, exact=True).first.click()
                         shown = article.inner_text()
-                        assert key in shown and f"provider: {provider}" in shown
+                        assert key in shown and f"agentd push {provider}" in shown
                         assert f"--model {provider}/" in shown and "curl " not in shown
-                    command = article.locator("figure").filter(has_text="agentd push agents")
+                    command = article.locator("figure").filter(has_text="agentd push anthropic")
                     output = command.locator("xpath=following-sibling::*[1]")
                     assert "revision 1" in output.inner_text()
                     assert abs(command.bounding_box()["y"] + command.bounding_box()["height"]
                                - output.bounding_box()["y"]) < 1
                     command.locator(".nb-code-copy").click()
-                    page.wait_for_function("async () => (await navigator.clipboard.readText()).trim() === 'agentd push agents'")
+                    page.wait_for_function("async () => (await navigator.clipboard.readText()).trim() === 'agentd push anthropic'")
                 if route == "/quickstart-http/":
                     shown = page.locator("article.docs-content").inner_text()
                     assert "messages?wait=true" in shown and "agentd push" not in shown

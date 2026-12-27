@@ -24,8 +24,10 @@ def blocks(page, language):
     return re.findall(rf"```{language}\n(.*?)```", page, re.S)
 
 
-SERVE, MKDIR, PUSH, RUN, CHAT, *INLINE, HISTORY = blocks(GUIDE, "bash")
-FILES = blocks(GUIDE, "yaml")
+SERVE, CHECKOUT, *COMMANDS, HISTORY = blocks(GUIDE, "bash")
+PUSHES = COMMANDS[:3]
+RUN, PIPE, CHAT, *INLINE = COMMANDS[3:]
+REPO = "https://github.com/chaliy/agentd.git"
 HEALTH, BIND, PUT, CREATE, SEND, RESUME = blocks(HTTP, "bash")
 PROMPT = json.loads(re.findall(r"--json '([^']+)'", SEND)[0])["text"]
 
@@ -33,8 +35,11 @@ PROMPT = json.loads(re.findall(r"--json '([^']+)'", SEND)[0])["text"]
 def check_models():
     providers = runpy.run_path(str(ROOT / "examples/providers.py"))["PROVIDERS"]
     demo = (ROOT / "docs/examples/demo.md").read_text()
-    for name, file, command in zip(("ember", "openai", "claude"), FILES, INLINE, strict=True):
+    for name, push, command in zip(("ember", "openai", "claude"), PUSHES, INLINE, strict=True):
         driver, key, _, model = providers[name]
+        file = (ROOT / "examples/bike-shop" / driver / "bike-shop.yaml").read_text()
+        if push.strip() != f"agentd push {driver}":
+            raise RuntimeError(f"wrong example folder for {name}")
         if not (key in GUIDE and f"provider: {driver}" in file and f"model: {model}" in file
                 and f"--model {driver}/{model}" in command and model in demo and key in demo):
             raise RuntimeError(f"check {name} in quickstart and demo guide")
@@ -48,8 +53,12 @@ def check_models():
 def scripts(dev):
     if dev:
         # The fixture supplies a simulated provider under the guide's provider name.
-        first = MKDIR + "cat > agents/bike-shop.yaml <<'YAML'\n" + FILES[0] + "YAML\n"
-        first += PUSH + INLINE[0] + RUN
+        # Clone the commit under test, including branch-only changes, without network access.
+        if REPO not in CHECKOUT:
+            raise RuntimeError("unexpected example checkout")
+        checkout = CHECKOUT.replace(REPO, ROOT.as_uri())
+        first = "(\n" + checkout + PUSHES[0] + ")\n"
+        first += INLINE[0] + RUN + PIPE
         first += f'echo "{PROMPT}" | {CHAT.strip()} 2>chat-log\n'
         first += "awk '/^Session / {sub(/[.]$/, \"\", $2); print $2}' chat-log >session-id\n"
         second = re.sub(r"session_[a-z0-9]+", "$(cat session-id)", HISTORY)
@@ -114,7 +123,7 @@ def verify(dev):
                     for expected in expected_output:
                         if expected not in output:
                             raise RuntimeError(output)
-                    if output.count("simulated LLM response") != (2 if dev else 1):
+                    if output.count("simulated LLM response") != (3 if dev else 1):
                         raise RuntimeError(output)
                 if resumed and PROMPT not in output:
                     raise RuntimeError("previous conversation missing")

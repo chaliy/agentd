@@ -19,6 +19,12 @@ model. The call may incur charges.
 agentd run bike-shop "Can I bring my bike on Monday?"
 ```
 
+The command prints the answer and exits. To read a prompt from a pipe instead, use `-`.
+
+```sh
+printf '%s\n' 'Are you open Monday?' | agentd run bike-shop -
+```
+
 The shop opens Tuesday through Saturday. Try changing the opening days in
 your chosen file, push the same directory again and rerun the question.
 The new session uses the updated instructions.
