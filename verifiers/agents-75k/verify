@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Run the pinned 75k model and scenario checks against this source tree."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+REV = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["dependencies"]["everruns-core"]["rev"]
+
+
+def main():
+    if sys.argv[1:] not in ([], ["--quick"]):
+        raise SystemExit("Usage: verify [--quick] (offline checks only)")
+    cargo = Path(os.getenv("CARGO_HOME", Path.home() / ".cargo"))
+    candidates = list(cargo.glob(f"git/checkouts/everruns-*/{REV[:7]}*"))
+    if os.getenv("EVERRUNS_CHECKOUT"):
+        candidates = [Path(os.environ["EVERRUNS_CHECKOUT"]).resolve()]
+    for checkout in candidates:
+        if subprocess.run(["git", "-C", checkout, "cat-file", "-e", REV],
+                          stderr=subprocess.DEVNULL).returncode == 0:
+            break
+    else:
+        raise SystemExit("Run cargo fetch --locked or set EVERRUNS_CHECKOUT to an Everruns clone")
+    # Read only committed code. Never write reports into Cargo's checkout or
+    # forward flags for dispatch, paid runs or recording new evidence.
+    with tempfile.TemporaryDirectory() as directory:
+        work = Path(directory)
+        archive = work / "inputs.tar"
+        subprocess.run(["git", "-C", checkout, "archive", "-o", archive, REV,
+                        "verifiers/agents-75k", "verifiers/lib",
+                        "crates/drivers/llmsim/scenarios/coding-profile.json"], check=True)
+        subprocess.run(["tar", "-xf", archive], cwd=work, check=True)
+        upstream = work / "verifiers/agents-75k"
+        if (upstream / "results.jsonl").read_bytes() != (HERE / "results.jsonl").read_bytes():
+            raise SystemExit("Historical evidence differs from the pinned revision")
+        (work / "crates/agentd").mkdir()
+        (work / "crates/agentd/src").symlink_to(ROOT / "src", target_is_directory=True)
+        result = subprocess.run([sys.executable, upstream / "verify", "--quick"],
+                                cwd=work, capture_output=True, text=True)
+        if result.returncode:
+            raise SystemExit(result.stdout + result.stderr)
+        report, = (work / "target/verifiers/agents-75k").glob("*/report.json")
+        dest = ROOT / "target/verifiers/agents-75k" / report.parent.name
+        shutil.copytree(report.parent, dest, dirs_exist_ok=True)
+        data = json.loads(report.read_text())
+        realism = next(point for point in data["points"] if point["id"] == "G6")
+        if realism["value"] is None or realism["value"] > realism["target"]:
+            raise SystemExit(f"Coding workload outside tolerance. See {dest}")
+        if not data["realism"] or max(metric["distance"] for metric in data["realism"].values()) > realism["target"]:
+            raise SystemExit(f"Missing or mismatched scenario measurements. See {dest}")
+        print("Offline model and coding workload only. No fleet was started.")
+        print(*result.stdout.splitlines()[:6], sep="\n")
+        print(dest / "report.md")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,37 @@
+name: Single-node session recovery
+on:
+  workflow_dispatch:
+    inputs:
+      sessions:
+        description: Number of simulated sessions (1 to 75000)
+        type: number
+        default: 100
+
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the latest published Linux archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName)
+          file=agentd-linux-amd64.tar.gz
+          gh release download "$tag" -p "$file" -p SHA256SUMS
+          grep -F "  $file" SHA256SUMS | sha256sum --check
+          tar -xzf "$file" agentd
+          test "$(./agentd --version)" = "agentd ${tag#v}"
+      - name: Reconcile simulated turns against saved histories
+        env:
+          SESSIONS: ${{ inputs.sessions }}
+        run: |
+          set -o pipefail
+          python3 verifiers/agents-75k/single_node.py ./agentd --sessions "$SESSIONS" | tee run.log
+          grep '^RESULT ' run.log >> "$GITHUB_STEP_SUMMARY"
