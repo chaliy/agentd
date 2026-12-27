@@ -230,8 +230,8 @@ body {
 }
 
 ::selection {
-	background: color-mix(in oklch, var(--nb-primary) 10%, transparent);
-	color: var(--nb-foreground);
+	background-color: var(--nb-primary);
+	color: var(--nb-primary-foreground);
 }
 
 /* ---- Focus indicators ---- */
