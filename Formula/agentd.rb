@@ -2,23 +2,23 @@
 class Agentd < Formula
   desc "Run agents and keep durable sessions over HTTP"
   homepage "https://github.com/chaliy/agentd"
-  version "0.1.0"
+  version "0.1.2"
   license "MIT"
 
   on_macos do
     depends_on arch: :arm
-    url "https://github.com/chaliy/agentd/releases/download/v0.1.0/agentd-darwin-arm64.tar.gz"
-    sha256 "0beefe15594d47cf62d4c78f9217f128aec3ea2c7d2fc9b431fd2c4f893f9d03"
+    url "https://github.com/chaliy/agentd/releases/download/v0.1.2/agentd-darwin-arm64.tar.gz"
+    sha256 "9ec4e7b44b858d12a456198d83d73cd3b9cf8f0224d431f355f87ad2f26df3ae"
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/chaliy/agentd/releases/download/v0.1.0/agentd-linux-arm64.tar.gz"
-      sha256 "3d16db59234cc06042e2365b97c732ee55c9306724f9fbdf217fc1cea203a146"
+      url "https://github.com/chaliy/agentd/releases/download/v0.1.2/agentd-linux-arm64.tar.gz"
+      sha256 "559e6cc4c03a77d4817691b2141434caa72f2919a4ba455275ecf9afb2863ed8"
     end
     on_intel do
-      url "https://github.com/chaliy/agentd/releases/download/v0.1.0/agentd-linux-amd64.tar.gz"
-      sha256 "abff26fd4b097f4361df9d7345ae08418ad90f1a1995c63332a2129a30ca2e83"
+      url "https://github.com/chaliy/agentd/releases/download/v0.1.2/agentd-linux-amd64.tar.gz"
+      sha256 "43fdaa57048ad2ddbdb388ff69fa391a2210c730a8aba9585d8307743178b386"
     end
   end
 
