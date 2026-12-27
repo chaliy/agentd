@@ -4,10 +4,13 @@ okf_version: "0.2"
 
 # agentd knowledge
 
-- [Runtime module layout](module-layout.md)
-- [Project boundary and upstream updates](upstream.md)
-- [Session ownership and execution](runtime.md)
-- [Durability and recovery](recovery.md)
-- [Trust boundaries](security.md)
-- [Verification strategy](verification.md)
-- [Update log](log.md)
+- [Knowledge maintenance contract](knowledge-contract.md) — What belongs here and how to maintain it.
+- [Update log](log.md) — Significant changes to design intent and evidence.
+
+## Domains
+
+- [Foundations](foundations/) — Standalone scope, crate boundaries and upstream ownership.
+- [Execution](execution/) — Session authority, durable state and failure recovery.
+- [Protocols](protocols/) — HTTP clients, agent packages and tool delivery.
+- [Security](security/) — Tenant isolation, credentials and application permissions.
+- [Operations](operations/) — Verification strategy and limits of scale evidence.

@@ -1,6 +1,6 @@
 //! A data plane linked to a control plane in the same process: what
-//! `everruns-server all-in-one` runs beside the API (all-in-one design,
-//! `knowledge/execution/data-plane-v2/all-in-one.md`).
+//! `everruns-server all-in-one` runs beside the API (project boundary,
+//! `knowledge/foundations/upstream.md`).
 //!
 //! It is the Compose data plane (`infra/docker-compose`) folded into one
 //! process: one node of shard 0, an executor that pulls the node's turns,

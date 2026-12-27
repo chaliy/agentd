@@ -1,9 +1,8 @@
 //! Detached tool calls on a shard (data plane v2 step 11.4): a long
 //! server-side call leaves its turn, so the turn parks and its executor slot,
 //! epoch and memory are free while the call runs; the call's record keeps the
-//! session waiting for it. The same contract as the worker's
-//! (knowledge/execution/detached-tool-calls.md), with the records in the
-//! session's shard state instead of the control plane.
+//! session waiting for it. The shard owns the record. For the difference
+//! between detached and client-side tools, see `knowledge/protocols/client-tools.md`.
 //!
 //! Decisions:
 //! - A call detaches after `AGENTD_TOOL_DETACH_AFTER_MS` (300 s, the worker's

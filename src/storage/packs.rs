@@ -1,6 +1,5 @@
 //! Segment packs: every session's new history segments from one store pass
-//! of a shard's leader, in one object (knowledge/execution/data-plane-v2/
-//! segment-packs.md).
+//! of a shard's leader, in one object (see `knowledge/execution/stored-objects.md`).
 //!
 //! `packs/<shard>/i<incarnation>/<writer>-<stamp>.pack` holds, per entry, a
 //! segment's events as JSON followed by its context events as JSON. A

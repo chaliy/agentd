@@ -17,7 +17,7 @@
 //! shard 0) maps sessions to shards, so capacity grows by adding shards, and
 //! sessions can move.
 //!
-//! Design: `knowledge/runtime.md`.
+//! Design: `knowledge/execution/session-ownership.md`.
 
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 

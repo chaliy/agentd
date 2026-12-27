@@ -1,5 +1,5 @@
 //! Model-call prompts kept apart from their `llm.generation` events
-//! (knowledge/execution/llm-request-store.md).
+//! (knowledge/execution/stored-objects.md).
 //!
 //! Decisions:
 //! - The session's epoch splits an appended `llm.generation` before it is

@@ -1,5 +1,5 @@
 ---
-type: Decision
+type: Architecture
 title: Runtime module layout
 description: Subsystem directories organize the shared runtime while root exports preserve existing consumers.
 tags: [architecture, rust]
@@ -30,3 +30,7 @@ Both copies use the same directory names. Mirror layout changes while preserving
 each package's dependency source, features, fixtures and product boundaries.
 The layout check catches direct crate references and path attributes. Review
 indirect dependencies and grouped imports separately.
+
+The [crate root](../../src/lib.rs) defines the exported surface. The
+[layout verifier](../../verifiers/layout.py) guards the directory boundaries.
+See the [upstream contract](upstream.md) before moving shared modules.
