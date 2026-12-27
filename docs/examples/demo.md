@@ -28,6 +28,20 @@ With a source checkout and Rust, `just demo ember` builds and runs the local
 binary. Substitute `openai` or `claude` for the other models. If the free
 route is unavailable, set `OPENROUTER_MODEL` to an ID your account can use.
 
+## Use Doppler
+
+With the Doppler CLI signed in, replace `my-project` and `dev` with your
+project and config. Choose one provider per run.
+
+```sh
+python3 examples/demo.py --provider ember --doppler my-project dev
+```
+
+The demo requests only the API key named in the table for that provider.
+It passes the key to the temporary daemon over loopback. If the lookup
+fails, the demo stops before sending a prompt. Model overrides still
+come from your shell.
+
 ## Check the answer
 
 The [agent package](../../examples/demo/agent.json) says the shop opens

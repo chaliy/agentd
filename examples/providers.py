@@ -1,5 +1,6 @@
 """Explicit model selection for the Python examples. Never infer consent from keys."""
 import os
+import subprocess
 
 PROVIDERS = {
     "ember": ("openrouter", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "meta/muse-ember-1.1:free"),
@@ -17,9 +18,20 @@ def options(parser, offline="--offline"):
                        help="use scripted replies")
 
 
-def configure(client, definition, provider):
+def configure(client, definition, provider, doppler=None):
     driver, key_var, model_var, default = PROVIDERS[provider]
-    key = os.getenv(key_var)
+    if doppler:
+        project, config = doppler
+        try:
+            key = subprocess.check_output(
+                ["doppler", "secrets", "get", key_var, "--plain",
+                 "--project", project, "--config", config],
+                text=True,
+            ).strip()
+        except (OSError, subprocess.CalledProcessError):
+            raise SystemExit(f"Could not read {key_var}. Check the Doppler CLI and access.") from None
+    else:
+        key = os.getenv(key_var)
     if not key:
         raise SystemExit(f"Set {key_var} for {provider}")
     definition["model"] = {"provider": driver, "model": os.getenv(model_var) or default}

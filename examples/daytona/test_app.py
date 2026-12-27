@@ -30,6 +30,21 @@ class SandboxTest(unittest.TestCase):
                     "PUT", f"/v1/secrets/{driver}", {"value": "test-key", "bind": {"model": driver}}
                 )
 
+    @patch("providers.subprocess.check_output")
+    def test_scoped_key_lookup(self, lookup):
+        lookup.return_value = "test-key\n"
+        client = Mock()
+        app.configure(client, {}, "ember", ("project", "dev"))
+        lookup.assert_called_once_with(
+            ["doppler", "secrets", "get", "OPENROUTER_API_KEY", "--plain",
+             "--project", "project", "--config", "dev"], text=True,
+        )
+        self.assertEqual(client.call.call_args.args[2]["value"], "test-key")
+        lookup.side_effect = FileNotFoundError()
+        with self.assertRaises(SystemExit):
+            app.configure(client, {}, "ember", ("project", "dev"))
+        client.call.assert_called_once()
+
     def test_repair(self):
         with tempfile.TemporaryDirectory() as cwd, app.private_daemon(
             app.ROOT / "target/debug/examples/replay"
