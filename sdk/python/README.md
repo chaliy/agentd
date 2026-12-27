@@ -1,0 +1,44 @@
+# agentd Python SDK
+
+A synchronous, standard-library client for standalone agentd. Install from a
+checkout with `python3 -m pip install ./sdk/python` (Python 3.10+). This client
+is distributed as source. It has no dependency on the hosted Everruns SDK.
+
+Follow the [quickstart](../../docs/quickstart.md) through registration
+to create the `bike-shop` agent. From the client shell, run this Python code.
+The URL defaults to the local daemon. A live model can incur charges.
+
+```python
+import os
+from agentd import Client
+
+client = Client(
+    os.getenv("AGENTD_URL", "http://127.0.0.1:7700"),
+    os.getenv("AGENTD_API_KEY"),
+)
+sid = client.create_session("bike-shop")
+turn = client.send(sid, "Can I bring my bike on Monday?")
+print(sid, turn["status"])
+for message in client.messages(sid):
+    for part in message["content"]:
+        if part["type"] == "text":
+            print(message["role"], part["text"])
+```
+
+Example live output follows. Your session ID and answer will vary.
+
+```text
+session_… completed
+user Can I bring my bike on Monday?
+agent We're closed on Monday. You can bring your bike on Tuesday.
+```
+
+Use `client.push(definition)` to publish a parsed JSON agent. The return value
+includes its ID and revision. See the [complete demo](../../examples/demo.py)
+for provider setup. `call(method, path, body=None, timeout=60)` supports other
+JSON endpoints. Use HTTPS outside loopback. Keep the key on the server.
+
+A failed turn can return HTTP 200. Inspect the status. HTTP errors raise
+`urllib.error.HTTPError`. A timeout does not cancel a turn. Check history
+before retrying. For client tools use the asynchronous message/event exchange
+in [examples/client.py](../../examples/client.py) instead of waiting on send.
