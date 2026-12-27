@@ -1,4 +1,4 @@
-//! Offline provider for the example recordings. Start a fresh process per run.
+//! Scripted provider for offline examples. Start a fresh process per run.
 //! Only model output is scripted. The client, tools and session store are real.
 use agentd::StandardHost;
 use everruns::{LlmSimConfig, Model, SimToolCall, SimTurn};

@@ -1,0 +1,5 @@
+name: bike-shop
+instructions: Open Tuesday to Saturday. Answer briefly.
+model:
+  provider: openrouter
+  model: meta/muse-ember-1.1
