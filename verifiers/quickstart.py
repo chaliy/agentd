@@ -1,4 +1,5 @@
 """Run the published Bash walkthrough with and without authentication."""
+import json
 import os
 from pathlib import Path
 import re
@@ -13,6 +14,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = (ROOT / "docs/quickstart.md").read_text().split("## 4.")[0]
 REGISTER, SEND, RESUME = re.findall(r"```bash\n(.*?)```", GUIDE, re.S)
+FIRST_PROMPT = json.loads(re.findall(r"-d '([^']+)'", SEND)[-1])["text"]
 
 
 def verify(dev):
@@ -31,7 +33,7 @@ def verify(dev):
         first = REGISTER + SEND + 'echo "$SESSION" > session-id\n'
         function = REGISTER.split("api /health")[0]
         second = function + 'SESSION=$(cat session-id)\n' + RESUME
-        for script in (first, second):
+        for script, resumed in ((first, False), (second, True)):
             server = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL)
             try:
                 for _ in range(150):
@@ -51,7 +53,7 @@ def verify(dev):
                 )
                 if '"status": "completed"' not in output or "simulated LLM response" not in output:
                     raise RuntimeError(output)
-                if RESUME in script and "ping" not in output:
+                if resumed and json.dumps(FIRST_PROMPT, ensure_ascii=False) not in output:
                     raise RuntimeError("previous conversation missing")
             finally:
                 server.terminate()
