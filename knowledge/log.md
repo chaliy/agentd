@@ -2,6 +2,8 @@
 
 ## 2026-12-27
 
+- Distinguished [live provider evidence](operations/testing.md) from automated example checks.
+
 - Recorded [site publication ownership](foundations/upstream.md) and production revision checks.
 
 - Adopted the [maintenance contract](knowledge-contract.md) and domain indexes.

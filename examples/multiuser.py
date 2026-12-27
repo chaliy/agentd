@@ -1,4 +1,6 @@
 """Two authenticated users share one thread. A third cannot read or write it."""
+import argparse
+from providers import options
 from demo import Client, private_daemon, register
 
 
@@ -26,9 +28,12 @@ class Room:
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    options(parser)
+    args = parser.parse_args()
     with private_daemon() as address:
         client = Client(*address)
-        room = Room(client, register(client), {"Ada", "Sam"})
+        room = Room(client, register(client, args.provider), {"Ada", "Sam"})
         room.send("Ada", "Can we drop the bike off on Tuesday?")
         room.send("Sam", "I can take it in at noon.")
         history = room.history("Ada")
@@ -36,7 +41,7 @@ def main():
             raise RuntimeError("members saw different histories")
         authors = []
         for message in history:
-            text = message["content"][0]["text"]
+            text = "".join(p["text"] for p in message["content"] if p["type"] == "text")
             print(text)
             if message["role"] == "user":
                 authors.append(text.split(":")[0])

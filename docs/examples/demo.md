@@ -1,52 +1,52 @@
 # Run a packaged agent
 
-Start in the [agentd checkout](https://github.com/chaliy/agentd) with Python
-3.11+ and an installed `agentd`. For a source build, `just demo` builds and
-runs the local binary. With an installed binary run this from the repo root.
+> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/demo.py)** · `examples/demo.py`
+
+Can a customer drop off a bike on Monday? Run one command from the
+[repository](https://github.com/chaliy/agentd) with Python 3.11+ and agentd
+installed. Choose a row and export its key using your secret manager.
+The prompt and shop instructions go to the selected provider. Calls can cost money.
+
+| Model | API key | Default model ID | Override |
+| --- | --- | --- | --- |
+| Muse Ember via OpenRouter | `OPENROUTER_API_KEY` | `meta/muse-ember-1.1:free` | `OPENROUTER_MODEL` |
+| OpenAI | `OPENAI_API_KEY` | `gpt-4.1-mini` | `OPENAI_MODEL` |
+| Claude via Anthropic | `ANTHROPIC_API_KEY` | `claude-sonnet-4-6` | `ANTHROPIC_MODEL` |
 
 ```sh
-python3 examples/demo.py
+python3 examples/demo.py --provider ember
 ```
 
-The [demo](../../examples/demo.py) starts `agentd serve` on a free loopback
-port, creates a temporary data directory and generates a private API key.
-It ignores any running install and removes the data on exit.
-
-1. Register the built-in simulator with a placeholder credential.
-2. Read [agent.json](../../examples/demo/agent.json), a single-file
-   [Everruns agent package](https://everruns.com/docs/reference/agent-package/).
-   Push it to `PUT /v1/agents/bike-shop`. The daemon validates the definition
-   and returns revision 1.
-3. Create a session with `POST /v1/sessions` and the returned agent ID.
-4. Send a question to the session's `messages?wait=true` endpoint. Print the
-   answer only after the turn completes.
-
-A successful offline run looks like this. The port and session ID vary.
-
-```text
-agentd serve ready at http://127.0.0.1:36231
-Submitted agent.json → bike-shop revision 1
-Session session_… using simulated replies
-You: Can I drop off my bike on Monday?
-Agent: Hello! I'm a simulated LLM response.
-```
-
-The simulator confirms the request flow. It does not interpret opening hours.
-To keep your history, use the [persistent quickstart](../quickstart.md).
-
-## Ask a real model
-
-Supply `OPENAI_API_KEY` securely in your shell and set `OPENAI_MODEL` to an
-OpenAI model available to your account. This sends instructions and the prompt
-to OpenAI and may incur charges.
+To compare answers, run the same package with another provider.
 
 ```sh
-python3 examples/demo.py --live "Can I drop off my bike on Monday?"
+python3 examples/demo.py --provider openai
+python3 examples/demo.py --provider claude
 ```
 
-The client changes the model binding in memory and sends the provider key to
-the temporary daemon. The shop opens Tuesday through Saturday. Check whether
-the answer rules out Monday and suggests Tuesday.
+With a source checkout and Rust, `just demo ember` builds and runs the local
+binary. Substitute `openai` or `claude` for the other models. If the free
+route is unavailable, set `OPENROUTER_MODEL` to an ID your account can use.
+
+## Check the answer
+
+The [agent package](../../examples/demo/agent.json) says the shop opens
+Tuesday through Saturday. Look for an answer that rules out Monday and
+suggests Tuesday. Try a different question with
+`python3 examples/demo.py --provider ember "When do you close on Friday?"`.
+
+1. The Python client starts a private daemon on loopback with a temporary
+   data directory and a random API key.
+2. It [binds the provider](../../examples/providers.py) and submits the
+   [Everruns package](https://everruns.com/docs/reference/agent-package/)
+   to `PUT /v1/agents/bike-shop`. Only the in-memory model selection changes.
+3. It creates a session, submits the question with `messages?wait=true`
+   and prints the completed answer. The temporary install is removed on exit.
+
+To keep history, follow the [persistent quickstart](../quickstart.md).
+For a credential-free check, `python3 examples/demo.py --offline` runs
+the same requests with a simulated reply. Omitting all flags also selects
+this mode for existing automation. It cannot check the shop's hours.
 
 ## Use your own app
 

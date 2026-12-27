@@ -7,7 +7,7 @@
   {
     "slug": "quickstart",
     "title": "Run your first agent",
-    "description": "Send a message, restart agentd and continue the same conversation. Try it without a model key."
+    "description": "Send a message, restart agentd and continue the same conversation. Choose Muse Ember, OpenAI or Claude."
   },
   {
     "slug": "concepts",
@@ -37,7 +37,7 @@
   {
     "slug": "examples/demo",
     "title": "Run a packaged agent",
-    "description": "Launch agentd and submit an Everruns JSON package with the Python SDK. Choose simulated replies or a real OpenAI call."
+    "description": "Launch agentd and submit an Everruns JSON package with the Python SDK. Ask Muse Ember, OpenAI or Claude about shop hours."
   },
   {
     "slug": "examples/multiuser",

@@ -19,7 +19,7 @@ def verify(dev):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         address = f"127.0.0.1:{sock.getsockname()[1]}"
-    env = {"PATH": os.environ["PATH"]}
+    env = {"MODEL_PROVIDER": "offline", "PATH": os.environ["PATH"]}
     if not dev:
         env["AGENTD_API_KEY"] = secrets.token_hex(24)
         env["AGENTD_API_KEYS"] = "app:" + env["AGENTD_API_KEY"]

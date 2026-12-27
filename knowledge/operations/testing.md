@@ -24,3 +24,13 @@ a capacity claim. See the [results](../../docs/scale.md).
 A passing model with an undetected mutation is a coverage regression. Check the
 invariant named by each mutation. Compilation failure does not count as finding
 the bug. Record the failing seed before minimizing a simulation failure.
+
+
+## Example evidence
+
+The [provider selector](../../examples/providers.py) binds one credential to the
+chosen driver. Keep provider calls out of unattended checks. The
+[quickstart verifier](../../verifiers/quickstart.py) selects offline mode even
+when the caller has provider keys. A simulated answer verifies session plumbing.
+Only a completed [live demo](../../docs/examples/demo.md) with a named model
+tests provider access and the answer to the opening-hours question.

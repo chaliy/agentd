@@ -27,9 +27,9 @@ smoke:
     python3 verifiers/quickstart.py
 
 # Start an isolated stock daemon and submit an Everruns package
-demo:
+demo provider="offline":
     cargo build --locked --bin agentd
-    AGENTD_BIN=target/debug/agentd python3 examples/demo.py
+    AGENTD_BIN=target/debug/agentd python3 examples/demo.py {{ if provider == "offline" { "--offline" } else { "--provider " + quote(provider) } }}
 
 # Evaluate the pinned model and coding workload, without a fleet dispatch
 verify-75k:
@@ -37,8 +37,8 @@ verify-75k:
 
 examples:
     cargo build --locked --bin agentd --example replay
-    AGENTD_BIN=target/debug/agentd python3 examples/demo.py
-    AGENTD_BIN=target/debug/agentd python3 examples/multiuser.py
+    AGENTD_BIN=target/debug/agentd python3 examples/demo.py --offline
+    AGENTD_BIN=target/debug/agentd python3 examples/multiuser.py --offline
     python3 examples/daytona/test_app.py
     python3 examples/coding-agent/app.py --replay
     python3 examples/agentd-client-tools/app.py --replay

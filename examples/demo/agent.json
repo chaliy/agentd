@@ -2,5 +2,5 @@
   "schema_version": 1,
   "name": "bike-shop",
   "instructions": "You help customers at a bike shop. We open Tuesday through Saturday from 10 am to 6 pm. Repairs take two working days. Answer briefly using only these facts.",
-  "model": {"provider": "Sim", "model": "llmsim-default"}
+  "model": {"provider": "openrouter", "model": "meta/muse-ember-1.1:free"}
 }

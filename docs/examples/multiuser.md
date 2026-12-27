@@ -1,19 +1,24 @@
 # Share a session between users
 
+> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/multiuser.py)** · `examples/multiuser.py`
+
 Ada and Sam coordinate a bike repair. They both need to see the same replies.
 Eve is outside their room and must not read or change its history.
 
-From a checkout with Python 3.11+ and `agentd` installed or built locally, run
+With Python 3.11+ and agentd installed, set `ANTHROPIC_API_KEY` and run
+from the repository root. Both messages go to Claude and may incur charges.
+For Muse Ember or OpenAI, choose the corresponding [provider and key](demo.md).
 
 ```sh
-python3 examples/multiuser.py
+python3 examples/multiuser.py --provider claude
 ```
 
 The [room controller](../../examples/multiuser.py) starts a private daemon
 and registers the [bike shop agent](demo.md). It creates **one session**,
 sends two turns in order and checks that both members see the same history.
-It attempts a read and a write as Eve and fails if either succeeds. Model
-replies are simulated. The membership checks run in the application.
+It attempts a read and a write as Eve and fails if either succeeds. The
+membership checks run in the application. Use `--offline` instead of
+`--provider claude` to repeat them with simulated replies.
 
 ## What belongs in the backend
 

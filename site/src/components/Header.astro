@@ -28,6 +28,8 @@ const showSections = sections.length >= 2;
         <span class="text-sm font-semibold text-foreground transition-colors group-hover:text-primary">{config.title}</span>
       </a>
 
+      <span class="hidden whitespace-nowrap border-l border-border pl-3 text-sm text-muted-foreground md:inline">Postgres for agents</span>
+
       {showSections && (
         <nav aria-label="Sections" class="ml-4 hidden h-6 items-center gap-1 border-l border-border pl-4 md:flex">
           {sections.map((section) => (

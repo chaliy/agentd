@@ -3,10 +3,20 @@ For a one-command run from a checkout, try the [packaged agent demo](examples/de
 It starts and stops a private server. Follow this guide to keep a session on disk.
 
 [Install and start agentd](install.md), then follow one conversation through
-a server restart. This example uses the built-in simulator, `curl` and `jq`.
-It makes no external model calls. With Docker, keep the terminal where you
-set `AGENTD_API_KEY`. With `serve --dev`, open another terminal and leave
-that variable unset.
+a server restart with Bash, curl and jq. Choose a model and export its key
+in the client shell. The example sends two prompts and may incur charges.
+
+| Model | Shell setting | Key to export |
+| --- | --- | --- |
+| Muse Ember via OpenRouter | `export MODEL_PROVIDER=ember` (default) | `OPENROUTER_API_KEY` |
+| OpenAI | `export MODEL_PROVIDER=openai` | `OPENAI_API_KEY` |
+| Claude | `export MODEL_PROVIDER=claude` | `ANTHROPIC_API_KEY` |
+
+With Docker, keep the shell where you set `AGENTD_API_KEY`. For a private
+`serve --dev` install, open another terminal with that variable unset.
+Use a dedicated local data directory. The server stores the provider key
+and conversation there. To test persistence without model access, set
+`export MODEL_PROVIDER=offline` for simulated replies.
 
 ## 1. Register an agent
 
@@ -22,24 +32,36 @@ api() {
     "http://127.0.0.1:7700$path" "$@"
 }
 api /health
-api /v1/secrets/sim -X PUT \
-  -d '{"value":"unused","bind":{"model":"Sim","provider_type":"llmsim"}}'
-api /v1/agents/demo -X PUT \
-  -d '{"name":"demo","instructions":"Answer briefly.","model":{"provider":"Sim","model":"llmsim-default"}}'
+register_demo() {
+  local driver model key
+  case "${MODEL_PROVIDER:-ember}" in
+    ember) driver=openrouter; model=${OPENROUTER_MODEL:-meta/muse-ember-1.1:free}; key=${OPENROUTER_API_KEY:?Set OPENROUTER_API_KEY} ;;
+    openai) driver=openai; model=${OPENAI_MODEL:-gpt-4.1-mini}; key=${OPENAI_API_KEY:?Set OPENAI_API_KEY} ;;
+    claude) driver=anthropic; model=${ANTHROPIC_MODEL:-claude-sonnet-4-6}; key=${ANTHROPIC_API_KEY:?Set ANTHROPIC_API_KEY} ;;
+    offline) driver=llmsim; model=llmsim-default; key=unused ;;
+    *) echo "Unknown MODEL_PROVIDER" >&2; return 1 ;;
+  esac
+  printf '%s' "$key" | jq -Rs --arg driver "$driver" \
+    '{value:.,bind:{model:"demo-provider",provider_type:$driver}}' |
+    api /v1/secrets/demo-key -X PUT --data-binary @- || return 1
+  jq -n --arg model "$model" \
+    '{name:"demo",instructions:"Our bike shop opens Tuesday through Saturday. Answer briefly.",model:{provider:"demo-provider",model:$model}}' |
+    api /v1/agents/demo -X PUT --data-binary @-
+}
+register_demo
 ```
 
-The first push creates revision 1. The simulator accepts a placeholder
-credential. Your application can reuse the same agent for many users.
+The first push creates revision 1. Your application can reuse this agent for many users.
 
 ## 2. Start a conversation
 
 ```bash
 SESSION=$(api /v1/sessions -d '{"agent_id":"demo"}' | jq -er .id)
 echo "$SESSION"
-api "/v1/sessions/$SESSION/messages?wait=true" -d '{"text":"ping"}' | jq
+api "/v1/sessions/$SESSION/messages?wait=true" -d '{"text":"Can I bring my bike on Monday?"}' | jq
 ```
 
-Look for `"status": "completed"` and a simulated response. Keep the session
+Look for `"status": "completed"` and check the answer against the opening days. Keep the session
 ID. In an app, store it against the signed-in user's conversation and
 check ownership before forwarding each request.
 
@@ -52,36 +74,16 @@ terminal that still has the `SESSION` variable.
 
 ```bash
 api "/v1/sessions/$SESSION/messages" | jq
-api "/v1/sessions/$SESSION/messages?wait=true" -d '{"text":"continue"}' | jq
+api "/v1/sessions/$SESSION/messages?wait=true" -d '{"text":"What is the next day you open?"}' | jq
 ```
 
 The first request retrieves the prior exchange from disk. The second adds
 a turn to that same conversation. Starting a new session would give you a
 fresh history.
 
-## 4. Connect a real model
+## 4. Manage agent revisions
 
-Model calls can incur charges. Use a model available to your account.
-
-A secret stores a sensitive value; binding it to a model provider tells `agentd`
-which key to use when calling that provider. Here we push a default OpenAI key
-(with `serve --dev`, `OPENAI_API_KEY` from your shell is already loaded for
-you):
-
-```bash
-curl -fsS -X PUT http://127.0.0.1:7700/v1/secrets/openai-key \
-  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" -H 'content-type: application/json' \
-  -d "{\"value\": \"$OPENAI_API_KEY\", \"bind\": {\"model\": \"openai\"}}"
-```
-
-Next, push an [agent definition](https://everruns.com/docs/reference/agent-package/) under an id:
-
-```bash
-curl -fsS -X PUT http://127.0.0.1:7700/v1/agents/helper \
-  -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" -H 'content-type: application/json' \
-  -d '{"name": "helper", "instructions": "Answer briefly.", "model": {"provider": "openai", "model": "gpt-6.2-sol"}}'
-```
-
+You just registered a single [agent definition](https://everruns.com/docs/reference/agent-package/).
 The response includes the agent's `revision`. Pushing the exact same definition
 again is a no-op (`"changed": false`); pushing an edit creates the next
 revision. Invalid definitions are rejected immediately (`400`) instead of
@@ -109,8 +111,8 @@ until Ctrl-D. Both accept `--url`, `--api-key` (or `AGENTD_URL` and
 `AGENTD_API_KEY`), and repeated `--label name=value` flags:
 
 ```bash
-agentd run helper "What is agentd?" --label customer=c-42
-agentd chat helper --label customer=c-42
+agentd run demo "What is agentd?" --label customer=c-42
+agentd chat demo --label customer=c-42
 ```
 
 Pass `-` as the prompt to `agentd run` to read from stdin. `chat` prints the new
@@ -124,7 +126,7 @@ example, customer id or channel):
 ```bash
 SESSION=$(curl -fsS -X POST http://127.0.0.1:7700/v1/sessions \
   -H "${AGENTD_API_KEY:+Authorization: Bearer $AGENTD_API_KEY}" -H 'content-type: application/json' \
-  -d '{"agent_id": "helper", "labels": {"customer": "c-42", "channel": "web"}}' \
+  -d '{"agent_id": "demo", "labels": {"customer": "c-42", "channel": "web"}}' \
   | jq -r .id)
 ```
 

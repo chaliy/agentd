@@ -52,24 +52,26 @@ docker run -d --name agentd -p 127.0.0.1:7700:7700 \
 Keep the same shell for Docker requests. For Homebrew, open a second terminal.
 Check the server with `curl -fsS http://127.0.0.1:7700/health`.
 
-**[Run your first agent](docs/quickstart.md)** with a built-in simulator.
+**[Run your first agent](docs/quickstart.md)** with Muse Ember, OpenAI or Claude.
 Send a message, restart the server and read the reply using the same ID.
-No provider account required. See [installation](docs/install.md) for supported
+See [installation](docs/install.md) for supported
 platforms, downloads, Compose and source builds.
 
 ## Run a packaged agent
 
-From a checkout with Python 3.11+ and `agentd` installed, run
+From a checkout with Python 3.11+ and agentd installed, export the key for
+one provider and choose one command. Live requests may incur charges.
 
 ```sh
-python3 examples/demo.py
+python3 examples/demo.py --provider ember   # OPENROUTER_API_KEY
+python3 examples/demo.py --provider openai  # OPENAI_API_KEY
+python3 examples/demo.py --provider claude  # ANTHROPIC_API_KEY
 ```
 
-The [demo](docs/examples/demo.md) starts its own private daemon, submits a
-[bike shop agent](examples/demo/agent.json), opens a session and prints the
-reply. Use `just demo` to build from source. The default simulator needs no
-keys. With `OPENAI_API_KEY` and `OPENAI_MODEL` set, add `--live` for a paid
-OpenAI call.
+The [demo](docs/examples/demo.md) starts a private daemon, submits a
+[bike shop agent](examples/demo/agent.json) and asks whether Monday works
+for a repair. [View the Python code](examples/demo.py). From source use
+`just demo ember`. For a simulated reply use `python3 examples/demo.py --offline`.
 
 ## Pick an integration
 

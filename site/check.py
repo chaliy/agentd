@@ -50,6 +50,12 @@ for route in ["/"] + [f"/{slug}/" for slug in catalog]:
     if route not in pages:
         errors.append("missing page " + route)
 for route, page in pages.items():
+    if route.startswith("/examples/") and route != "/examples/":
+        prefix = "https://github.com/chaliy/agentd/"
+        example_paths = [url.split("/main/", 1)[1] for url in page.urls
+                   if url.startswith((prefix + "blob/main/examples/", prefix + "tree/main/examples/"))]
+        if not example_paths or not all((repo / path).exists() for path in example_paths):
+            errors.append(f"{route} has missing example sources: {example_paths}")
     if page.canonical != ORIGIN + route:
         errors.append(f"{route} has unexpected canonical URL {page.canonical}")
     for link in sorted(page.urls):

@@ -1,6 +1,6 @@
 # Client-side Tools
 
-Source: [`examples/agentd-client-tools`](https://github.com/chaliy/agentd/tree/main/examples/agentd-client-tools)
+> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-client-tools/app.py)** · `examples/agentd-client-tools/app.py`
 
 In this example, `agentd` holds the session and calls the model, while your app
 owns its internal order records and executes tools locally. Private data never
@@ -16,18 +16,10 @@ leaves your app: `agentd` sees only the tool results your code chooses to return
    result back to `POST /v1/sessions/{session}/tool-results`.
 5. Lets `agentd` resume the turn and produce the final answer (`turn.completed`).
 
-## Replay without credentials
-
-Run these commands from the repository root. The model is scripted. The
-daemon, event loop and local order updates run normally.
-
-```sh
-cargo build --locked --example replay
-python3 examples/agentd-client-tools/app.py --replay
-```
-
 ## Run with a live model
-Set `OPENAI_MODEL` to override the example model with one available to your account.
+Set `OPENAI_API_KEY` in your client shell. Live calls can incur charges.
+Use `--provider ember` or `--provider claude` with a [matching key](demo.md)
+to try another tool-capable model.
 
 Start a local `agentd` install:
 
@@ -44,13 +36,22 @@ cargo run -p agentd -- serve --dev
 Run the Python app (standard library only):
 
 ```bash
-export OPENAI_API_KEY=...
-python3 examples/agentd-client-tools/app.py
+python3 examples/agentd-client-tools/app.py --provider openai
 ```
 
 The client prints each requested tool and the final answer. It checks
 that both tools ran and the in-memory address changed to 9 Station Road.
 See the [shared client](../../examples/client.py) for the full event loop.
+
+## Replay without credentials
+
+Run these commands from the repository root. The model is scripted. The
+daemon, event loop and local order updates run normally.
+
+```sh
+cargo build --locked --example replay
+python3 examples/agentd-client-tools/app.py --replay
+```
 
 ## Key snippets
 

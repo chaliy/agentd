@@ -104,7 +104,7 @@ agentd serve --dev --data ./agentd-data
 curl -fsS http://127.0.0.1:7700/health
 ```
 
-Expect `ok`. [Run your first agent](quickstart.md) with a simulated model.
+Expect `ok`. [Run your first agent](quickstart.md) with Muse Ember, OpenAI or Claude.
 To upgrade with Homebrew, stop the server, back up its full data directory
 including `dp.key`, run `brew update && brew upgrade chaliy/agentd/agentd`,
 then restart with the same data directory. See [physical architecture](physical.md)

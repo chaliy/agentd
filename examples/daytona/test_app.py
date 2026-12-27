@@ -5,12 +5,31 @@ import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import app
 
 
 class SandboxTest(unittest.TestCase):
+    def test_provider_binding_before_sandbox_creation(self):
+        for name, driver, key, model in [
+            ("ember", "openrouter", "OPENROUTER_API_KEY", "OPENROUTER_MODEL"),
+            ("openai", "openai", "OPENAI_API_KEY", "OPENAI_MODEL"),
+            ("claude", "anthropic", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"),
+        ]:
+            with self.subTest(provider=name), patch.dict(app.os.environ, {}, clear=True):
+                client = Mock()
+                definition = {}
+                with self.assertRaisesRegex(SystemExit, key):
+                    app.configure(client, definition, name)
+                client.call.assert_not_called()
+                app.os.environ.update({key: "test-key", model: "chosen-model"})
+                app.configure(client, definition, name)
+                self.assertEqual(definition["model"], {"provider": driver, "model": "chosen-model"})
+                client.call.assert_called_once_with(
+                    "PUT", f"/v1/secrets/{driver}", {"value": "test-key", "bind": {"model": driver}}
+                )
+
     def test_repair(self):
         with tempfile.TemporaryDirectory() as cwd, app.private_daemon(
             app.ROOT / "target/debug/examples/replay"

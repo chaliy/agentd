@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "sdk/python"))
 from agentd import Client
+from providers import configure, options
 
 
 @contextmanager
@@ -107,19 +108,16 @@ class ToolSession(Client):
 @contextmanager
 def session(file):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--replay", action="store_true", help="start a private simulated provider")
-    replay = parser.parse_args().replay
+    options(parser, "--replay")
+    parser.set_defaults(provider="openai")
+    provider = parser.parse_args().provider
     definition = json.loads(file.read_text())
     name = definition["name"]
-    with endpoint(replay) as (url, key):
+    with endpoint(provider is None) as (url, key):
         client = ToolSession(url, key)
-        if replay:
-            definition["model"] = {"provider": "replay", "model": name}
+        if provider:
+            configure(client, definition, provider)
         else:
-            definition["model"]["model"] = os.getenv("OPENAI_MODEL") or definition["model"]["model"]
-            secret = os.getenv("OPENAI_API_KEY")
-            if not secret:
-                raise SystemExit("Set OPENAI_API_KEY or use --replay")
-            client.call("PUT", "/v1/secrets/openai", {"value": secret, "bind": {"model": "openai"}})
+            definition["model"] = {"provider": "replay", "model": name}
         client.start(definition)
         yield client

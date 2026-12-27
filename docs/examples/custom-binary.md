@@ -1,6 +1,6 @@
 # Custom Rust Binary
 
-Source: [`examples/agentd-assistant`](https://github.com/chaliy/agentd/tree/main/examples/agentd-assistant)
+> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/tree/main/examples/agentd-assistant)** · `examples/agentd-assistant`
 
 This example compiles `agentd` directly into your own Rust binary using
 `agentd::cli::run` and `StandardHost`. Your model provider credentials

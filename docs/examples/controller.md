@@ -1,6 +1,6 @@
 # Multi-tenant Controller
 
-Source: [`examples/agentd-standalone`](https://github.com/chaliy/agentd/tree/main/examples/agentd-standalone)
+> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-standalone/controller.py)** · `examples/agentd-standalone/controller.py`
 
 This example uses `agentd` as a standalone backend for a multi-tenant app.
 `controller.py` uses only the Python standard library. It owns customers, keys,

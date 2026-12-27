@@ -80,7 +80,7 @@ const head = [{
         <h2 id="summary-title">What the server owns</h2>
         <div>
           <p>Register an agent once. Start a session for each conversation. Your app handles users and permissions. The server calls models, coordinates tools and saves messages, files and execution history on disk.</p>
-          <p class="status-note">Built on Everruns Core. No PostgreSQL installation or provider account is needed to <a href="/quickstart/">try the simulator</a>.</p>
+          <p class="status-note"><a href="/quickstart/">Try a conversation</a> with Muse Ember, OpenAI or Claude. No PostgreSQL installation required.</p>
         </div>
       </section>
 
@@ -88,10 +88,11 @@ const head = [{
         <h2 id="demo-title">Run a packaged agent</h2>
         <div>
           <p>From the repository root with agentd and Python installed, start a private daemon, submit a bike shop agent and ask it a question.</p>
-          <div class="commands"><pre><code>python3 examples/demo.py</code></pre></div>
-          <p class="demo-description">The first reply is simulated. Use the live option to ask OpenAI about the shop’s opening hours.</p>
+          <div class="commands"><pre><code>python3 examples/demo.py --provider ember</code></pre></div>
+          <p class="demo-description">Set OPENROUTER_API_KEY to ask Muse Ember whether the shop takes repairs on Monday. Live calls may incur charges.</p>
           <nav class="start-links" aria-label="Examples">
             <a href="/examples/demo/">Try the demo →</a>
+            <a href="https://github.com/chaliy/agentd/blob/main/examples/demo.py">View code on GitHub ↗</a>
             <a href="/examples/daytona/">Code in Daytona</a>
             <a href="/examples/multiuser/">Share a session</a>
             <a href="/openapi.json">OpenAPI</a>

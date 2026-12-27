@@ -7,6 +7,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+from providers import configure, options
 from client import ROOT, ToolSession, private_daemon
 
 PROJECT = HERE.parent / "coding-agent"
@@ -55,27 +56,20 @@ def run(client, daytona, params):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live", action="store_true", help="also use a paid OpenAI model")
-    live = parser.parse_args().live
-    required = ["DAYTONA_API_KEY"]
-    if live:
-        required += ["OPENAI_API_KEY", "OPENAI_MODEL"]
-    for key in required:
-        if not os.getenv(key):
-            raise SystemExit(f"Set {key} before starting")
+    options(parser, "--replay")
+    provider = parser.parse_args().provider
+    if not os.getenv("DAYTONA_API_KEY"):
+        raise SystemExit("Set DAYTONA_API_KEY before starting")
     from daytona import CreateSandboxFromSnapshotParams, Daytona
 
     params = CreateSandboxFromSnapshotParams(
         language="python", network_block_all=True, auto_stop_interval=5, auto_delete_interval=0,
     )
     definition = json.loads((PROJECT / "coding.json").read_text())
-    with private_daemon(None if live else ROOT / "target/debug/examples/replay") as address:
+    with private_daemon(None if provider else ROOT / "target/debug/examples/replay") as address:
         client = ToolSession(*address)
-        if live:
-            client.call("PUT", "/v1/secrets/openai", {
-                "value": os.environ["OPENAI_API_KEY"], "bind": {"model": "openai"},
-            })
-            definition["model"]["model"] = os.environ["OPENAI_MODEL"]
+        if provider:
+            configure(client, definition, provider)
         else:
             definition["model"] = {"provider": "replay", "model": "coding"}
         client.start(definition)
