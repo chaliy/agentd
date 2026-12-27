@@ -1,0 +1,58 @@
+namespace shop
+
+@derive(std.Json)
+struct Session { id: str }
+
+@derive(std.Json)
+struct Prompt { text: str }
+
+@derive(std.Json)
+struct Message { content: Vec<Prompt> }
+
+@derive(std.Json)
+struct Turn { status: str, messages: Vec<Message> }
+
+fn start() -> Session needs { http.Client } fails { http.ClientError } {
+    let req = http.ClientRequest.post("http://127.0.0.1:7700/v1/sessions")
+        .with_json_body(r#"{"agent_id":"bike-shop"}"#)
+    http.Client.execute(req)?.filter_status_ok()?.json<Session>()?
+}
+
+fn ask(session: Session, question: str) -> Turn needs { http.Client } fails { http.ClientError } {
+    let req = http.ClientRequest.post("http://127.0.0.1:7700/v1/sessions/${session.id}/messages?wait=true")
+        .with_timeout(http.ClientTimeout { headers_ms: 180_000, total_ms: 180_000 })
+        .with_json(Prompt { text: question.clone() })
+    http.Client.execute(req)?.filter_status_ok()?.json<Turn>()?
+}
+
+pub fn main() fails { http.ClientError, std.sys.IoError } {
+    // Both endpoints above are fixed to the local development daemon.
+    let local = http.ClientFetchConfig { allow_http: true, allow_private_ips: true }
+    provide { std.sys.Host, http.DnsLookup, http.ClientFetch(local) } {
+        let session = start()?
+        std.sys.Stdio.write_out("Session: ${session.id}\n")?
+        let turn = ask(session, "Can I drop off my bike on Monday?")?
+        std.sys.Stdio.write_out("Status: ${turn.status}\n")?
+        for message in turn.messages {
+            for part in message.content {
+                std.sys.Stdio.write_out("${part.text}\n")?
+            }
+        }
+    }
+}
+
+test "a turn waits for the reply in the session returned by agentd" {
+    provide { http.Client.Stub(.empty()) } {
+        http.ClientStubCtrl.on_post("/v1/sessions", 201, r#"{"id":"session_42","agent_id":"bike-shop"}"#)
+        http.ClientStubCtrl.on(
+            http.Method.Post,
+            http.StubMatch.Target { target: "/v1/sessions/session_42/messages?wait=true" },
+            200,
+            r#"{"status":"completed","messages":[{"content":[{"type":"text","text":"Tuesday"}]}]}"#,
+        )
+        let session = start()?
+        let turn = ask(session, "When can I come in?")?
+        assert turn.status == "completed"
+        assert turn.messages[0].content[0].text == "Tuesday"
+    }
+}

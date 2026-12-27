@@ -1,0 +1,55 @@
+name: Blood client
+on:
+  push:
+    branches: [main]
+    paths: ["examples/blood/**", ".github/workflows/blood.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  blood:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: examples/blood
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Blood 0.0.25
+        run: |
+          curl --retry 4 --retry-max-time 90 -fsSL https://raw.githubusercontent.com/anomalyco/blood/427981f4d5a53da52eaa1f70b75170bd23c2de46/tools/install/install.sh -o "$RUNNER_TEMP/install-blood.sh"
+          sh "$RUNNER_TEMP/install-blood.sh" --version 0.0.25
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Test HTTP contract and compile the client
+        run: |
+          blood pkg lock
+          blood test
+          blood check
+          blood lint
+          blood build shop.main -o "$RUNNER_TEMP/shop"
+      - name: Exercise the client against a local daemon with simulated replies
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          release=https://github.com/chaliy/agentd/releases/download/v0.1.2
+          file=agentd-linux-amd64.tar.gz
+          curl --retry 4 --retry-max-time 90 -fsSLO "$release/$file"
+          curl --retry 4 --retry-max-time 90 -fsSLO "$release/SHA256SUMS"
+          grep -F "  $file" SHA256SUMS | sha256sum --check
+          tar -xzf "$file" agentd
+          ./agentd serve --dev --data ./shop-data &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          api=http://127.0.0.1:7700
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 "$api/health"
+          curl -fsS -X PUT "$api/v1/secrets/sim" -H 'Content-Type: application/json' \
+            -d '{"value":"unused","bind":{"model":"Sim","provider_type":"llmsim"}}'
+          curl -fsS -X PUT "$api/v1/agents/bike-shop" -H 'Content-Type: application/json' \
+            -d '{"name":"bike-shop","instructions":"Answer briefly.","model":{"provider":"Sim","model":"llmsim-default"}}'
+          ./shop | tee reply.txt
+          grep -F 'Status: completed' reply.txt
+          grep -F 'simulated LLM response' reply.txt
