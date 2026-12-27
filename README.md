@@ -78,7 +78,7 @@ From a checkout with Python 3.11+ and agentd installed, export
 temporary server and sends one billable question to Muse Ember.
 
 ```sh
-python3 examples/demo.py --provider ember
+python3 examples/demo.py --provider openrouter
 ```
 
 Illustrative reply to “Can I drop off my bike on Monday?”
@@ -87,7 +87,7 @@ Illustrative reply to “Can I drop off my bike on Monday?”
 Agent: We're closed on Monday. Tuesday works.
 ```
 
-Use `--provider openai` for GPT-6 Luna or `--provider claude` for Claude
+Use `--provider openai` for GPT-6 Luna or `--provider anthropic` for Claude
 Sonnet 5.6. Use `--offline` for a simulated reply. See the
 [provider setup](docs/examples/demo.md), [client](examples/demo.py) and
 [agent package](examples/demo/agent.json). To keep the conversation on

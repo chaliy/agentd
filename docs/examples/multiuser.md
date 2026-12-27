@@ -7,10 +7,10 @@ Eve is outside their room and must not read or change its history.
 
 With Python 3.11+ and agentd installed, set `ANTHROPIC_API_KEY` and run
 from the repository root. Both messages go to Claude and may incur charges.
-For Muse Ember or OpenAI, choose the corresponding [provider and key](demo.md).
+For Muse Ember via OpenRouter or GPT-6 Luna via OpenAI, choose the [provider and key](demo.md).
 
 ```sh
-python3 examples/multiuser.py --provider claude
+python3 examples/multiuser.py --provider anthropic
 ```
 
 The [room controller](../../examples/multiuser.py) starts a private daemon
@@ -18,7 +18,7 @@ and registers the [bike shop agent](demo.md). It creates **one session**,
 sends two turns in order and checks that both members see the same history.
 It attempts a read and a write as Eve and fails if either succeeds. The
 membership checks run in the application. Use `--offline` instead of
-`--provider claude` to repeat them with simulated replies.
+`--provider anthropic` to repeat them with simulated replies.
 
 A successful run ends with a line like this.
 

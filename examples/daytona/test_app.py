@@ -1,4 +1,5 @@
 """Exercise the adapter without opening a Daytona account or sending credentials."""
+import argparse
 import json
 from pathlib import Path
 import subprocess
@@ -11,11 +12,18 @@ import app
 
 
 class SandboxTest(unittest.TestCase):
+    def test_provider_flags_and_legacy_aliases(self):
+        parser = argparse.ArgumentParser()
+        app.options(parser)
+        for value, expected in [("openrouter", "openrouter"), ("anthropic", "anthropic"),
+                                ("ember", "openrouter"), ("claude", "anthropic"), ("openai", "openai")]:
+            self.assertEqual(parser.parse_args(["--provider", value]).provider, expected)
+
     def test_provider_binding_before_sandbox_creation(self):
         for name, driver, key, model in [
-            ("ember", "openrouter", "OPENROUTER_API_KEY", "OPENROUTER_MODEL"),
+            ("openrouter", "openrouter", "OPENROUTER_API_KEY", "OPENROUTER_MODEL"),
             ("openai", "openai", "OPENAI_API_KEY", "OPENAI_MODEL"),
-            ("claude", "anthropic", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"),
+            ("anthropic", "anthropic", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"),
         ]:
             with self.subTest(provider=name), patch.dict(app.os.environ, {}, clear=True):
                 client = Mock()

@@ -19,10 +19,12 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r examples/daytona/requirements.txt
 cargo build --locked --bin agentd
-python examples/daytona/app.py --provider claude
+python examples/daytona/app.py --provider anthropic
 ```
 
-Replace `claude` with `openai` or `ember` to change providers.
+This uses Anthropic’s Claude Sonnet. For Muse Ember, use `--provider openrouter`
+with `OPENROUTER_API_KEY`. For GPT-6 Luna, use `--provider openai` with
+`OPENAI_API_KEY`.
 For a completely local run use the [local coding example](coding-agent.md).
 
 A successful run prints the final file after the tests pass.

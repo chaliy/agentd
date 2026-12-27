@@ -15,23 +15,23 @@ key in your secret manager.
 **Muse Ember** via OpenRouter uses `OPENROUTER_API_KEY`.
 
 ```sh
-python3 examples/demo.py --provider ember
+python3 examples/demo.py --provider openrouter
 ```
 
-**OpenAI** uses `OPENAI_API_KEY`.
+**GPT-6 Luna** via OpenAI uses `OPENAI_API_KEY`.
 
 ```sh
 python3 examples/demo.py --provider openai
 ```
 
-**Claude** uses `ANTHROPIC_API_KEY`.
+**Claude** via Anthropic uses `ANTHROPIC_API_KEY`.
 
 ```sh
-python3 examples/demo.py --provider claude
+python3 examples/demo.py --provider anthropic
 ```
 
-If you are building from source, `just demo ember` builds the CLI first.
-You can substitute `openai` or `claude`.
+If you are building from source, `just demo openrouter` builds the CLI first.
+You can substitute `openai` or `anthropic`.
 
 ## What to expect
 
@@ -48,18 +48,18 @@ Agent: We're closed on Monday. Tuesday works.
 
 ## Change the model
 
-| Default model | Environment override |
-| --- | --- |
-| [meta/muse-ember-1.1](https://openrouter.ai/meta/muse-ember-1.1) | `OPENROUTER_MODEL` |
-| [gpt-6-luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | `OPENAI_MODEL` |
-| [claude-sonnet-5-6](https://platform.claude.com/docs/en/about-claude/models/overview) | `ANTHROPIC_MODEL` |
+| Provider | Default model | Environment override |
+| --- | --- | --- |
+| `openrouter` | [meta/muse-ember-1.1](https://openrouter.ai/meta/muse-ember-1.1) | `OPENROUTER_MODEL` |
+| `openai` | [gpt-6-luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | `OPENAI_MODEL` |
+| `anthropic` | [claude-sonnet-5-6](https://platform.claude.com/docs/en/about-claude/models/overview) | `ANTHROPIC_MODEL` |
 
 To run Claude through OpenRouter, use the same connection as Ember and
 override its model. Only `OPENROUTER_API_KEY` is needed.
 
 ```sh
 OPENROUTER_MODEL=anthropic/claude-sonnet-5.6 \
-  python3 examples/demo.py --provider ember
+  python3 examples/demo.py --provider openrouter
 ```
 
 If your network requires a proxy or a private certificate authority, the
@@ -73,7 +73,7 @@ With the Doppler CLI signed in, replace `my-project` and `dev` with your
 project and config. Choose one provider per run.
 
 ```sh
-python3 examples/demo.py --provider ember --doppler my-project dev
+python3 examples/demo.py --provider openrouter --doppler my-project dev
 ```
 
 The demo requests only the API key listed above for that provider.
@@ -86,7 +86,7 @@ come from your shell.
 The [agent package](../../examples/demo/agent.json) says the shop opens
 Tuesday through Saturday. Look for an answer that rules out Monday and
 suggests Tuesday. Try a different question with
-`python3 examples/demo.py --provider ember "When do you close on Friday?"`.
+`python3 examples/demo.py --provider openrouter "When do you close on Friday?"`.
 
 1. The Python client starts a private daemon on loopback with a temporary
    data directory and a random API key.

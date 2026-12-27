@@ -5,7 +5,7 @@ checkout with `python3 -m pip install ./sdk/python` (Python 3.10+). This client
 is distributed as source. It has no dependency on the hosted Everruns SDK.
 
 Follow the [quickstart](../../docs/quickstart.md) through registration
-to create the `demo` agent. From the client shell, run this Python code.
+to create the `bike-shop` agent. From the client shell, run this Python code.
 The URL defaults to the local daemon. A live model can incur charges.
 
 ```python
@@ -16,7 +16,7 @@ client = Client(
     os.getenv("AGENTD_URL", "http://127.0.0.1:7700"),
     os.getenv("AGENTD_API_KEY"),
 )
-sid = client.create_session("demo")
+sid = client.create_session("bike-shop")
 turn = client.send(sid, "Can I bring my bike on Monday?")
 print(sid, turn["status"])
 for message in client.messages(sid):
@@ -25,12 +25,12 @@ for message in client.messages(sid):
             print(message["role"], part["text"])
 ```
 
-With the offline quickstart, expect the following shape.
+Example live output follows. Your session ID and answer will vary.
 
 ```text
 session_… completed
 user Can I bring my bike on Monday?
-agent Hello! I'm a simulated LLM response.
+agent We're closed on Monday. You can bring your bike on Tuesday.
 ```
 
 Use `client.push(definition)` to publish a parsed JSON agent. The return value

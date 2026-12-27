@@ -8,6 +8,7 @@ import secrets
 import shlex
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 from urllib.error import URLError
@@ -35,7 +36,7 @@ PROMPT = json.loads(re.findall(r"--json '([^']+)'", SEND)[0])["text"]
 def check_models():
     providers = runpy.run_path(str(ROOT / "examples/providers.py"))["PROVIDERS"]
     demo = (ROOT / "docs/examples/demo.md").read_text()
-    for name, push, command in zip(("ember", "openai", "claude"), PUSHES, INLINE, strict=True):
+    for name, push, command in zip(("openrouter", "openai", "anthropic"), PUSHES, INLINE, strict=True):
         driver, key, _, model = providers[name]
         file = (ROOT / "examples/bike-shop" / driver / "bike-shop.yaml").read_text()
         if push.strip() != f"agentd push {driver}":
@@ -44,7 +45,7 @@ def check_models():
                 and f"--model {driver}/{model}" in command and model in demo and key in demo):
             raise RuntimeError(f"check {name} in quickstart and demo guide")
     package = json.loads((ROOT / "examples/demo/agent.json").read_text())
-    if package["model"]["model"] != providers["ember"][3]:
+    if package["model"]["model"] != providers["openrouter"][3]:
         raise RuntimeError("demo package and provider defaults diverged")
     if providers["openai"][3] not in PUT or providers["openai"][1] not in BIND:
         raise RuntimeError("HTTP guide and OpenAI default diverged")
@@ -68,6 +69,21 @@ def scripts(dev):
         first += CREATE + SEND + 'echo "$messages" > messages-url\n'
         second = 'auth="Authorization: Bearer ${AGENTD_API_KEY:?}"\nmessages=$(cat messages-url)\n' + RESUME
     return first, second
+
+
+def verify_snippets(env, directory, address):
+    for source, expected in [
+        ("skills/agentd/SKILL.md", ("Verified simulated session session_",)),
+        ("sdk/python/README.md", ("completed", PROMPT, "simulated LLM response")),
+    ]:
+        snippet, = blocks((ROOT / source).read_text(), "python")
+        output = subprocess.check_output(
+            [sys.executable, "-c", snippet.replace("127.0.0.1:7700", address)],
+            env={**env, "PYTHONPATH": str(ROOT / "sdk/python")}, cwd=directory,
+            text=True, timeout=100,
+        )
+        if not all(value in output for value in expected):
+            raise RuntimeError(f"Unexpected output from {source}: {output}")
 
 
 def verify(dev):
@@ -118,6 +134,7 @@ def verify(dev):
                 if "simulated LLM response" not in output:
                     raise RuntimeError(output)
                 if not resumed:
+                    verify_snippets(env, directory, address)
                     expected_output = ("created    bike-shop (revision 1)", "unchanged  bike-shop") if dev else (
                         '"changed":true', "completed")
                     for expected in expected_output:

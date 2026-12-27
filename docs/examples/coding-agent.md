@@ -20,7 +20,7 @@ In another terminal set `OPENAI_API_KEY` and run from the repository root.
 python3 examples/coding-agent/app.py --provider openai
 ```
 
-Use `--provider claude` or `--provider ember` with a [matching key](demo.md)
+Use `--provider anthropic` or `--provider openrouter` with a [matching key](demo.md)
 and a model that supports tools. The [client](../../examples/client.py)
 registers the provider key with the daemon. Calls can incur charges and
 send fixture source and test output to the provider. For remote execution,

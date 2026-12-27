@@ -27,6 +27,11 @@ the bug. Record the failing seed before minimizing a simulation failure.
 
 ## Example evidence
 
+The [setup skill](../../skills/agentd/SKILL.md) checks a fresh install with a
+simulated session. The quickstart verifier runs the skill and the
+[SDK snippet](../../sdk/python/README.md) on both development and authenticated
+servers. Keep their documented commands executable without external credentials.
+
 The [provider selector](../../examples/providers.py) binds one credential to the
 chosen driver. The optional Doppler lookup requests just that key and
 fails closed if the lookup fails. Keep provider calls out of unattended checks. The

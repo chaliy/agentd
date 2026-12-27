@@ -55,10 +55,57 @@ machines use authentication. Avoid public listeners and production deployment.
 
 - Wait for `GET /health` to return `ok`. If startup fails, inspect the process
   and logs, redacting secrets. Check the port and data directory permissions.
-- On a fresh install, use the [quickstart](https://github.com/chaliy/agentd/blob/main/docs/quickstart.md)
-  using the Offline and HTTP options. Run steps 1 and 2,
-  check for a completed turn, then read `GET /v1/sessions/{id}/messages`
-  and verify the original question. Label this as a simulated response.
+- On a fresh install, run this Python 3 check in a second terminal. Use the
+  same Docker shell that holds `AGENTD_API_KEY`, or unset that variable for
+  a local development server. This creates a simulated agent and session.
+  It needs no model key. Report success only if both messages are saved.
+
+```python
+import json
+import os
+import uuid
+from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
+
+
+class LocalOnly(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+http = build_opener(ProxyHandler({}), LocalOnly())
+base = "http://127.0.0.1:7700"
+headers = {"Content-Type": "application/json"}
+if os.getenv("AGENTD_API_KEY"):
+    headers["Authorization"] = "Bearer " + os.environ["AGENTD_API_KEY"]
+
+
+def call(method, path, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = Request(base + path, data=data, headers=headers, method=method)
+    with http.open(req, timeout=60) as response:
+        return json.loads(response.read() or b"{}")
+
+
+name = "setup-" + uuid.uuid4().hex[:12]
+call("PUT", "/v1/secrets/" + name, {
+    "value": "unused", "bind": {"model": name, "provider_type": "llmsim"}
+})
+call("PUT", "/v1/agents/" + name, {
+    "name": name, "instructions": "Answer briefly.",
+    "model": {"provider": name, "model": "llmsim-default"}
+})
+sid = call("POST", "/v1/sessions", {"agent_id": name})["id"]
+path = "/v1/sessions/" + sid + "/messages"
+turn = call("POST", path + "?wait=true", {"text": "Setup check"})
+messages = call("GET", path)["data"]
+if turn["status"] != "completed" or not any(
+    m["role"] == "user" and m["content"][0].get("text") == "Setup check"
+    for m in messages
+) or not any(m["role"] == "agent" and m["content"] for m in messages):
+    raise SystemExit("Setup verification failed")
+print("Verified simulated session", sid)
+```
+
 - Only make live calls when requested. Use the selected provider and key
   from the user's secret manager. For a smoke test send one short question,
   with no tools or retry loop. Stop on quota or authentication errors.
