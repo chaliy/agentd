@@ -11,7 +11,7 @@ The HTTP API served by `agentd serve` (or `agentd gateway --install`). See the
 [Quickstart](quickstart.md) for a walkthrough and
 [Production & HA](production.md) for auth, TLS, and namespaces.
 
-Every route except `/health` requires credentials: an API key or JWKS bearer
+Outside local `serve --dev`, every route except `/health` requires credentials: an API key or JWKS bearer
 token in `Authorization: Bearer <...>`, or an mTLS client certificate. Errors
 return an HTTP status code with a plain-text reason.
 

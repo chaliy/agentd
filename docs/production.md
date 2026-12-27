@@ -95,13 +95,14 @@ support it (Daytona today), a new sandbox mounts the session's files at
 `/workspace` with FUSE, instead of getting a copy before each command. Files the
 agent writes there are session files as soon as they are saved.
 
-The sandbox downloads the `fsdmount` client from the file service and reaches it
+First [supply a compatible mount client](fsd.md). The standalone image does
+not bundle it. The sandbox downloads the `fsdmount` client from the file service and reaches it
 at `/v1/fsd/` on your install's public address. Tell the executors that address:
 
 - `AGENTD_FSD_SANDBOX_URL` on every process that runs turns, such as
   `https://agentd.example.com`.
 - Helm chart: `publicUrl`; `agentd k8s up --public-url`.
-- Docker Compose: `PUBLIC_APP_URL`.
+- Docker Compose users can add `AGENTD_FSD_SANDBOX_URL` to the agentd service environment.
 
 The address must be reachable from the provider. Without it, sandboxes get
 one-way copies of the session's files. `agentd serve` and install gateways

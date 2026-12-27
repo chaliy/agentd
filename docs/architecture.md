@@ -6,7 +6,8 @@ agentd that identifier is a session ID. The server stores the session and
 runs the next turn, even if a different application process sends the next
 message. The protocol is HTTP. No Postgres server or SQL driver is required.
 
-There are two common ways to run it.
+This repository distributes the standalone server. The upstream project also
+uses its own copy inside the Everruns Platform.
 
 - **Standalone**, as the backend behind your own application. Push agent
   definitions and model keys in, create sessions tagged with your own labels,

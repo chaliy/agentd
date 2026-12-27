@@ -79,11 +79,17 @@ remain.
 
 ## The fsdmount client
 
-`fsdmount` is a static Linux binary (musl) with no runtime dependencies. It
-ships in both the `agentd` and all-in-one `everruns` images under
-`/app/fsdmount` (`AGENTD_FSDMOUNT_DIR`). Each image includes the client for
-its own CPU architecture. In split Compose and Helm installs, the dedicated
-file service serves the client and handles mounts.
+The [standalone image](../infra/agentd/Dockerfile) includes the server.
+To use FUSE, provide a compatible Linux client separately. On the server
+handling `/v1/fsd/`, put `fsdmount-x86_64` or `fsdmount-aarch64` in
+`/app/fsdmount` or set `AGENTD_FSDMOUNT_DIR` to the directory containing
+those files. Choose the architecture of the sandbox. Without the client,
+the [Daytona example](examples/daytona.md) still works because it transfers
+the fixture files explicitly.
+
+The following command runs **inside the sandbox** after provisioning the
+client and session token. Replace the server URL with your reachable HTTPS
+endpoint.
 
 ```bash
 sudo FSDMOUNT_TOKEN_FILE=/tmp/.everruns-fsd/token \
@@ -198,9 +204,8 @@ agentd fsd --topology /etc/agentd/topology.json \
 
 (`AGENTD_TOPOLOGY`, `AGENTD_STORE` and `AGENTD_FSD_LISTEN` work too.) Route
 `/v1/fsd/*` on your public address to it, and give it the same
-`AGENTD_DP_TOKEN` and object store credentials as the cells. The Everruns
-Helm chart and Docker Compose file already run it this way, as the `fsd`
-Deployment and service on port 7200. Give it about 768 MiB of memory.
+`AGENTD_DP_TOKEN` and object store credentials as the cells. With the standalone
+chart, gateways serve this endpoint by default.
 
 ## Troubleshooting
 

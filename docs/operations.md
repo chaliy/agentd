@@ -14,11 +14,8 @@ The Everruns Platform also provides an edge role.
 | Gateway / Edge | Serves the HTTP API and `/v1/stream` (standalone `--install`) or routes Platform requests to each session's cell (`edge`). | None |
 | File service (`fsd`) | Serves `/v1/fsd/`, which sandboxes mount session files from (see [File service (fsd)](fsd.md)). `agentd serve` and install gateways run it in process. | None; contents go to the object store and the cell records each change |
 
-For standalone setup, see [Quickstart](quickstart.md) and
-[Production & HA](production.md). For running `agentd` inside the
-Platform, see [Docker Compose](https://everruns.com/docs/getting-started/docker-compose/#data-plane),
-[Kubernetes](https://everruns.com/docs/getting-started/kubernetes/#the-data-plane), and
-[Environment Variables](https://everruns.com/docs/sre/environment-variables/#data-plane-v2).
+Start with the [quickstart](quickstart.md) for a single server or the
+[Kubernetes guide](kubernetes.md) for a cluster.
 
 ## What agentd promises
 
@@ -171,29 +168,20 @@ before the rebuild are rejected.
 Stop the shard's nodes and executors first. Always inspect with `--dry-run`
 before writing.
 
-**All-in-one server**. Restore the store, database, session files and original
-keys first. With the server stopped and no existing `/data/agentd/node`, use
-the store URL from your installation. For a store at `/data/store`, run
+**Single server.** Use the same data directory and store URL as the
+original `agentd serve` installation. Restore the original encryption
+keys and object store first. Here the data directory is `/data` and the
+backups are in S3.
 
-```bash
-everruns-server agentd restore --single-node-data /data/agentd --store file:///data/store --dry-run
-everruns-server agentd restore --single-node-data /data/agentd --store file:///data/store
+```sh
+agentd restore --single-node-data /data \
+  --store s3://my-bucket/agentd --dry-run
 ```
 
-For standalone `agentd serve`, pass its own data directory to
-`agentd restore --single-node-data`. If a stopped node survived, move its
-directory aside and pass that path with `--survivor` to both commands.
-The rebuild saves the local address that startup will reuse.
-
-**One-node shard after disk loss** in a split deployment with separate
-`agentd` and `executor` services and a fresh empty `/data` volume
-
-```bash
-docker compose stop agentd executor
-docker compose run --rm --no-deps agentd restore --shard 0 --node 1=/data --dry-run
-docker compose run --rm --no-deps agentd restore --shard 0 --node 1=/data
-docker compose up -d agentd executor
-```
+Inspect the proposed recovery point before removing `--dry-run`. The
+target node directory must be empty. If a stopped node survived, keep
+its data separately and supply its path with `--survivor`. The rebuild
+saves the local address that startup will reuse.
 
 **Three-node shard that lost two nodes:** pass the stopped survivor's data
 directory so nothing it received is lost, alongside empty directories for all
@@ -201,7 +189,7 @@ three nodes:
 
 ```bash
 agentd restore --shard 0 --survivor /mnt/survivor-data \
-  --node 1=/data/1 --node 2=/data/2 --node 3=/data/3
+  --node 1=/data/1 --node 2=/data/2 --node 3=/data/3 --dry-run
 ```
 
 The survivor must still hold the object store's last shipped log entry (or have
@@ -225,36 +213,10 @@ agentd restore-org --org <org-id> --at 2026-11-22T14:00:00Z
 
 In the standalone image the binary is `/usr/local/bin/agentd`. The HA chart sets `AGENTD_TOPOLOGY` and `AGENTD_STORE`, which restore commands also read.
 
-## Moving from data plane v1
+## Check your deployment
 
-Data plane v1, where the Platform's workers ran every agent, is retired. A
-Platform server with a data plane (`EVERRUNS_DEFAULT_DATA_PLANE_URL`,
-`EVERRUNS_DP_TOKEN` and `EVERRUNS_DP_KEY`, which Docker Compose, the Helm
-chart, `everruns docker up` and `everruns k8s up` set) moves what v1 still
-holds on its own, every two minutes, with no step from you:
-
-- Every organization still on v1 is put on the data plane.
-- Each of its sessions that is not archived moves with its conversation,
-  values, secrets, workspace files and SQL databases, and keeps its id. Its
-  next message runs on the data plane, and its history from before the move
-  stays readable.
-- A turn a worker is still running is waited for. A turn nothing will finish
-  (no worker has touched it for two minutes) is cancelled first, as if
-  someone pressed Stop: send that message again after the move.
-- Archived sessions stay where they are and stay readable. One you unarchive
-  moves on the next run.
-- A session the data plane refuses stays on v1, and the server logs why
-  (`v1 session not moved`). Moved sessions are logged as `v1 session moved`.
-
-Without a data plane, nothing moves them and the server logs an error at
-start. To watch a move as it happens, or to move organizations to a data
-plane other than the default one, run `dataplane move-orgs <data_plane_id>
-all-v1` from the [admin container](https://everruns.com/docs/sre/admin-container/).
-
-## How it is tested
-
-Every promise on this page is covered by automated tests: crash tests of the
-write-ahead log, formal models of session moves, spend grants, and epochs,
-fault-injection tests that kill shard nodes and executors mid-turn, real
-object-store conformance checks (`store-check`), and recurring disaster drills
-that destroy a full shard under load and rebuild it from object storage.
+The [verification guide](../verifiers/README.md) distinguishes local
+restart checks from simulated failure tests. Before relying on a recovery
+plan, test the object store and rehearse restoring a copy of your data in
+an isolated environment. The [scale report](scale.md) explains which
+measurements came from upstream infrastructure.
