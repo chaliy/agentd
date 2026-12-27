@@ -56,6 +56,10 @@ for processes and storage, and [extensibility](extensibility.md) for host hooks.
 
 ![agentd horizontal scaling architecture: your app calls stateless Gateways over HTTP and reads GET /v1/stream; Gateways route each session to one of many independent Raft Cells (shards); adding Cells scales session capacity while adding stateless Executors scales concurrent turns; Cells ship logs to S3 every 10 seconds and ship-first before non-repeatable tools, while Executors page idle history on demand and call LLM providers, tools, MCP servers, and sandboxes.](assets/architecture.svg)
 
+Cells determine how many sessions the system can store. Executors determine
+how many turns can run at once. The [75k verifier and results](scale.md)
+show how to test both limits together and which measurements are still missing.
+
 Every `agentd` deployment is built from four simple parts:
 
 1. **Stateless Gateways (`:7700`)** are the HTTP front door. Your app sends

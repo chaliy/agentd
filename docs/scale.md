@@ -1,5 +1,6 @@
 # What the 75k verifier measures
 
+The verifier tests how [cells and executors](architecture.md) scale together.
 The goal is 75,000 sessions across three shards, with one turn per session
 every six minutes. That implies about 208 turns per second at steady state.
 The full test also checks streaming clients, failures, recoverability and
