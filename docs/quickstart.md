@@ -84,7 +84,8 @@ created    bike-shop (revision 1)
 ## 3. Run a single prompt
 
 `agentd run` starts a fresh session, prints the answer to standard output
-and exits. Live calls may incur charges. The exact reply will vary.
+and exits. The session ID goes to standard error. Live calls may incur charges.
+The exact reply will vary.
 
 ```bash
 agentd run bike-shop "Can I bring my bike on Monday?"
@@ -107,7 +108,7 @@ No, we're closed on Monday.
 ## 4. Optional conversation
 
 Use `chat` to keep several questions in one session. Type your questions
-at the `>` prompt and press Ctrl-D to leave.
+at the `>` prompt and press Ctrl-D to leave. Ctrl-C stops an answer.
 
 ```bash
 agentd chat bike-shop
@@ -179,8 +180,13 @@ user: And the next day?
 agent: We're closed on Sunday.
 ```
 
+To continue that conversation, run `agentd chat --session` with its ID. To follow
+it live from another terminal, run `agentd watch` with the same ID. Both need a
+release newer than 0.1.2.
+
 ## Next steps
 
+- [Write an agent as files and use the CLI in scripts](cli.md).
 - [Run a packaged agent in Python](examples/demo.md), including a free offline test.
 - [Send requests over HTTP](quickstart-http.md) or [use Blood](examples/blood.md).
 - [Share one session between users](examples/multiuser.md).

@@ -150,8 +150,10 @@ Inspect live shards and sessions (read-only):
 
 ```bash
 # Against a standalone install gateway
-agentd inspect --url https://agentd.example.com --api-key "$AGENTD_API_KEY" shards
-agentd inspect --url https://agentd.example.com --api-key "$AGENTD_API_KEY" session <session-id>
+export AGENTD_URL=https://agentd.example.com AGENTD_API_KEY=...
+agentd inspect shards
+agentd inspect session <session-id>
+agentd watch <session-id>
 
 # Or inside Docker Compose
 docker compose exec -e AGENTD_API_KEY agentd agentd inspect shards

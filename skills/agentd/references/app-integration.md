@@ -60,7 +60,9 @@ with `POST /v1/sessions/ID/cancel`.
 ## Fail and retry safely
 
 - **Check `status`.** A failed turn returns HTTP 200 with `status` set to
-  `failed` and an `error`.
+  `failed`, an `error` and often an `error_code`.
+- **Branch on `code`.** A refused request returns JSON with a stable `code`, a
+  `detail` for people and sometimes a `hint`.
 - **Make sends idempotent.** Give each message a `client_message_id`, a UUID
   that the app saves first. Sending the same ID again returns the original
   turn instead of starting another.

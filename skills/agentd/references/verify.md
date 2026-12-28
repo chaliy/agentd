@@ -53,6 +53,8 @@ question to an agent that uses their provider.
 agentd run AGENT "Reply with one word."
 ```
 
+It exits with code 1 and says why when the turn fails.
+
 Stop on an authentication or quota error instead of retrying.
 
 ## Report

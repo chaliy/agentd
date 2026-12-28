@@ -21,7 +21,8 @@ use crate::types::NodeId;
 
 /// The skill's source rather than the site's copy: it stays reachable when the
 /// docs domain is not, and its guides sit beside it.
-const SKILL_HELP: &str = "Using a coding agent? Give it the agentd skill:
+const SKILL_HELP: &str =
+    "Using a coding agent? `agentd guide` prints everything it needs, or give it the agentd skill:
   https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md";
 
 /// The root help's commands, in the order a new user needs them.
@@ -29,7 +30,7 @@ pub(super) const GROUPS: [(&str, &[&str]); 5] = [
     ("Get started", &["serve", "init", "push", "run", "chat"]),
     ("Agents", &["agents", "validate", "diff", "capabilities"]),
     ("Sessions", &["sessions", "watch", "history"]),
-    ("Operate", &["inspect", "controller", "k8s"]),
+    ("Operate", &["inspect", "controller", "k8s", "guide"]),
     (
         "Run a cluster",
         &[
@@ -640,6 +641,15 @@ pub(super) enum Mode {
     /// Install and manage agentd in a Kubernetes cluster
     #[command(subcommand)]
     K8s(crate::k8s::K8sCommand),
+    /// Print the complete guide for coding agents
+    ///
+    /// Everything needed to write, push and run agents, and every command
+    /// with its flags, as one Markdown document.
+    Guide {
+        /// Only one part: setup, verify, agents, app-integration, tools,
+        /// multi-tenant, production, troubleshooting or commands
+        topic: Option<String>,
+    },
 }
 
 impl Mode {

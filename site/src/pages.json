@@ -10,6 +10,11 @@
     "description": "Register an agent and chat from the CLI with Muse Ember, OpenAI or Claude."
   },
   {
+    "slug": "cli",
+    "title": "Use the CLI",
+    "description": "Write, check and push agents, continue and follow sessions, and read JSON output in scripts and coding agents."
+  },
+  {
     "slug": "quickstart-http",
     "title": "Run an agent over HTTP",
     "description": "Use curl with Docker to register an agent, send a message and retrieve it after a restart."

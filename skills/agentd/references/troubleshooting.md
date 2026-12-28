@@ -4,27 +4,29 @@ Work from the outside in: is the server up, was the request accepted, did the
 turn finish, and what does the server log say.
 
 ```sh
-export AGENTD_URL=http://127.0.0.1:7700    # inspect needs this or --url
-curl -fsS "$AGENTD_URL/health"
-agentd history SESSION_ID                  # what was said
-agentd inspect session SESSION_ID          # what it is doing now
+curl -fsS http://127.0.0.1:7700/health
+agentd sessions list                       # find the session
+agentd watch SESSION_ID --until-idle       # what happened, step by step
+agentd watch SESSION_ID --until-idle -o json   # every event, complete
+agentd inspect session SESSION_ID          # where it runs and what it is doing
 agentd inspect shards                      # server health
-curl -fsS -H "Authorization: Bearer $AGENTD_API_KEY" \
-  "$AGENTD_URL/v1/sessions/SESSION_ID/events?order_desc=true&limit=20"
 ```
 
+Set `AGENTD_URL` and `AGENTD_API_KEY` for a server other than the local one.
+Errors have a `code` and often a `hint` that says what to do. Follow the hint
+first.
 None of these call a model. Remove keys and customer text before sharing the
 output.
 
 ## A turn failed
 
-The client often sees only "I encountered an error while processing your
-request". The cause is in the **server log**. Search it for the session ID and
-`Actor turn failed`.
+The turn's `error_code` and message say why when the cause is safe to show. The
+full cause is in the **server log**, which goes to stderr. Search it for the
+session ID and `Actor turn failed`.
 
-| Log or symptom | Fix |
+| Code, log or symptom | Fix |
 | --- | --- |
-| `host provider openai is not configured` | The server has no key for that provider. Load it and restart a `--dev` server, or [store a secret](agents.md#connect-a-model-provider) |
+| `provider_misconfigured` | The server has no working key for that provider. Load it and restart a `--dev` server, or [store a secret](agents.md#connect-a-model-provider) |
 | The provider reports an authentication or quota error | Replace the key or fix the account. Do not retry in a loop |
 | The provider does not know the model | Check the provider's model list and push the corrected agent |
 | It worked before a restart | The server started without the provider key in its environment |
@@ -42,16 +44,19 @@ Look at the last event.
 - **Only `input.message`**: the turn has not started. The namespace may be
   closed or at its turn limit, or the server may be overloaded.
 - **A model or tool started**: it may just be slow. Cancel with
-  `POST /v1/sessions/ID/cancel` if the user wants to stop it.
+  `agentd sessions cancel SESSION_ID` if the user wants to stop it.
 
 ## A request is refused
+
+The body has a stable `code`, a `detail` and sometimes a `hint`. The CLI prints
+the same reason.
 
 | Response | Meaning |
 | --- | --- |
 | `401` | The key is missing or wrong. Send only the secret, without the `app:` prefix |
 | `403` on a push | Another key pushed first and owns this install. Use that key, or see `agentd controller --help` |
-| `404` with `has no agent` | The agent is not in this namespace. Check `GET /v1/agents` and `AGENTD_URL` |
-| `400` on a push | The definition is invalid. The body says why |
+| `404` with `has no agent` | The agent is not in this namespace. Check `agentd agents list` and `AGENTD_URL` |
+| `400` with `invalid_agent` | The definition is invalid. `detail` says why. `agentd validate PATH` finds the same problems without a server |
 | `409` with `not waiting for an answer` | The turn already moved on. Read the events again |
 | `410` | The stream cursor has expired |
 | `429` | Overloaded. Wait for `Retry-After`, then check memory |
@@ -65,9 +70,10 @@ Look at the last event.
 - A corrupt log is reported: do not delete files to force a start. Follow
   [Restore](production.md#restore).
 
-## A push prints nothing
+## A push finds no agents
 
-No JSON or YAML files were found. See [agents.md](agents.md#keep-agents-in-git).
+`no_agents` means that the folder holds neither an `agent.toml` nor agent files.
+See [agents.md](agents.md#keep-agents-in-git).
 
 ## Still stuck
 
