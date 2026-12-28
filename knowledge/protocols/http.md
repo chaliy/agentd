@@ -27,7 +27,12 @@ is deprecated and writes the same record.
 only role that opens secrets. Executors take no incoming calls, so the
 directory shard's leader holds the request until one picks it up.
 
-The [Python client](../../sdk/python/agentd.py) uses the public gateway. Keep
+The [client libraries](../../docs/clients.md) use the public gateway. Each
+event reader follows one connection so the application can commit its own
+cursor alongside the work it has processed. Missing live deltas are repaired
+from complete messages. Never replay a paid send on transport failure.
+A CLI provider check uses fresh discovery without a generation request.
+Vendor catalog visibility is weaker evidence than a successful turn. Keep
 the [OpenAPI document](../../openapi.json) aligned with the standalone routes
 it describes. The [upstream session fixture](../../tests/fixtures/session-routes.json)
 tracks a different surface and cannot substitute for that contract.

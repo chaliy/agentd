@@ -15,3 +15,7 @@ node_modules/
 .venv/
 /sdk/python/build/
 /sdk/python/*.egg-info/
+
+/sdk/typescript/dist/
+/sdk/rust/target/
+/helpdesk.sqlite*

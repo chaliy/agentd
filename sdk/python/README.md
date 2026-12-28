@@ -2,7 +2,7 @@
 
 A synchronous, standard-library client for standalone agentd. Install from a
 checkout with `python3 -m pip install ./sdk/python` (Python 3.10+). This client
-is distributed as source. It has no dependency on the hosted Everruns SDK.
+also ships as a [wheel](../../docs/clients.md). It has no dependency on the hosted Everruns SDK.
 
 Follow the [quickstart](../../docs/quickstart.md) through registration
 to create the `bike-shop` agent. From the client shell, run this Python code.

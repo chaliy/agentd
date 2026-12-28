@@ -1,0 +1,14 @@
+{
+  "name": "@chaliy/agentd",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": {"node": ">=22"},
+  "exports": {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}},
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc --strict --target es2022 --module nodenext --declaration --outDir dist index.ts",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {"typescript": "5.9.3"}
+}

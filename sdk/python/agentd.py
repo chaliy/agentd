@@ -99,3 +99,35 @@ class Client:
 
     def messages(self, session_id):
         return self.call("GET", "/v1/sessions/" + segment(session_id) + "/messages")["data"]
+
+    def events(self, session_id, after_sequence=0, timeout=60):
+        """Iterate one SSE connection. Resume after the last durable sequence on EOF."""
+        if type(after_sequence) is not int or after_sequence < 0:
+            raise ValueError("expected a non-negative sequence")
+        path = f"/v1/sessions/{segment(session_id)}/sse?after_sequence={after_sequence}"
+        request = Request(self.url + path, headers={"Accept": "text/event-stream"})
+        if self.key:
+            request.add_header("authorization", f"Bearer {self.key}")
+        try:
+            with self._http.open(request, timeout=timeout) as response:
+                yield from _events(response)
+        except HTTPError as error:
+            raise AgentdError(error) from None
+
+
+def _events(lines):
+    event, data = "", []
+    for raw in lines:
+        line = raw.decode().rstrip("\r\n")
+        field, _, value = line.partition(":")
+        value = value.removeprefix(" ")
+        if not line:
+            if event == "disconnecting":
+                return
+            if data and event != "connected":
+                yield json.loads("\n".join(data))
+            event, data = "", []
+        elif field == "event":
+            event = value
+        elif field == "data":
+            data.append(value)
