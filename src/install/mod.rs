@@ -37,6 +37,9 @@
 //!   stream record about it, beside its namespace. agentd sets one label
 //!   itself: `agentd.agent`, the pushed agent a session was created from
 //!   (`agentd.` names are agentd's own).
+//! - A model provider is an object of its own that uses a secret, and
+//!   agents name it (`providers.rs`). A secret's `bind` still makes one: a
+//!   deprecated shorthand.
 //! - Model keys can be scoped narrower than a namespace: to one agent
 //!   (`.../agents/{agent}/secrets/{name}`) or one session
 //!   (`/v1/sessions/{session}/secrets/{name}`), so callers need not share
@@ -80,6 +83,7 @@ mod namespaces;
 pub(crate) mod problem;
 use namespaces::*;
 use problem::Problem;
+mod providers;
 
 type ApiError = (StatusCode, String);
 
@@ -131,6 +135,8 @@ pub struct Install {
     /// Builds a pushed definition as this process would run it, where the
     /// install and its executor are one process ([`Self::set_agent_check`]).
     agent_check: std::sync::OnceLock<AgentCheck>,
+    /// The models each provider listed lately.
+    models: providers::Models,
 }
 
 /// Whether a definition builds into an agent here, or why not.
@@ -159,6 +165,7 @@ impl Install {
             store,
             auth,
             agent_check: Default::default(),
+            models: Default::default(),
         })
     }
 
@@ -447,6 +454,7 @@ pub fn routes() -> Router<Arc<Gateway>> {
         .merge(crate::inspect::routes())
         .merge(crate::cluster::controller::routes())
         .merge(crate::namespace_sessions::routes())
+        .merge(providers::routes())
         // What this install runs (injected runtime services, feed features),
         // for a controller deciding what to send.
         .route("/v1/capabilities", get(crate::gateway_dp::capabilities))
@@ -556,15 +564,14 @@ async fn push_agent(
     if let Some(check) = install.agent_check.get() {
         check(&package).map_err(|e| invalid(format!("agent: {e}")))?;
     }
+    let warnings = providers::agent_warnings(gateway, &org, &package).await?;
     let current = gateway.agent_revision(&org, agent).await.ok();
     if current
         .as_ref()
         .is_some_and(|c| c.package == package && c.card == card)
     {
         let revision = current.map_or(0, |c| c.revision);
-        return Ok(Json(
-            json!({ "id": agent, "revision": revision, "changed": false }),
-        ));
+        return Ok(Json(pushed(agent, revision, false, warnings)));
     }
     let revision = current.map_or(0, |c| c.revision) + 1;
     let change = ConfigChange::Agent(crate::dp::AgentDefinition {
@@ -575,9 +582,16 @@ async fn push_agent(
         card,
     });
     install.push(gateway, &org, vec![change.to_value()]).await?;
-    Ok(Json(
-        json!({ "id": agent, "revision": revision, "changed": true }),
-    ))
+    Ok(Json(pushed(agent, revision, true, warnings)))
+}
+
+/// A push's answer; `warnings` only when there are some.
+fn pushed(agent: &str, revision: u64, changed: bool, warnings: Vec<String>) -> Value {
+    let mut answer = json!({ "id": agent, "revision": revision, "changed": changed });
+    if !warnings.is_empty() {
+        answer["warnings"] = warnings.into();
+    }
+    answer
 }
 
 async fn read_agent(gateway: &Gateway, ns: &str, agent: &str) -> Result<Json<Value>, ApiError> {
@@ -692,9 +706,10 @@ async fn default_delete_agent(
 /// `PUT .../secrets/{name}`: one secret, its source and its binding.
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct SecretBody {
-    /// The value itself (source `stored`).
+    /// The value itself (source `stored`): text, or the fields of a
+    /// credential that has several.
     #[serde(default)]
-    pub value: Option<String>,
+    pub value: Option<SecretValue>,
     /// Or the name of an environment variable the executor reads (source
     /// `env`; only where the install allows it, `--env-secrets`).
     #[serde(default)]
@@ -702,7 +717,8 @@ pub struct SecretBody {
     /// Or a resolver the executor asks for the value (source `resolve`).
     #[serde(default)]
     pub resolve: Option<crate::secret_sources::Resolve>,
-    /// What the secret is for.
+    /// What the secret is for: makes the provider too. Deprecated: put the
+    /// provider itself (`providers.rs`).
     #[serde(default)]
     pub bind: Option<Bind>,
     /// Or a connection of the controller's that uses the secret as its
@@ -710,6 +726,40 @@ pub struct SecretBody {
     /// id and kind. Capabilities that know the kind read its settings.
     #[serde(default)]
     pub connection: Option<ConnectionBody>,
+}
+
+/// A secret's value.
+#[derive(Clone, Deserialize)]
+#[serde(untagged, expecting = "a string, or an object of string fields")]
+pub enum SecretValue {
+    Text(String),
+    /// Sealed as one document, the form drivers read their fields from.
+    Fields(BTreeMap<String, String>),
+}
+
+impl SecretValue {
+    /// The bytes to seal.
+    pub(crate) fn document(&self) -> Result<String, String> {
+        match self {
+            Self::Text(text) => Ok(text.clone()),
+            Self::Fields(fields) => {
+                everruns_contracts::credential_schema::assemble_credential_document(fields)
+                    .ok_or_else(|| "`value` has no field with a value".into())
+            }
+        }
+    }
+}
+
+impl From<&str> for SecretValue {
+    fn from(text: &str) -> Self {
+        Self::Text(text.to_owned())
+    }
+}
+
+impl std::fmt::Debug for SecretValue {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("SecretValue(..)")
+    }
 }
 
 /// A connection whose token is a secret ([`SecretBody::connection`]).
@@ -859,6 +909,11 @@ impl Install {
             };
             let base = crate::providers::connection_id(&provider);
             let connection = scope.map_or_else(|| base.clone(), |scope| scoped(&base, scope));
+            if let Some(scope) = scope {
+                // It replaces the provider whole, a key-only override too.
+                let only_key = crate::providers::key_connection_id(&provider);
+                changes.push(providers::removal(scoped(&only_key, scope)));
+            }
             changes.push(
                 ConfigChange::Connection(Connection {
                     connection_id: connection,
@@ -874,12 +929,7 @@ impl Install {
         Ok(json!({ "name": shown, "scope": scope, "revision": revision }))
     }
 
-    async fn delete_secret(
-        &self,
-        gateway: &Gateway,
-        org: &str,
-        name: &str,
-    ) -> Result<(), ApiError> {
+    async fn delete_secret(&self, gateway: &Gateway, org: &str, name: &str) -> Result<(), Problem> {
         let config = full(gateway, org).await?.unwrap_or_default();
         let mut changes = vec![
             ConfigChange::Removal {
@@ -888,21 +938,16 @@ impl Install {
             }
             .to_value(),
         ];
-        // A model binding goes with its secret.
-        for connection in config
-            .connections
-            .values()
-            .filter(|c| c.token_secret_id == name)
-        {
-            changes.push(
-                ConfigChange::Removal {
-                    of: "connection".into(),
-                    id: connection.connection_id.clone(),
-                }
-                .to_value(),
-            );
-        }
-        self.push(gateway, org, changes).await.map(|_| ())
+        changes.extend(providers::uses_of_deleted(&config, name).map_err(|users| {
+            Problem::new(
+                StatusCode::CONFLICT,
+                "secret_in_use",
+                format!("secret {name} is used by {users}"),
+                "Delete that first, or give it another secret.",
+            )
+        })?);
+        self.push(gateway, org, changes).await?;
+        Ok(())
     }
 }
 
@@ -924,7 +969,7 @@ async fn delete_secret(
     State(gateway): State<Arc<Gateway>>,
     caller: Option<axum::Extension<Caller>>,
     Path((ns, name)): Path<(String, String)>,
-) -> Result<StatusCode, ApiError> {
+) -> Result<StatusCode, Problem> {
     let install = pushing(&gateway, &caller).await?;
     let org = namespace_id(&ns)?;
     install.delete_secret(&gateway, &org, &name).await?;
@@ -948,7 +993,7 @@ async fn default_delete_secret(
     State(gateway): State<Arc<Gateway>>,
     caller: Option<axum::Extension<Caller>>,
     Path(name): Path<String>,
-) -> Result<StatusCode, ApiError> {
+) -> Result<StatusCode, Problem> {
     let install = pushing(&gateway, &caller).await?;
     install.delete_secret(&gateway, INSTALL, &name).await?;
     Ok(StatusCode::NO_CONTENT)
@@ -961,13 +1006,14 @@ async fn scoped_agent_secret(
     agent: &str,
     name: &str,
     body: Option<SecretBody>,
-) -> Result<Option<Value>, ApiError> {
+) -> Result<Option<Value>, Problem> {
     let install = pushing(gateway, caller).await?;
     if !valid_name(agent) {
         return Err((
             StatusCode::BAD_REQUEST,
             format!("{agent:?} is not an agent id"),
-        ));
+        )
+            .into());
     }
     let org = namespace_id(ns)?;
     let scope = agent_scope(agent);
@@ -975,7 +1021,8 @@ async fn scoped_agent_secret(
         Some(body) => install
             .put_scoped_secret(gateway, &org, name, Some(&scope), body)
             .await
-            .map(Some),
+            .map(Some)
+            .map_err(Problem::from),
         None => install
             .delete_secret(gateway, &org, &scoped(name, &scope))
             .await
@@ -988,7 +1035,7 @@ async fn put_agent_secret(
     caller: Option<axum::Extension<Caller>>,
     Path((ns, agent, name)): Path<(String, String, String)>,
     Json(body): Json<SecretBody>,
-) -> Result<Json<Value>, ApiError> {
+) -> Result<Json<Value>, Problem> {
     let answer = scoped_agent_secret(&gateway, &caller, &ns, &agent, &name, Some(body)).await?;
     Ok(Json(answer.unwrap_or_default()))
 }
@@ -997,7 +1044,7 @@ async fn delete_agent_secret(
     State(gateway): State<Arc<Gateway>>,
     caller: Option<axum::Extension<Caller>>,
     Path((ns, agent, name)): Path<(String, String, String)>,
-) -> Result<StatusCode, ApiError> {
+) -> Result<StatusCode, Problem> {
     scoped_agent_secret(&gateway, &caller, &ns, &agent, &name, None).await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -1007,7 +1054,7 @@ async fn default_put_agent_secret(
     caller: Option<axum::Extension<Caller>>,
     Path((agent, name)): Path<(String, String)>,
     Json(body): Json<SecretBody>,
-) -> Result<Json<Value>, ApiError> {
+) -> Result<Json<Value>, Problem> {
     let answer = scoped_agent_secret(&gateway, &caller, INSTALL, &agent, &name, Some(body)).await?;
     Ok(Json(answer.unwrap_or_default()))
 }
@@ -1016,7 +1063,7 @@ async fn default_delete_agent_secret(
     State(gateway): State<Arc<Gateway>>,
     caller: Option<axum::Extension<Caller>>,
     Path((agent, name)): Path<(String, String)>,
-) -> Result<StatusCode, ApiError> {
+) -> Result<StatusCode, Problem> {
     scoped_agent_secret(&gateway, &caller, INSTALL, &agent, &name, None).await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -1058,7 +1105,7 @@ async fn delete_session_secret(
     State(gateway): State<Arc<Gateway>>,
     caller: Option<axum::Extension<Caller>>,
     Path((session, name)): Path<(String, String)>,
-) -> Result<StatusCode, ApiError> {
+) -> Result<StatusCode, Problem> {
     let install = pushing(&gateway, &caller).await?;
     let (org, id) = session_namespace(&gateway, &session).await?;
     install

@@ -15,8 +15,7 @@ def register(client, provider=None, doppler=None):
         print("Model", definition["model"]["model"])
     else:
         definition["model"] = {"provider": "Sim", "model": "llmsim-default"}
-        secret = {"value": "unused", "bind": {"model": "Sim", "provider_type": "llmsim"}}
-        client.call("PUT", "/v1/secrets/provider", secret)
+        client.put_provider("Sim", "llmsim")
     pushed = client.push(definition)
     print(f"Submitted {package.name} → {pushed['id']} revision {pushed['revision']}")
     return pushed["id"]

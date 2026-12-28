@@ -16,7 +16,9 @@ tags: [security, namespaces]
   stream and do not authorize access. Scope agent definitions, sessions and
   model secrets to the selected namespace.
 - **Credential disclosure.** Keep API keys, sealing keys and model keys
-  separate. Never log request bodies containing secrets. Restrict shard,
+  separate. Never log request bodies containing secrets. Provider reads show
+  header names without values, and a vendor's error is redacted before it is
+  returned. Restrict shard,
   executor and file-service listeners to trusted peers. Review the
   [production guide](../../docs/production.md) before exposing a gateway.
 - **Product coupling.** A generic executor cannot assume access to a hosted

@@ -2,8 +2,8 @@
 
 ## 2026-12-28
 
+- Made [model providers](protocols/http.md) their own namespace object, with key-only overrides and model listing on an executor.
 - Made the [command line](protocols/http.md) read upstream packages, follow sessions and answer in JSON.
-
 - Gave public API refusals [stable codes and actionable reasons](protocols/http.md).
 
 ## 2026-12-27

@@ -15,8 +15,10 @@ auth="Authorization: Bearer $AGENTD_API_KEY"
 ns="$AGENTD_URL/v1/namespaces/acme"
 
 curl -fsS -H "$auth" -X PUT "$ns" --json '{"max_running_turns": 4}'
-printf '%s' "$OPENAI_API_KEY" | jq -Rs '{value: ., bind: {model: "openai"}}' |
-  curl -fsS -H "$auth" -X PUT "$ns/secrets/openai" --json @- -o /dev/null
+printf '%s' "$OPENAI_API_KEY" | jq -Rs '{value: .}' |
+  curl -fsS -H "$auth" -X PUT "$ns/secrets/openai-key" --json @- -o /dev/null
+curl -fsS -H "$auth" -X PUT "$ns/providers/openai" \
+  --json '{"driver": "openai", "secret": "openai-key"}'
 curl -fsS -H "$auth" -X PUT "$ns/agents/support" --json @support.json
 curl -fsS -H "$auth" "$ns/sessions" --json '{"agent_id": "support"}'
 ```
@@ -24,6 +26,18 @@ curl -fsS -H "$auth" "$ns/sessions" --json '{"agent_id": "support"}'
 Push agents over HTTP here. The CLI's `push`, `run` and `chat` only use the
 `default` namespace. After creation, messages and events use the usual
 `/v1/sessions/ID/...` paths.
+
+To let a customer bring their own key, give their namespace its own secret. To
+use another key for one agent or session, override only the key. The driver and
+base URL stay the provider's.
+
+```sh
+curl -fsS -H "$auth" -X PUT "$ns/agents/support/providers/openai" \
+  --json '{"secret": "support-key"}'
+```
+
+`/v1/sessions/ID/providers/openai` does the same for one session. `DELETE` on
+either path goes back to the wider key.
 
 ## Control access
 

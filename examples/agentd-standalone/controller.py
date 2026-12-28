@@ -57,12 +57,13 @@ def main():
         "globex": "Are you open on Mondays?",
     }
     # Each customer is a namespace: its own key, agents and sessions. The
-    # model key is bound to the provider the agents name. Values go in and
+    # provider the agents name uses the model key. Values go in and
     # never come back out: GET .../secrets lists names only.
     for customer in customers:
         ns = f"/v1/namespaces/{customer}"
         call("PUT", ns, {"open": True})
-        call("PUT", f"{ns}/secrets/openai", {"value": openai_key, "bind": {"model": "openai"}})
+        call("PUT", f"{ns}/secrets/openai", {"value": openai_key})
+        call("PUT", f"{ns}/providers/openai", {"driver": "openai", "secret": "openai"})
         for agent_id, definition in agents():
             pushed = call("PUT", f"{ns}/agents/{agent_id}", definition)
             print(f"{customer} agent {agent_id}: revision {pushed['revision']}")

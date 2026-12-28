@@ -40,4 +40,11 @@ with private_daemon(ROOT / "target/debug/agentd") as address:
         raise SystemExit("missing turn or history")
     client.call("GET", f"/v1/sessions/{sid}/events")
     client.call("GET", "/v1/sessions")
+    client.put_secret("contract", {"api_key": "unused"})
+    client.put_provider("contract", "openai", "contract", base_url="https://models.example/v1")
+    client.call("GET", "/v1/providers/contract")
+    if "contract" not in [provider["name"] for provider in client.providers()]:
+        raise SystemExit("missing provider")
+    if not client.drivers():
+        raise SystemExit("missing drivers")
 print("PASS OpenAPI and demo exchange")

@@ -7,8 +7,10 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -40,7 +42,8 @@ def server(directory):
             data = json.dumps(body).encode() if body is not None else None
             req = Request("http://" + address + path, data, headers, method=method)
             with urlopen(req, timeout=30) as response:
-                return json.load(response)
+                text = response.read()
+                return json.loads(text) if text else None
 
         for _ in range(150):
             require(child.poll() is None, "daemon exited before readiness")
@@ -66,6 +69,106 @@ def server(directory):
             raise
 
 
+def refused(code, call, *args):
+    """The reason `call` is refused with `code`."""
+    try:
+        call(*args)
+    except HTTPError as error:
+        reason = error.read().decode()
+        require(error.code == code, f"expected {code}, got {error.code}: {reason}")
+        return reason
+    raise RuntimeError(f"expected {code}: {args}")
+
+
+@contextmanager
+def vendor():
+    """A stand-in for a model vendor's API that keeps the keys it was sent."""
+    keys = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            keys.append(self.headers.get("Authorization", ""))
+            self.send_response(401)
+            self.end_headers()
+            self.wfile.write(b'{"error": {"message": "no"}}')
+
+        def log_message(self, *args):
+            pass
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{httpd.server_port}/v1", keys
+    finally:
+        httpd.shutdown()
+
+
+def verify_providers(api):
+    drivers = {d["id"]: d for d in api("/v1/drivers")["data"]}
+    require(drivers["llmsim"]["credentials"] == [] and drivers["openai"]["credentials"],
+            f"unexpected drivers {sorted(drivers)}")
+    require(len(drivers["mai"]["credentials"]) == 2, "MAI has two kinds of credential")
+
+    api("/v1/namespaces/shop", "PUT", {})
+    ns = "/v1/namespaces/shop"
+    provider = {"driver": "openai", "secret": "key", "base_url": "https://models.example/v1"}
+    refused(400, api, ns + "/providers/main", "PUT", provider)
+    api(ns + "/secrets/key", "PUT", {"value": {"api_key": "namespace-secret-value"}})
+    refused(400, api, ns + "/providers/main", "PUT", {**provider, "driver": "nope"})
+    made = api(ns + "/providers/main", "PUT", provider)
+    require(made["secret"] == "key", f"unexpected provider {made}")
+    require(api(ns + "/providers/main") == made and api(ns + "/providers")["data"] == [made],
+            "provider reads differ from the push")
+    require("namespace-secret-value" not in json.dumps(api(ns + "/secrets")), "secret disclosed")
+    refused(404, api, "/v1/providers/main")
+    require("provider main" in refused(409, api, ns + "/secrets/key", "DELETE"), "409 names no provider")
+    print("PASS drivers and namespace providers")
+
+    listed = api(ns + "/providers/main/models")
+    require(listed["supported"] is False and listed["data"] == [], f"unexpected models {listed}")
+    require(api(ns + "/providers/main/models") == listed, "listing was not kept")
+    refused(404, api, ns + "/providers/gone/models")
+    print("PASS model listing through an executor")
+
+    agent = {"name": "orders", "instructions": "Answer.", "model": {"provider": "main", "model": "m"}}
+    require("warnings" not in api(ns + "/agents/orders", "PUT", agent), "unexpected warning")
+    lost = {**agent, "name": "lost", "model": {"provider": "gone", "model": "m"}}
+    require("gone" in api(ns + "/agents/lost", "PUT", lost)["warnings"][0], "no warning")
+
+    with vendor() as (url, keys):
+        api(ns + "/providers/main", "PUT", {**provider, "base_url": url})
+
+        def ask(session):
+            keys.clear()
+            api(f"/v1/sessions/{session}/messages?wait=true", "POST", {"text": "ping"})
+            require(keys, "the provider was not called")
+            return set(keys)
+
+        def create():
+            return api(ns + "/sessions", "POST", {"agent_id": "orders"})["id"]
+
+        require(ask(create()) == {"Bearer namespace-secret-value"}, "wrong namespace key")
+        api(ns + "/secrets/agent-key", "PUT", {"value": "agent-secret-value"})
+        session = create()
+        api(f"/v1/sessions/{session}/secrets/own", "PUT", {"value": "session-secret-value"})
+        api(f"/v1/sessions/{session}/providers/main", "PUT", {"secret": "own"})
+        # The base URL still comes from the provider: the stand-in sees the call.
+        require(ask(session) == {"Bearer session-secret-value"}, "wrong session key")
+        refused(404, api, ns + "/agents/orders/providers/gone", "PUT", {"secret": "agent-key"})
+        refused(400, api, ns + "/agents/orders/providers/main", "PUT", {"secret": "gone"})
+        # A second agent, because a namespace's keys are reused for 30 seconds.
+        api(ns + "/agents/returns", "PUT", {**agent, "name": "returns"})
+        api(ns + "/agents/returns/providers/main", "PUT", {"secret": "agent-key"})
+        returns = api(ns + "/sessions", "POST", {"agent_id": "returns"})["id"]
+        require(ask(returns) == {"Bearer agent-secret-value"}, "wrong agent key")
+        api(ns + "/agents/returns/providers/main", "DELETE")
+    api(ns + "/providers/main", "DELETE")
+    require(api(ns + "/providers")["data"] == [], "provider not deleted")
+    api(ns + "/secrets/key", "DELETE")
+    print("PASS session, agent and namespace keys on one provider")
+
+
 def verify(directory):
     with server(directory) as api:
         for key in (None, "bad" * 12):
@@ -76,8 +179,14 @@ def verify(directory):
             else:
                 raise RuntimeError("accepted invalid credentials")
         print("PASS missing and incorrect credentials refused")
-        api("/v1/secrets/model-key", "PUT",
-            {"value": "unused", "bind": {"model": "Sim", "provider_type": "llmsim"}})
+        verify_providers(api)
+        # The shorthand that makes a provider with its secret, and takes it along.
+        bind = {"value": "unused", "bind": {"model": "Sim", "provider_type": "llmsim"}}
+        api("/v1/secrets/model-key", "PUT", bind)
+        require([p["name"] for p in api("/v1/providers")["data"]] == ["sim"], "bound provider not listed")
+        api("/v1/secrets/model-key", "DELETE")
+        require(api("/v1/providers")["data"] == [], "binding outlived its secret")
+        api("/v1/providers/Sim", "PUT", {"driver": "llmsim"})
         agent = {"name": "helper", "instructions": "Answer.",
                  "model": {"provider": "Sim", "model": "llmsim-default"}}
         require(api("/v1/agents/helper", "PUT", agent)["revision"] == 1, "initial revision")

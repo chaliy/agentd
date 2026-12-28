@@ -67,6 +67,29 @@ class Client:
     def push(self, definition):
         return self.call("PUT", "/v1/agents/" + segment(definition["name"]), definition)
 
+    def put_secret(self, name, value):
+        """Store text, or a dict for a credential with several fields."""
+        return self.call("PUT", "/v1/secrets/" + segment(name), {"value": value})
+
+    def put_provider(self, name, driver, secret=None, **settings):
+        """Create or replace a provider. Settings are base_url, api and request_options."""
+        body = {"driver": driver, **settings}
+        if secret is not None:
+            body["secret"] = secret
+        return self.call("PUT", "/v1/providers/" + segment(name), body)
+
+    def providers(self):
+        return self.call("GET", "/v1/providers")["data"]
+
+    def drivers(self):
+        return self.call("GET", "/v1/drivers")["data"]
+
+    def models(self, provider, refresh=False):
+        """The vendor's models. None when this provider cannot list them."""
+        query = "?refresh=true" if refresh else ""
+        answer = self.call("GET", "/v1/providers/" + segment(provider) + "/models" + query)
+        return answer["data"] if answer["supported"] else None
+
     def create_session(self, agent_id):
         return self.call("POST", "/v1/sessions", {"agent_id": agent_id})["id"]
 

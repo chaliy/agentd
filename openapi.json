@@ -81,6 +81,13 @@
           },
           "changed": {
             "type": "boolean"
+          },
+          "warnings": {
+            "type": "array",
+            "description": "What will stop the agent's turns, such as a provider that does not exist yet.",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -157,7 +164,19 @@
         "type": "object",
         "properties": {
           "value": {
-            "type": "string",
+            "description": "The value, or the fields of a credential that has several (GET /v1/drivers names them).",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ],
             "writeOnly": true
           },
           "env": {
@@ -172,6 +191,8 @@
             }
           },
           "bind": {
+            "deprecated": true,
+            "description": "Creates the provider together with its secret. Put the provider itself instead.",
             "type": "object",
             "properties": {
               "model": {
@@ -387,6 +408,262 @@
         "required": [
           "value"
         ]
+      },
+      "PutProvider": {
+        "type": "object",
+        "required": [
+          "driver"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "driver": {
+            "type": "string",
+            "description": "An id from GET /v1/drivers."
+          },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A secret of the same namespace. Required when the driver needs a credential."
+          },
+          "base_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The endpoint, when it is not the driver's default."
+          },
+          "api": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The chat API, for drivers that offer more than one."
+          },
+          "request_options": {
+            "type": "object",
+            "properties": {
+              "headers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string",
+                      "writeOnly": true
+                    }
+                  }
+                }
+              },
+              "cache_diagnostics": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "Provider": {
+        "type": "object",
+        "required": [
+          "name",
+          "driver",
+          "secret",
+          "base_url",
+          "api",
+          "request_options"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "driver": {
+            "type": "string"
+          },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The secret's name, never its value."
+          },
+          "base_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "api": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request_options": {
+            "type": "object",
+            "properties": {
+              "headers": {
+                "type": "array",
+                "description": "Names of the extra headers, without their values.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cache_diagnostics": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "PutProviderKey": {
+        "type": "object",
+        "required": [
+          "secret"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "secret": {
+            "type": "string",
+            "description": "A secret of this agent or session, or else of the namespace."
+          }
+        }
+      },
+      "ProviderKey": {
+        "type": "object",
+        "required": [
+          "provider",
+          "scope",
+          "secret"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string"
+          }
+        }
+      },
+      "Driver": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "apis",
+          "credentials"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "apis": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "credentials": {
+            "type": "array",
+            "description": "Alternatives: a secret has the fields of one. Empty when the driver needs no secret.",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "fields"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "required"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "required": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Models": {
+        "type": "object",
+        "required": [
+          "supported",
+          "fetched_at",
+          "data"
+        ],
+        "properties": {
+          "supported": {
+            "type": "boolean",
+            "description": "False when the driver or its endpoint has no listing; `data` is then empty."
+          },
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Model"
+            }
+          }
+        }
+      },
+      "Model": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "context_window": {
+            "type": "integer"
+          },
+          "max_output_tokens": {
+            "type": "integer"
+          },
+          "tool_call": {
+            "type": "boolean"
+          },
+          "reasoning": {
+            "type": "boolean"
+          }
+        }
       },
       "Problem": {
         "type": "object",
@@ -820,6 +1097,246 @@
         }
       }
     },
+    "/v1/drivers": {
+      "get": {
+        "operationId": "listDrivers",
+        "summary": "List the model drivers compiled into this agentd",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Driver"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/providers": {
+      "get": {
+        "operationId": "listProviders",
+        "summary": "List providers",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Provider"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/providers/{provider}": {
+      "parameters": [
+        {
+          "name": "provider",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        }
+      ],
+      "put": {
+        "operationId": "putProvider",
+        "summary": "Create or replace a provider",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutProvider"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "getProvider",
+        "summary": "Get provider",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteProvider",
+        "summary": "Delete a provider and keep its secret",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/providers/{provider}/models": {
+      "parameters": [
+        {
+          "name": "provider",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        }
+      ],
+      "get": {
+        "operationId": "listProviderModels",
+        "summary": "List the models a provider offers",
+        "parameters": [
+          {
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "in": "query",
+            "description": "Ask the vendor again instead of using a listing from the last 10 minutes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Models"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/agents/{agent}/providers/{provider}": {
+      "parameters": [
+        {
+          "name": "agent",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        },
+        {
+          "name": "provider",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        }
+      ],
+      "put": {
+        "operationId": "putAgentProviderKey",
+        "summary": "Use another key for one agent",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderKey"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutProviderKey"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgentProviderKey",
+        "summary": "Go back to the provider's key",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
     "/v1/sessions": {
       "get": {
         "operationId": "listSessions",
@@ -1204,6 +1721,248 @@
         }
       }
     },
+    "/v1/namespaces/{ns}/providers": {
+      "parameters": [
+        {
+          "name": "ns",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        }
+      ],
+      "get": {
+        "operationId": "listNamespaceProviders",
+        "summary": "List providers",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Provider"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/namespaces/{ns}/providers/{provider}": {
+      "parameters": [
+        {
+          "name": "ns",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        },
+        {
+          "name": "provider",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        }
+      ],
+      "put": {
+        "operationId": "putNamespaceProvider",
+        "summary": "Create or replace a provider",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutProvider"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "getNamespaceProvider",
+        "summary": "Get provider",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteNamespaceProvider",
+        "summary": "Delete a provider and keep its secret",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/namespaces/{ns}/providers/{provider}/models": {
+      "parameters": [
+        {
+          "name": "ns",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        },
+        {
+          "name": "provider",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        }
+      ],
+      "get": {
+        "operationId": "listNamespaceProviderModels",
+        "summary": "List the models a provider offers",
+        "parameters": [
+          {
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "in": "query",
+            "description": "Ask the vendor again instead of using a listing from the last 10 minutes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Models"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/namespaces/{ns}/agents/{agent}/providers/{provider}": {
+      "parameters": [
+        {
+          "name": "ns",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        },
+        {
+          "name": "agent",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        },
+        {
+          "name": "provider",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        }
+      ],
+      "put": {
+        "operationId": "putNamespaceAgentProviderKey",
+        "summary": "Use another key for one agent",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderKey"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutProviderKey"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteNamespaceAgentProviderKey",
+        "summary": "Go back to the provider's key",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
     "/v1/namespaces/{ns}/sessions": {
       "parameters": [
         {
@@ -1468,6 +2227,67 @@
       "delete": {
         "operationId": "deleteSessionSecret",
         "summary": "Delete session secret",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/sessions/{session}/providers/{provider}": {
+      "parameters": [
+        {
+          "name": "session",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        },
+        {
+          "name": "provider",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        }
+      ],
+      "put": {
+        "operationId": "putSessionProviderKey",
+        "summary": "Use another key for one session",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderKey"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutProviderKey"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSessionProviderKey",
+        "summary": "Go back to the wider key",
         "responses": {
           "204": {
             "description": "Deleted"

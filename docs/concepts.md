@@ -16,10 +16,11 @@ a restart and a way to ask the shop for current information.
 
 | Concept | Example | Lifetime |
 | --- | --- | --- |
-| Namespace | `bike-shop` | The shop's isolation boundary for agents, secrets and sessions |
+| Namespace | `bike-shop` | The shop's isolation boundary for agents, providers, secrets and sessions |
 | Agent | `orders` | A named definition containing instructions, a model and tools |
 | Revision | `3` | The version of that definition selected for a session |
-| Secret | `shop-model` | A provider credential managed independently of the agent |
+| Provider | `openai` | The model vendor an agent names: a driver, its settings and a secret |
+| Secret | `shop-model` | A credential that a provider uses, managed independently of the agent |
 | Session | A customer's support conversation | Persists across messages, turns and process restarts |
 | Label | `channel=web` | Application metadata for filtering and reporting |
 

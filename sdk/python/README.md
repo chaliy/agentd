@@ -34,7 +34,15 @@ agent We're closed on Monday. You can bring your bike on Tuesday.
 ```
 
 Use `client.push(definition)` to publish a parsed JSON agent. The return value
-includes its ID and revision. See the [complete demo](../../examples/demo.py)
+includes its ID and revision. Connect a model provider with `put_secret` and
+`put_provider`, then check the key with `models`:
+
+    client.put_secret("openai-key", os.environ["OPENAI_API_KEY"])
+    client.put_provider("openai", "openai", secret="openai-key")
+    print([model["id"] for model in client.models("openai") or []])
+
+`models` returns `None` when the provider cannot list its models. `drivers()`
+names the drivers and the credential fields they take. See the [complete demo](../../examples/demo.py)
 for provider setup. `call(method, path, body=None, timeout=60)` supports other
 JSON endpoints. Use HTTPS outside loopback. Keep the key on the server.
 

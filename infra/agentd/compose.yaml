@@ -15,9 +15,9 @@
 #
 #   AGENTD_STORE=s3://agentd/install docker compose -f infra/agentd/compose.yaml --profile minio up -d
 #
-# Model keys: push them as secrets (`PUT /v1/secrets/{name}`), or set
-# AGENTD_ENV_SECRETS=true and the provider keys below are pushed at start,
-# each bound to its provider.
+# Model keys: push them as secrets (`PUT /v1/secrets/{name}`) that a provider
+# uses (`PUT /v1/providers/{name}`), or set AGENTD_ENV_SECRETS=true and the
+# provider keys below are pushed at start, each with its provider.
 
 services:
   agentd:

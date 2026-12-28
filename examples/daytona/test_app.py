@@ -31,13 +31,12 @@ class SandboxTest(unittest.TestCase):
                 definition = {}
                 with self.assertRaisesRegex(SystemExit, key):
                     app.configure(client, definition, name)
-                client.call.assert_not_called()
+                client.put_secret.assert_not_called()
                 os.environ.update({key: "test-key", model: "chosen-model"})
                 app.configure(client, definition, name)
                 self.assertEqual(definition["model"], {"provider": driver, "model": "chosen-model"})
-                client.call.assert_called_once_with(
-                    "PUT", f"/v1/secrets/{driver}", {"value": "test-key", "bind": {"model": driver}}
-                )
+                client.put_secret.assert_called_once_with(driver, "test-key")
+                client.put_provider.assert_called_once_with(driver, driver, secret=driver)
 
     @patch("providers.subprocess.check_output")
     def test_scoped_key_lookup(self, lookup):
@@ -48,11 +47,11 @@ class SandboxTest(unittest.TestCase):
             ["doppler", "secrets", "get", "OPENROUTER_API_KEY", "--plain",
              "--project", "project", "--config", "dev"], text=True,
         )
-        self.assertEqual(client.call.call_args.args[2]["value"], "test-key")
+        client.put_secret.assert_called_once_with("openrouter", "test-key")
         lookup.side_effect = FileNotFoundError()
         with self.assertRaises(SystemExit):
             app.configure(client, {}, "ember", ("project", "dev"))
-        client.call.assert_called_once()
+        client.put_secret.assert_called_once()
 
     @patch("providers.subprocess.check_output")
     def test_doppler_daytona(self, lookup):
@@ -65,9 +64,9 @@ class SandboxTest(unittest.TestCase):
         self.assertEqual([c.args[0][3] for c in lookup.call_args_list],
                          ["DAYTONA_API_KEY", "ANTHROPIC_API_KEY"])
         sdk.DaytonaConfig.assert_called_once_with(api_key="sandbox-key")
-        session.return_value.call.assert_called_once_with(
-            "PUT", "/v1/secrets/anthropic", {"value": "model-key", "bind": {"model": "anthropic"}}
-        )
+        session.return_value.put_secret.assert_called_once_with("anthropic", "model-key")
+        session.return_value.put_provider.assert_called_once_with(
+            "anthropic", "anthropic", secret="anthropic")
 
     def test_repair(self):
         with tempfile.TemporaryDirectory() as cwd, app.private_daemon(

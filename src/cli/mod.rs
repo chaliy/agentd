@@ -501,6 +501,7 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
             let gateway = Gateway::new(TopologySource::File(topology));
             gateway.set_capability_registry(host.capability_registry());
             gateway.set_capability_catalog(host.capability_catalog());
+            gateway.set_driver_registry(Arc::new(crate::providers::drivers(host.as_ref())));
             let mut app = crate::gateway::router(gateway.clone());
             if install {
                 app = install_gateway(&gateway, &options, tls.as_ref())?;
@@ -863,6 +864,7 @@ pub(crate) async fn serve_node_with_gateway(
     )?;
     gateway.set_capability_registry(host.capability_registry());
     gateway.set_capability_catalog(host.capability_catalog());
+    gateway.set_driver_registry(Arc::new(crate::providers::drivers(host.as_ref())));
     let node = Node::start(cfg, host).await?;
     let shard_token = node.shard_http.token();
     if let Some(cp) = &node.cfg.control_plane {

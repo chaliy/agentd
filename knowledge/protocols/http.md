@@ -14,6 +14,19 @@ keep the revision. Updating an agent must leave existing conversations on
 their original revision so redeploying a service cannot silently change a
 turn already in progress.
 
+A [provider](../../src/install/providers.rs) is an object of its own between an
+agent and a secret: the agent names the provider, the provider names a driver
+and a secret. Keys can then rotate, and endpoints change, without a new agent
+revision. An agent or session may override the key and nothing else, so a
+narrower key never has to repeat the endpoint it is for. An agent may be pushed
+before its provider. That push warns instead of failing, since controllers
+create the two in either order. Creating a provider through a secret's `bind`
+is deprecated and writes the same record.
+
+[Model listing](../../src/execution/model_listing.rs) runs on an executor, the
+only role that opens secrets. Executors take no incoming calls, so the
+directory shard's leader holds the request until one picks it up.
+
 The [Python client](../../sdk/python/agentd.py) uses the public gateway. Keep
 the [OpenAPI document](../../openapi.json) aligned with the standalone routes
 it describes. The [upstream session fixture](../../tests/fixtures/session-routes.json)

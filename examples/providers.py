@@ -45,4 +45,5 @@ def configure(client, definition, provider, doppler=None):
     driver, key_var, model_var, default = PROVIDERS[provider_name(provider)]
     key = read_key(key_var, doppler)
     definition["model"] = {"provider": driver, "model": os.getenv(model_var) or default}
-    client.call("PUT", f"/v1/secrets/{driver}", {"value": key, "bind": {"model": driver}})
+    client.put_secret(driver, key)
+    client.put_provider(driver, driver, secret=driver)

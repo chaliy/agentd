@@ -41,7 +41,9 @@ To compile a provider or a native Rust tool into the server, follow
   The app stores the session ID.
 - **Turn**: the work started by one message, including model and tool calls.
 - **Event**: one recorded step of a turn, such as `turn.completed`.
-- **Secret**: a provider key, bound to the provider name that agents reference.
+- **Provider**: the model vendor an agent names. It has a driver, optional
+  settings such as a base URL, and the secret that holds its key.
+- **Secret**: a stored credential. Its value can be replaced, never read back.
 - **Namespace**: an isolated set of agents, secrets and sessions, usually one
   per customer. Short API paths and the CLI use the `default` namespace.
 

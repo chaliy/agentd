@@ -27,14 +27,19 @@ caps (cost per session and per turn) stay on each session.
 
 ## Model keys and secret sources
 
-When a turn calls an LLM provider, `agentd` picks the narrowest secret bound to
-that provider:
+A [provider](api.md#providers) in a namespace names a driver, an optional
+endpoint and the secret that holds its key. An agent or a session can use
+another key for the same provider. A turn takes the narrowest one:
 
 | Precedence | Scope | Route |
 | --- | --- | --- |
-| 1 (narrowest) | Session | `PUT /v1/sessions/{session}/secrets/{name}` |
-| 2 | Agent | `PUT /v1/namespaces/{ns}/agents/{agent}/secrets/{name}` |
-| 3 (fallback) | Namespace | `PUT /v1/namespaces/{ns}/secrets/{name}` |
+| 1 (narrowest) | Session | `PUT /v1/sessions/{session}/providers/{provider}` |
+| 2 | Agent | `PUT /v1/namespaces/{ns}/agents/{agent}/providers/{provider}` |
+| 3 (fallback) | Namespace | `PUT /v1/namespaces/{ns}/providers/{provider}` |
+
+The first two take only `{"secret": "..."}`. The driver and endpoint always come
+from the namespace's provider. To check a key before customers do, list the
+provider's models: `GET /v1/namespaces/{ns}/providers/{provider}/models`.
 
 A new or updated secret takes effect on turns within 30 seconds. Secret values
 never leave `agentd`: `GET /v1/namespaces/{ns}/secrets` returns names and
@@ -43,13 +48,13 @@ revisions only.
 Secrets support three sources:
 
 - **`value`**: stored encrypted under the namespace's data key; only executors open
-  it when running a turn.
+  it, to run a turn or list a provider's models.
 - **`env`**: the name of an environment variable read on the executor. Disabled
   by default outside `--dev`; enable with `--env-secrets`
   (`AGENTD_ENV_SECRETS=true`). When enabled, `agentd` also registers provider
   keys found in its environment (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
   `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `MISTRAL_API_KEY`) as the default
-  namespace's keys.
+  namespace's providers.
 - **`resolve`**: `{"ref": "..."}`, fetched dynamically from your own secret
   service so raw keys never rest in `agentd`. The executor calls
   `POST <resolver>/resolve` with `{"name", "ref", "group"}` (`group` is the
