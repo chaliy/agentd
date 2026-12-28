@@ -37,7 +37,9 @@ def check(package, values, roles, image):
         container, = pod["containers"]
         assert container["image"] == image, container["image"]
         assert pod["securityContext"]["runAsUser"] == 1000
-        workloads[container["args"][0]] = spec["replicas"]
+        args = container["args"]
+        role = " ".join(args[:2]) if args[0] == "service" else args[0]
+        workloads[role] = spec["replicas"]
     assert workloads == roles, workloads
 
 
@@ -47,7 +49,10 @@ with tempfile.TemporaryDirectory() as directory:
     package = Path(directory) / f"agentd-{version}.tgz"
     image = f"ghcr.io/chaliy/agentd:{version}"
     check(package, auth, {"serve": 1}, image)
-    check(package, f"{auth},{ha}", {"node": 3, "executor": 2, "gateway": 2}, image)
+    for tag in ["0.1.2", "0.1.3", "test"]:
+        roles = ({"node": 3, "executor": 2, "gateway": 2} if tag == "0.1.2" else
+                 {"service shard": 3, "service executor": 2, "service gateway": 2})
+        check(package, f"{auth},{ha},image.tag={tag}", roles, f"ghcr.io/chaliy/agentd:{tag}")
     check(package, f"{auth},image.repository=mirror/agentd,image.tag=test", {"serve": 1}, "mirror/agentd:test")
     render(package, "", "agentd needs credentials")
     render(package, f"{auth},ha.enabled=true", "ha.enabled needs store")

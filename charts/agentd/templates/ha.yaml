@@ -4,7 +4,7 @@ High availability: the roles `agentd serve` runs in one process, apart.
 - A Raft shard of `ha.shard.nodes` nodes (a StatefulSet, each node with its
   own disk for its log and snapshots) that keeps the sessions.
 - Executors that pull turns from the shard and run them.
-- Gateways (`gateway --install`) that serve the push API and the stream on
+- Gateways (`service gateway --install`) that serve the push API and the stream on
   7700 and are the shard's control plane: the nodes deliver their feed and
   ask for spend allowances there, with the link token.
 History, restore points and the stream live in the object store all of them
@@ -30,6 +30,9 @@ Decisions:
 {{- if or .Values.tls.secretName .Values.tls.clientCaSecret }}
 {{- fail "ha.enabled does not serve TLS itself yet; terminate TLS in front of the gateway Service" }}
 {{- end }}
+{{- /* Charts with released 0.1.0–0.1.2 images need the original role names. */}}
+{{- $tag := .Values.image.tag | default .Chart.AppVersion | toString }}
+{{- $legacy := regexMatch "^v?0[.]1[.][012]($|[-+])" $tag }}
 {{- $full := include "agentd.fullname" . }}
 {{- $shard := printf "%s-shard" $full }}
 {{- $nodes := int .Values.ha.shard.nodes }}
@@ -98,7 +101,7 @@ spec:
         - name: node
           image: {{ include "agentd.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          args: ["node", "--shard", "0", "--data", "/data", "--listen", "0.0.0.0:7000"]
+          args: [{{ if $legacy }}"node"{{ else }}"service", "shard"{{ end }}, "--shard", "0", "--data", "/data", "--listen", "0.0.0.0:7000"]
           ports:
             - { name: shard, containerPort: 7000 }
             - { name: raft, containerPort: 7001 }
@@ -202,7 +205,7 @@ spec:
         - name: executor
           image: {{ include "agentd.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          args: ["executor", "--slots", {{ .Values.ha.executor.slots | quote }}, "--listen", "0.0.0.0:7000"]
+          args: [{{ if $legacy }}"executor"{{ else }}"service", "executor"{{ end }}, "--slots", {{ .Values.ha.executor.slots | quote }}, "--listen", "0.0.0.0:7000"]
           ports:
             - { name: http, containerPort: 7000 }
           env:
@@ -272,7 +275,7 @@ spec:
         - name: gateway
           image: {{ include "agentd.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          args: ["gateway", "--install", "--listen", "0.0.0.0:7700"]
+          args: [{{ if $legacy }}"gateway"{{ else }}"service", "gateway"{{ end }}, "--install", "--listen", "0.0.0.0:7700"]
           ports:
             - { name: api, containerPort: 7700 }
           env:
