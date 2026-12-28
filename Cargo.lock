@@ -2064,7 +2064,7 @@ dependencies = [
 [[package]]
 name = "everruns"
 version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=dcb14685fbc7006e06912f12dc2117675c39ff66#dcb14685fbc7006e06912f12dc2117675c39ff66"
+source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2091,7 +2091,7 @@ dependencies = [
 [[package]]
 name = "everruns-capabilities"
 version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=dcb14685fbc7006e06912f12dc2117675c39ff66#dcb14685fbc7006e06912f12dc2117675c39ff66"
+source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2116,7 +2116,7 @@ dependencies = [
 [[package]]
 name = "everruns-cli-contract"
 version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=dcb14685fbc7006e06912f12dc2117675c39ff66#dcb14685fbc7006e06912f12dc2117675c39ff66"
+source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
 dependencies = [
  "clap",
  "console",
@@ -2129,7 +2129,7 @@ dependencies = [
 [[package]]
 name = "everruns-coding"
 version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=dcb14685fbc7006e06912f12dc2117675c39ff66#dcb14685fbc7006e06912f12dc2117675c39ff66"
+source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
 dependencies = [
  "anyhow",
  "ast-grep-core",
@@ -2161,7 +2161,7 @@ dependencies = [
 [[package]]
 name = "everruns-contracts"
 version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=dcb14685fbc7006e06912f12dc2117675c39ff66#dcb14685fbc7006e06912f12dc2117675c39ff66"
+source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
 dependencies = [
  "aes-gcm",
  "aho-corasick",
@@ -2208,7 +2208,7 @@ dependencies = [
 [[package]]
 name = "everruns-core"
 version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=dcb14685fbc7006e06912f12dc2117675c39ff66#dcb14685fbc7006e06912f12dc2117675c39ff66"
+source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
 dependencies = [
  "a2a-client-lf",
  "a2a-lf",
@@ -2249,7 +2249,7 @@ dependencies = [
 [[package]]
 name = "everruns-drivers"
 version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=dcb14685fbc7006e06912f12dc2117675c39ff66#dcb14685fbc7006e06912f12dc2117675c39ff66"
+source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2280,7 +2280,7 @@ dependencies = [
 [[package]]
 name = "everruns-integrations"
 version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=dcb14685fbc7006e06912f12dc2117675c39ff66#dcb14685fbc7006e06912f12dc2117675c39ff66"
+source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2339,7 +2339,7 @@ dependencies = [
 [[package]]
 name = "everruns-llmsim"
 version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=dcb14685fbc7006e06912f12dc2117675c39ff66#dcb14685fbc7006e06912f12dc2117675c39ff66"
+source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2353,7 +2353,7 @@ dependencies = [
 [[package]]
 name = "everruns-macros"
 version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=dcb14685fbc7006e06912f12dc2117675c39ff66#dcb14685fbc7006e06912f12dc2117675c39ff66"
+source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
 dependencies = [
  "proc-macro2",
  "quote",

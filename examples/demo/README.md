@@ -122,3 +122,8 @@ from source with `python3 -m pip install ./sdk/python`. It covers pushing
 agents, creating sessions, sending turns and reading history. The
 [Rust example](../agentd-assistant/README.md) embeds the runtime. For other languages,
 start with the [HTTP reference](../../docs/api.md).
+
+On current source builds the native Anthropic Messages driver uses standard
+HTTPS forward proxy settings for both generation and model discovery.
+Use only a trusted proxy that checks public destinations during connection.
+The compatibility option remains available for older deployments.

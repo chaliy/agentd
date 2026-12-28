@@ -60,3 +60,9 @@ The CLI help links to the same repository file. The main file holds concepts,
 rules and a map of tasks. Installation is one of its guides, and checks live
 in their own guide and script, so an agent loads only what its task needs.
 Local verification uses a simulated turn to avoid consuming a provider budget.
+
+The [transport backport](https://github.com/everruns/everruns/commit/2020d7c72f74f2f840bbd439698efb80e70b3484)
+applies [native Anthropic proxy support](https://github.com/everruns/everruns/pull/6228)
+to that baseline. Updating directly to newer upstream revisions would also
+remove E2B, Boxd, Modal and Cursor. Review those integrations before advancing
+all framework pins together.
