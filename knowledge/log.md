@@ -2,6 +2,7 @@
 
 ## 2026-12-28
 
+- Added a [local upgrade rehearsal](operations/testing.md) from 0.1.2 with a separate rollback check.
 - Documented [live example checks](operations/testing.md) and explicit proxy settings for Anthropic and Daytona.
 - Added [SDK replay and catalog checks](protocols/http.md), [ticket ownership](security/threat-model.md) and [cold restore coverage](operations/testing.md).
 

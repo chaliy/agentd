@@ -34,6 +34,10 @@ a different directory and writes another turn there. This covers local
 recovery with the same build. It cannot establish downgrade compatibility
 or object-store recovery.
 
+The [upgrade check](../../verifiers/upgrade.py) uses a trusted 0.1.2 binary
+to create a session and legacy provider binding. Only the candidate opens
+the copy. Rollback uses the original directory with the original binary.
+
 ## Example evidence
 
 The [agentd skill](../../skills/agentd/SKILL.md) checks a fresh install with a

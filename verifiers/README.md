@@ -16,6 +16,7 @@ Run from the repository root. A failed assertion or missing prerequisite returns
 | `python3 verifiers/boundary.py` | Checks package identity, Everruns pins, hosted features, dependency graph and product-specific calls | Static guard, no network execution |
 | `bash verifiers/control-plane.sh` | Checks outbound control-plane paths stay in the link module | Literal Rust paths only |
 | `cargo test --locked` | Unit, storage compatibility, hosting conformance, protocol simulation and Raft tests | Excludes the bounded model and ignored stress tests |
+| `python3 verifiers/upgrade.py /path/to/agentd-0.1.2` | Checks history and provider reuse on a copy, then reopens the original with 0.1.2 | Trusted prior binary, debug build or `--candidate PATH`, fresh local store, simulated turns |
 | `cargo build --locked && python3 verifiers/standalone.py` | Starts the local binary on loopback and restores a stopped copy. Checks authentication, duplicate pushes, a simulated turn, filtered usage and persisted replies | Graceful single-node restart, local disk, no external LLM |
 | `bash verifiers/tla.sh` | Checks the design of moves, grants, feed cursors, epochs and durability using TLC with negative controls | Requires Java, curl and sha256sum |
 | `bash verifiers/protocol.sh` | Explores bounded interleavings on the real shard state machine | One session, bounded fault budgets |

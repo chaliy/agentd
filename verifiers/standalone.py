@@ -17,7 +17,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-BINARY = Path(sys.argv[1] if len(sys.argv) > 1 else "target/debug/agentd").resolve()
+BINARY = Path("target/debug/agentd").resolve()
 KEY = secrets.token_hex(24)
 
 
@@ -27,13 +27,13 @@ def require(condition, message):
 
 
 @contextmanager
-def server(directory):
+def server(directory, binary=BINARY):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         address = f"127.0.0.1:{sock.getsockname()[1]}"
     env = {k: v for k, v in os.environ.items() if not k.startswith("AGENTD_")}
     env["AGENTD_API_KEYS"] = "verifier:" + KEY
-    child = subprocess.Popen([BINARY, "serve", "--listen", address, "--data", directory],
+    child = subprocess.Popen([binary, "serve", "--listen", address, "--data", directory],
                              env=env)
     try:
         def api(path, method="GET", body=None, key=KEY):
@@ -170,8 +170,8 @@ def verify_providers(api):
     print("PASS session, agent and namespace keys on one provider")
 
 
-def verify(directory):
-    with server(directory) as api:
+def verify(directory, binary=BINARY):
+    with server(directory, binary) as api:
         for key in (None, "bad" * 12):
             try:
                 api("/v1/agents", key=key)
@@ -211,12 +211,12 @@ def verify(directory):
     # Restore a stopped copy at a new path. The original must remain intact.
     with tempfile.TemporaryDirectory() as destination:
         copy = shutil.copytree(directory, Path(destination) / "restored")
-        with server(copy) as restored:
+        with server(copy, binary) as restored:
             require("simulated LLM response" in json.dumps(restored(path + "/messages")),
                     "restored copy lost history")
             turn = restored(path + "/messages?wait=true", "POST", {"text": "after restore"})
             require(turn["status"] == "completed", "restored session cannot run")
-    with server(directory) as api:
+    with server(directory, binary) as api:
         require(len(api(path + "/messages")["data"]) == 2, "restore wrote to original data")
         require(api("/v1/agents/helper")["revision"] == 1, "lost agent")
         require("simulated LLM response" in json.dumps(api(path + "/messages")), "lost reply")
@@ -225,4 +225,4 @@ def verify(directory):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as data:
-        verify(data)
+        verify(data, Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else BINARY)

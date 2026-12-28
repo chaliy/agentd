@@ -167,6 +167,19 @@ This procedure is for one stopped server using the local store inside
 own coordinated backup. For replicated deployments use the [restore
 procedure](#restore) and rehearse in an isolated cluster.
 
+To test a build before touching your data, download the [0.1.2 binary](https://github.com/chaliy/agentd/releases/tag/v0.1.2)
+for your platform, check the archive against `SHA256SUMS` and extract it.
+From a source checkout, run the following with the path to that binary.
+
+```bash
+cargo build --locked --bin agentd
+python3 verifiers/upgrade.py /path/to/agentd-0.1.2
+```
+
+The verifier creates a temporary conversation on 0.1.2, continues it on a
+copy with the new build, then reopens the original with 0.1.2. It uses a
+simulated model. Rehearse with your own data separately.
+
 1. Record `agentd --version`, the image digest or binary checksum and the
    [matching API contract](api.md). Save your configuration and key references.
    Stop new work and let active turns finish. Stop the process completely.
