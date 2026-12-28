@@ -49,6 +49,7 @@ use crate::install_auth::Auth;
 use crate::node_control::{ControlPlane, DpKey};
 
 mod lifetime;
+pub(crate) use lifetime::data_lease;
 
 pub struct ServeConfig {
     pub data: PathBuf,

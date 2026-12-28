@@ -12,6 +12,46 @@ export AGENTD_API_KEY=...
 
 `--url` and `--api-key` do the same for one command.
 
+## Choose a command group
+
+In current source builds, `agentd server --help` lists server and cluster
+operations. `agentd client --help` lists the commands for an application
+developer. Short commands such as `agentd serve` and `agentd run` still work.
+
+```bash
+agentd server serve --dev
+# In another terminal
+agentd client status
+agentd client doctor --json
+agentd client sessions list
+agentd client sessions logs "$SESSION_ID"
+agentd client models list openai
+agentd client usage --json
+```
+
+Status calls the public health endpoint. Doctor also checks access to agents
+and providers without sending a prompt. Client usage returns a page of model
+usage records and a cursor for `--after`. Server usage reports local container
+CPU and memory. `--json` is shorthand for `-o json`.
+
+## Named connections
+
+Set a URL and optionally a key in your environment or secret manager.
+Use letters, digits and underscores for the profile name. Profiles use
+their own variables. Unset `AGENTD_URL` and `AGENTD_API_KEY` first to avoid
+ambiguous credentials.
+
+```bash
+export AGENTD_STAGING_URL=https://staging.example.com
+export AGENTD_STAGING_API_KEY="$STAGING_SECRET"
+agentd doctor --profile staging
+agentd agents list --profile staging --namespace acme --json
+```
+
+For a whole shell set `AGENTD_PROFILE` and `AGENTD_NAMESPACE`. A namespace
+selects a collection and checks ownership when you supply an existing session
+ID. Enforce permissions with [scoped credentials](customers.md).
+
 ## Commands
 
 | Command | Does |

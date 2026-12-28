@@ -21,7 +21,9 @@ pub(crate) mod output;
 mod packages;
 mod providers;
 mod push;
+mod rotation;
 mod run_chat;
+mod snapshot;
 mod watch;
 
 use std::collections::BTreeMap;
@@ -448,17 +450,20 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
         }
         Mode::Inspect {
             topology,
-            json,
             connection,
             what,
-        } => {
-            let output = if json { Output::Json } else { output };
-            match topology {
-                Some(topology) => inspect(Topology::load(&topology)?, output, what).await,
-                None => inspect_server(&connection, output, what).await,
-            }
-        }
+        } => match topology {
+            Some(topology) => inspect(Topology::load(&topology)?, output, what).await,
+            None => inspect_server(&connection, output, what).await,
+        },
         Mode::Controller(command) => controller::run(command, output).await,
+        Mode::RotateKey {
+            file,
+            id,
+            retire_old,
+        } => rotation::rotate(&file, &id, retire_old, output),
+        Mode::Backup { data, destination } => snapshot::snapshot(&data, &destination, output),
+        Mode::RestoreLocal { source, data } => snapshot::snapshot(&source, &data, output),
         Mode::Usage => {
             println!("{}", serde_json::to_string(&crate::container::read())?);
             Ok(())
@@ -600,16 +605,62 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
             connection,
             command,
         } => manage::agents(command, &connection, output).await,
+        Mode::Spending { connection, after } => {
+            let mut query = url::form_urlencoded::Serializer::new(String::new());
+            query.append_pair("type", "Usage").append_pair("wait", "0");
+            if let Some(cursor) = after {
+                query.append_pair("after", &cursor);
+            }
+            if let Some(name) = &connection.namespace {
+                query.append_pair("namespace", name);
+            }
+            let path = format!("/v1/stream?{}", query.finish());
+            let report = Client::new(&connection)?.get(&path).await?;
+            if output.is_text() {
+                println!("{}", Output::Yaml.render(&report));
+            } else {
+                output.print(&report);
+            }
+            Ok(())
+        }
+        Mode::Status { connection } => Client::new(&connection)?.diagnose(false, output).await,
+        Mode::Doctor { connection } => Client::new(&connection)?.diagnose(true, output).await,
+        Mode::Models {
+            connection,
+            command: args::Models::List { provider, refresh },
+        } => {
+            providers::providers(
+                args::Providers::Models { provider, refresh },
+                connection.namespace.as_deref(),
+                &connection,
+                output,
+            )
+            .await
+        }
         Mode::Providers {
-            namespace,
             connection,
             command,
-        } => providers::providers(command, namespace.as_deref(), &connection, output).await,
+        } => {
+            providers::providers(
+                command,
+                connection.namespace.as_deref(),
+                &connection,
+                output,
+            )
+            .await
+        }
         Mode::Secrets {
-            namespace,
             connection,
             command,
-        } => providers::secrets(command, namespace.as_deref(), &connection, output).await,
+        } => {
+            providers::secrets(
+                command,
+                connection.namespace.as_deref(),
+                &connection,
+                output,
+            )
+            .await
+        }
         Mode::Sessions {
             connection,
             command,

@@ -1,0 +1,30 @@
+groups:
+  - name: agentd
+    rules:
+      - alert: AgentdCommitStalled
+        expr: agentd_shard_commit_stalled == 1
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: 'Raft commits have stopped on {{ $labels.instance }}'
+          description: Check quorum, disk latency and links between replicas before restarting a node.
+      - alert: AgentdShippingBehind
+        expr: agentd_shard_slo_ship_lag_p99_seconds > 15
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: 'Object storage is falling behind on {{ $labels.instance }}'
+          description: Check write errors, bandwidth and free disk. The shard stops admitting turns at 30 seconds.
+      - alert: AgentdShedding
+        expr: agentd_shard_overload_level >= 2
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: 'Shard shedding load on {{ $labels.instance }}'
+          description: Inspect memory usage and reduce concurrency or add capacity.
+      - alert: AgentdMemoryRestart
+        expr: increase(agentd_memory_oom_kills_total[10m]) > 0 or increase(agentd_memory_actions_total{action="restart"}[10m]) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: 'Memory restart on {{ $labels.instance }}'
+          description: Compare the memory budget to container limits and inspect resident sessions.

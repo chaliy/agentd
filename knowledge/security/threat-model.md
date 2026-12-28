@@ -44,3 +44,11 @@ subscriptions and tool actions. Keep install credentials on the server.
 The [room example](../../examples/multiuser.py) tests read and write denial
 with fixed identities. Identity verification and revocation during a live
 stream remain the embedding application's responsibility.
+
+## Operator files
+
+[Local snapshots](../../src/cli/snapshot.rs) hold the server lease, reject
+links and publish a private directory. Use trusted volumes and keep external
+sealing keys separately. [Key rotation](../../src/cli/rotation.rs) keeps the
+caller ID stable and reads a replacement from stdin. Retire older keys only
+after verifying the staged key. Both phases require a restart.

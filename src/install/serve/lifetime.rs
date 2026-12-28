@@ -11,7 +11,7 @@ use tokio::sync::oneshot;
 
 const LEASE: &str = "serve.lock";
 
-fn data_lease(data: &Path) -> anyhow::Result<File> {
+pub(crate) fn data_lease(data: &Path) -> anyhow::Result<File> {
     std::fs::create_dir_all(data)?;
     let lease = OpenOptions::new()
         .read(true)

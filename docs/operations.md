@@ -316,3 +316,48 @@ restart checks from simulated failure tests. Before relying on a recovery
 plan, test the object store and rehearse restoring a copy of your data in
 an isolated environment. The [scale report](../verifiers/agents-75k/RESULTS.md) explains which
 measurements came from upstream infrastructure.
+
+## Local backup commands
+
+On current builds, stop the local server first. Choose a **new** directory
+on a trusted backup volume. The command holds the same exclusive lock as
+`serve` and copies the local store and any local sealing key. Protect the
+copy as production data. Back up external stores and keys separately.
+
+```sh
+agentd server backup --data ./agentd-data /mnt/backups/agentd-before
+agentd server restore-local /mnt/backups/agentd-before --data ./rehearsal
+```
+
+Use an isolated environment to check history before switching to restored
+data. For object stores follow [Restore](#restore).
+
+## Rotate an API key file
+
+Use this workflow for a private file owned by the server user and passed to
+`serve --api-keys-file`. Read a new random secret of at least 24 characters
+from your secret manager. Keep the existing caller ID so controller ownership
+stays unchanged. Here the caller ID is `app`.
+
+```sh
+printf '%s' "$NEW_SECRET" | agentd server rotate-key --file keys/api-keys app
+```
+
+Restart the server with that file. Switch clients to the new secret and
+verify access. Keep the old key until every client has switched.
+
+```sh
+AGENTD_API_KEY="$NEW_SECRET" agentd doctor
+printf '%s' "$NEW_SECRET" | agentd server rotate-key --file keys/api-keys app --retire-old
+```
+
+Restart again and confirm the old credential is refused. Remove any copies
+from `AGENTD_API_KEYS`, which adds keys independently of the file.
+
+## Monitoring assets
+
+Import the [Grafana dashboard](../infra/monitoring/agentd.json), select a
+Prometheus data source and add the [alert rules](../infra/monitoring/agentd.rules.yml)
+to Prometheus `rule_files`. Scrape the internal node and executor metrics
+endpoints. The dashboard covers commit stalls, storage lag, admission
+latency, overload, memory and OOM kills. Adjust thresholds for your workload.

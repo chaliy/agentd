@@ -1,4 +1,4 @@
-"""Rehearse a local upgrade using a trusted agentd 0.1.2 binary and fresh data."""
+"""Rehearse a local upgrade using a trusted 0.1.0 or 0.1.2 binary and fresh data."""
 import argparse
 from pathlib import Path
 import shutil
@@ -10,7 +10,7 @@ from standalone import require, server
 
 def rehearse(previous, candidate):
     version = subprocess.check_output([previous, "--version"], text=True).strip()
-    require(version == "agentd 0.1.2", "expected the released 0.1.2 binary")
+    require(version in ("agentd 0.1.0", "agentd 0.1.2"), "expected 0.1.0 or 0.1.2")
     with tempfile.TemporaryDirectory() as tmp:
         old = Path(tmp) / "before"
         old.mkdir()
@@ -38,7 +38,7 @@ def rehearse(previous, candidate):
 
         with server(old, previous) as api:
             require(api(path)["data"] == history, "candidate changed original history")
-            print("PASS original data reopens on 0.1.2")
+            print("PASS original data reopens on", version)
 
 
 if __name__ == "__main__":
