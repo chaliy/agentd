@@ -7,10 +7,16 @@ export KUBECONFIG="$tmp/config"
 cluster=agentd-$(openssl rand -hex 6)
 owned=false
 cleanup() {
+  local result=$?
   if [[ -n ${forward:-} ]]; then kill "$forward" 2>/dev/null || true; fi
   if $owned; then
     kubectl get pods -o wide || true
     kubectl get events --field-selector type=Warning | tail -15 || true
+    if [[ $result != 0 ]]; then
+      for pod in agentd-shard-0 agentd-executor-0 deployment/agentd-gateway; do
+        kubectl logs "$pod" --tail=6 2>/dev/null | sed -E "s|[[:alnum:]+/=]{36,}|[redacted]|g" || true
+      done
+    fi
     kind delete cluster --name "$cluster"
   fi
   rm -rf "$tmp"
@@ -22,6 +28,7 @@ test "$(kubectl config current-context)" = "kind-$cluster"
 mkdir "$tmp/image"
 cp target/debug/agentd "$tmp/image"
 docker build -q -f infra/agentd/Dockerfile -t "agentd:$cluster" "$tmp/image"
+docker run --rm "agentd:$cluster" --version
 kind load docker-image --name "$cluster" "agentd:$cluster"
 # S3-compatible storage scoped to this cluster, with a pre-created bucket.
 password=$(openssl rand -hex 24)
