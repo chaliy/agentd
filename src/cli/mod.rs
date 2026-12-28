@@ -1,24 +1,24 @@
-//! The shard node command line, for a node binary that brings its host
-//! (model providers and tools; agents come from clients).
+//! The `agentd` command line: starting the server and its cluster parts, and
+//! the client commands. `args.rs` holds the commands, their flags and help.
 //!
-//! ```text
-//! app node    --topology cluster.json --shard 0 --node 1 --data .shard/c0n1
-//! app gateway --topology cluster.json --listen 127.0.0.1:7000
-//! app restore --topology cluster.json --shard 0 --store s3://... \
-//!             --node 1=/var/shard/c0n1 [--at 2026-11-12T09:00:00Z | --survivor /var/shard/c0n3]
-//! app restore-org --topology cluster.json --store s3://... --org <org> \
-//!             --at 2026-11-12T09:00:00Z
-//! app k8s up   # agentd on its own in a Kubernetes cluster (k8s.rs)
-//! Platform routing is not part of agentd: the Everruns server carries it
+//! Decision: a node binary may bring its own host (model providers and tools)
+//! and still use this command line through [`main`] or [`run`]. Platform
+//! routing is not part of agentd: the Everruns server carries it
 //! (`everruns-server agentd edge ...`, crates/edge).
-//! ```
+//!
 //! A node also serves the gateway API, so a single node is a complete local
 //! runtime.
 
+mod args;
+pub(crate) mod client;
+mod controller;
+mod events;
 pub mod inspect;
 pub mod k8s;
-pub mod push;
-pub(crate) mod run_chat;
+pub(crate) mod output;
+mod packages;
+mod push;
+mod run_chat;
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
@@ -26,7 +26,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use clap::{Parser, Subcommand};
+use args::{Cli, Inspect, InstallOptions, Mode};
+use client::Client;
+use output::Output;
 
 use crate::cluster::{Topology, TopologySource};
 use crate::gateway::Gateway;
@@ -34,418 +36,6 @@ use crate::host::Host;
 use crate::node::{Node, NodeConfig};
 use crate::state::ShardId;
 use crate::types::NodeId;
-
-/// The skill's source rather than the site's copy: it stays reachable when the
-/// docs domain is not, and its guides sit beside it.
-const SKILL_HELP: &str = "Using a coding agent? Give it the agentd skill:
-  https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md";
-
-#[derive(Parser)]
-#[command(next_display_order = 100, after_help = SKILL_HELP)]
-#[command(version, about = "Run agents and keep durable sessions over HTTP")]
-struct Cli {
-    /// Operator-owned capability composition, loaded before serving work.
-    #[arg(long, global = true, env = "AGENTD_CAPABILITY_CATALOG")]
-    capability_catalog: Option<PathBuf>,
-    #[command(subcommand)]
-    command: Mode,
-}
-
-#[derive(Subcommand)]
-enum Mode {
-    /// Run one node of a shard (plus the gateway API).
-    Node {
-        #[arg(long, env = "AGENTD_TOPOLOGY")]
-        topology: PathBuf,
-        #[arg(long)]
-        shard: ShardId,
-        /// This node's id; unset, one more than the trailing ordinal of
-        /// `HOSTNAME` (a StatefulSet pod `shard0-2` is node 3).
-        #[arg(long, env = "AGENTD_NODE")]
-        node: Option<NodeId>,
-        #[arg(long)]
-        data: PathBuf,
-        /// Object store for session history and snapshot copies, shared by
-        /// the whole fleet: `s3://bucket/prefix` (with `AWS_*` settings) or
-        /// `file:///dir`.
-        #[arg(long, env = "AGENTD_STORE")]
-        store: String,
-        /// Memory this node may use, in MiB: past it, idle sessions' events
-        /// are unloaded (everything the process holds counts, see
-        /// `event_allowance`). Leave headroom below the container limit.
-        #[arg(long, env = "AGENTD_MEMORY_BUDGET_MB", default_value = "1024")]
-        memory_budget_mb: u64,
-        /// The memory limit this node's memory pressure is measured against,
-        /// in MiB: near it the shard takes no new sessions, then no new input
-        /// (see `pressure.rs`). 0: the container's limit.
-        #[arg(long, env = "AGENTD_MEMORY_LIMIT_MB", default_value = "0")]
-        memory_limit_mb: u64,
-        /// Serve Raft on the node's port plus this, on its own threads, so
-        /// client load cannot hold up replication (0: on the node's
-        /// listener). Every member of a shard must use the same offset.
-        #[arg(long, env = "AGENTD_RAFT_PORT_OFFSET", default_value = "0")]
-        raft_port_offset: u16,
-        /// Also unload sessions idle this many seconds (0: only under pressure).
-        /// Decision: 10 minutes by default, as `serve` and the Helm chart
-        /// do: an idle session's events otherwise stay resident until the
-        /// node is short of memory (memory design, step 3).
-        #[arg(long, env = "AGENTD_UNLOAD_IDLE_SECS", default_value = "600")]
-        unload_idle_secs: u64,
-        /// Turns one node runs at once; more wait in their session's inbox.
-        #[arg(long, env = "AGENTD_MAX_TURNS_PER_NODE", default_value = "256")]
-        max_turns_per_node: usize,
-        /// Turns the shard runs at once while it is short of memory; queued
-        /// work waits until memory frees (see `pressure.rs`).
-        #[arg(long, env = "AGENTD_PRESSURE_TURNS", default_value = "1024")]
-        pressure_turns: usize,
-        #[arg(long, default_value = "20000")]
-        snapshot_every: u64,
-        /// Log entries kept behind each snapshot, for followers that fell
-        /// behind; further back they catch up by snapshot. The kept entries
-        /// stay in memory (see `node.rs` for the measured cost).
-        #[arg(long, default_value = "256")]
-        keep_log: u64,
-        /// Join a running shard instead of forming it: the node waits until
-        /// the shard's leader adds it (`POST /v1/shards/{shard}/nodes`).
-        #[arg(long)]
-        join: bool,
-        /// Address to serve on; required with `--join` when the topology
-        /// file does not list this node.
-        #[arg(long)]
-        listen: Option<String>,
-        /// Leave turns to executors outside the shard, which pull them with
-        /// credits; at most this many run in the shard at once (0: nodes run
-        /// turns themselves).
-        #[arg(long, env = "AGENTD_EXECUTOR_CAP", default_value = "0")]
-        executor_cap: usize,
-        /// The control plane's `/dp/v1` base URL: the leader delivers the
-        /// feed there and asks it for spend allowances. Every mode trusts
-        /// its origin for injected capabilities and Memory (`run`).
-        #[arg(long, env = "AGENTD_CONTROL_PLANE")]
-        control_plane: Option<String>,
-        /// Named MCP service root: `--service catalog=https://example.com`.
-        #[arg(long = "service", value_name = "NAME=URL")]
-        services: Vec<String>,
-        /// Serve the install API (namespaces, `/v1/stream`) on this node's
-        /// own listener, behind the fleet token, and be its shard's control
-        /// plane: the feed goes to this node, not to `--control-plane`,
-        /// which then only names the controller whose injected capabilities
-        /// turns call (`install.rs`, "A node as the install").
-        #[arg(long, env = "AGENTD_INSTALL")]
-        install: bool,
-    },
-    /// Run an executor: pull turns from every shard and run them.
-    Executor {
-        #[arg(long, env = "AGENTD_TOPOLOGY")]
-        topology: PathBuf,
-        /// This executor's id (unique in the fleet; at least 2^32); unset,
-        /// 2^32 plus the trailing ordinal of `HOSTNAME`.
-        #[arg(long, env = "AGENTD_EXECUTOR_ID")]
-        id: Option<u64>,
-        #[arg(long, env = "AGENTD_STORE")]
-        store: String,
-        /// Turns this executor runs at once.
-        #[arg(long, env = "AGENTD_EXECUTOR_SLOTS", default_value = "64")]
-        slots: usize,
-        /// Sessions kept mirrored after their turn ended.
-        #[arg(long, default_value = "4096")]
-        mirror_sessions: usize,
-        /// Segment and blob cache, in MiB.
-        #[arg(long, default_value = "256")]
-        cache_mb: usize,
-        /// Address for `/health` and `/metrics`.
-        #[arg(long)]
-        listen: Option<SocketAddr>,
-        /// Memory limit in MiB turns are admitted against; 0: the
-        /// container's.
-        #[arg(long, env = "AGENTD_EXECUTOR_MEMORY_LIMIT_MB", default_value = "0")]
-        memory_limit_mb: u64,
-        /// Named MCP service root: `--service catalog=https://example.com`.
-        #[arg(long = "service", value_name = "NAME=URL")]
-        services: Vec<String>,
-        /// Discover per-turn MCP servers through an operator's NAME=URL capability.
-        #[arg(long, env = "AGENTD_TURN_MCP", value_name = "NAME=URL")]
-        turn_mcp: Option<crate::turn_mcp::McpServiceHook>,
-        /// Resolve typed credentials through an operator's NAME=URL capability.
-        #[arg(long, env = "AGENTD_CREDENTIAL_MCP", value_name = "NAME=URL")]
-        credential_mcp: Option<crate::turn_mcp::McpServiceHook>,
-        /// Take only quarantined turns, ones whose holders kept dying; run
-        /// it with `--slots 1`.
-        #[arg(long, env = "AGENTD_EXECUTOR_QUARANTINE")]
-        quarantine: bool,
-    },
-    /// Run the file service (`fsd.rs`): the mount protocol sandboxes'
-    /// `fsdmount` folders use, contents straight to the object store, on
-    /// its own. `agentd serve` and install
-    /// gateways run it in process.
-    Fsd {
-        #[arg(long, env = "AGENTD_TOPOLOGY")]
-        topology: PathBuf,
-        #[arg(long, env = "AGENTD_STORE")]
-        store: String,
-        #[arg(long, env = "AGENTD_FSD_LISTEN")]
-        listen: SocketAddr,
-    },
-    /// Rebuild a shard from its restore points in the object store, as a
-    /// new incarnation (`restore.rs`): after it lost quorum, or to take it
-    /// back to a moment before a bad release. Stop its nodes first; the
-    /// voters are the shard's members in the topology file.
-    Restore {
-        /// Recover a stopped single-node install. Pass the agentd data directory
-        /// (the agentd subdirectory of --data for an all-in-one server).
-        #[arg(long, conflicts_with_all = ["topology", "shard", "nodes", "incarnation"])]
-        single_node_data: Option<PathBuf>,
-        #[arg(
-            long,
-            env = "AGENTD_TOPOLOGY",
-            required_unless_present = "single_node_data"
-        )]
-        topology: Option<PathBuf>,
-        #[arg(long, required_unless_present = "single_node_data")]
-        shard: Option<ShardId>,
-        #[arg(long, env = "AGENTD_STORE")]
-        store: String,
-        /// `<node>=<empty data directory>` for each node on this machine.
-        #[arg(long = "node", value_parser = parse_node_dir)]
-        nodes: Vec<(NodeId, PathBuf)>,
-        /// The moment to restore to, Unix milliseconds or RFC 3339; the
-        /// newest state without one.
-        #[arg(long, value_parser = parse_at)]
-        at: Option<i64>,
-        /// Seed these nodes from an incarnation already rebuilt on another
-        /// machine instead of rebuilding.
-        #[arg(long, conflicts_with = "at")]
-        incarnation: Option<u64>,
-        /// The data directory of a stopped replica that survived: its
-        /// snapshot and log extend the object store's (`restore::with_survivor`).
-        /// Give it whenever one replica is left; it holds every write that
-        /// was answered only once all replicas held it.
-        #[arg(long, conflicts_with_all = ["at", "incarnation"])]
-        survivor: Option<PathBuf>,
-        /// Report what a restore would find, and write nothing.
-        #[arg(long)]
-        dry_run: bool,
-    },
-    /// Take one org's sessions back to a moment, where they live now, on a
-    /// running fleet (`restore::restore_org`). No other org changes.
-    RestoreOrg {
-        #[arg(long, env = "AGENTD_TOPOLOGY")]
-        topology: PathBuf,
-        #[arg(long, env = "AGENTD_STORE")]
-        store: String,
-        #[arg(long)]
-        org: String,
-        /// The moment to restore to, Unix milliseconds or RFC 3339.
-        #[arg(long, value_parser = parse_at)]
-        at: i64,
-    },
-    /// Where a session is and what it is doing, and how each shard keeps
-    /// up (`inspect.rs`). Read only.
-    Inspect {
-        #[arg(long, env = "AGENTD_TOPOLOGY", conflicts_with = "url")]
-        topology: Option<PathBuf>,
-        /// Inspect an installed gateway with its API key.
-        #[arg(long, env = "AGENTD_URL", conflicts_with = "topology")]
-        url: Option<String>,
-        #[arg(long, env = "AGENTD_API_KEY")]
-        api_key: Option<String>,
-        /// Print JSON instead of text.
-        #[arg(long)]
-        json: bool,
-        #[command(subcommand)]
-        what: Inspect,
-    },
-    /// This container's CPU and memory and its machine's, as JSON
-    /// (`container.rs`), for load runs that sample every pod. Read only.
-    Usage,
-    /// Check the object store operations the shard's safety rests on
-    /// against the real store (`store_check.rs`), under a scratch prefix
-    /// it deletes after. Prints JSON; fails when any check does.
-    StoreCheck {
-        #[arg(long, env = "AGENTD_STORE")]
-        store: String,
-    },
-    /// Join small objects written before batching into larger ones: prompt
-    /// parts and feed archives (`repack.rs`). Safe beside a running shard
-    /// and safe to run again. Prints JSON.
-    Repack {
-        #[arg(long, env = "AGENTD_STORE")]
-        store: String,
-        /// Only list what a run would read and write.
-        #[arg(long)]
-        dry_run: bool,
-        /// Delete each small object once the one that replaces it was read
-        /// back and holds the same bytes. Without this they all stay.
-        #[arg(long, conflicts_with = "dry_run")]
-        delete_originals: bool,
-    },
-    /// Run a stateless gateway.
-    Gateway {
-        #[arg(long, env = "AGENTD_TOPOLOGY")]
-        topology: PathBuf,
-        #[arg(long)]
-        listen: SocketAddr,
-        /// Serve an install's push API and stream, and be its shards'
-        /// control plane (`install.rs`; the nodes' `AGENTD_CONTROL_PLANE`).
-        #[arg(long, env = "AGENTD_INSTALL")]
-        install: bool,
-        /// PEM certificate chain and key: serve TLS.
-        #[arg(long, env = "AGENTD_TLS_CERT", requires = "tls_key")]
-        tls_cert: Option<PathBuf>,
-        #[arg(long, env = "AGENTD_TLS_KEY", requires = "tls_cert")]
-        tls_key: Option<PathBuf>,
-        /// PEM CA: require client certificates it signed (mTLS).
-        #[arg(long, env = "AGENTD_CLIENT_CA", requires = "tls_cert")]
-        client_ca: Option<PathBuf>,
-        #[command(flatten)]
-        options: InstallOptions,
-    },
-    /// Start agentd. Use --dev on a private development machine.
-    #[command(display_order = 0)]
-    Serve {
-        /// Where the install keeps its state.
-        #[arg(long, env = "AGENTD_DATA", default_value = ".agentd")]
-        data: PathBuf,
-        #[arg(long, env = "AGENTD_LISTEN", default_value = "127.0.0.1:7700")]
-        listen: SocketAddr,
-        /// Allow local access without authentication and load provider keys from the environment.
-        #[arg(long)]
-        dev: bool,
-        /// Turns run at once.
-        #[arg(long, env = "AGENTD_SLOTS", default_value = "64")]
-        slots: usize,
-        #[arg(long, env = "AGENTD_MEMORY_BUDGET_MB", default_value = "1024")]
-        memory_budget_mb: u64,
-        /// Named MCP service root: `--service catalog=https://example.com`.
-        #[arg(long = "service", value_name = "NAME=URL")]
-        services: Vec<String>,
-        /// Discover per-turn MCP servers through an operator's NAME=URL capability.
-        #[arg(long, env = "AGENTD_TURN_MCP", value_name = "NAME=URL")]
-        turn_mcp: Option<crate::turn_mcp::McpServiceHook>,
-        /// Resolve typed credentials through an operator's NAME=URL capability.
-        #[arg(long, env = "AGENTD_CREDENTIAL_MCP", value_name = "NAME=URL")]
-        credential_mcp: Option<crate::turn_mcp::McpServiceHook>,
-        /// PEM certificate chain and key: serve TLS.
-        #[arg(long, env = "AGENTD_TLS_CERT", requires = "tls_key")]
-        tls_cert: Option<PathBuf>,
-        #[arg(long, env = "AGENTD_TLS_KEY", requires = "tls_cert")]
-        tls_key: Option<PathBuf>,
-        /// PEM CA: require client certificates it signed (mTLS).
-        #[arg(long, env = "AGENTD_CLIENT_CA", requires = "tls_cert")]
-        client_ca: Option<PathBuf>,
-        #[command(flatten)]
-        options: InstallOptions,
-    },
-    /// Transfer install ownership or recover it with the private fleet credential.
-    #[command(subcommand)]
-    Controller(crate::cluster::controller::Controller),
-    /// Register or update a named agent, or push a directory of JSON/YAML files.
-    #[command(
-        display_order = 1,
-        after_help = "Examples:\n  agentd push ./agents\n  agentd push helper --model openai/gpt-6-luna --instructions 'Answer briefly.'"
-    )]
-    Push {
-        /// Agent name with --model and --instructions, otherwise a directory.
-        target: PathBuf,
-        /// Configured provider and model, e.g. openrouter/meta/muse-ember-1.1.
-        #[arg(long, requires = "instructions", conflicts_with = "prune")]
-        model: Option<String>,
-        /// System instructions for the agent. Replaces its entire definition.
-        #[arg(long, requires = "model")]
-        instructions: Option<String>,
-        #[command(flatten)]
-        connection: run_chat::Connection,
-        /// Delete agents missing from the directory.
-        #[arg(long)]
-        prune: bool,
-    },
-    /// Print saved session text without calling a model.
-    #[command(display_order = 4)]
-    History {
-        /// Session ID printed by chat.
-        session: String,
-        #[command(flatten)]
-        connection: run_chat::Connection,
-    },
-    /// Create a session for a pushed agent and run one prompt.
-    #[command(display_order = 2)]
-    Run {
-        /// A previously pushed agent id.
-        agent: String,
-        /// Prompt text, or `-` to read all of standard input.
-        prompt: String,
-        #[command(flatten)]
-        client: crate::cli::run_chat::ClientOptions,
-    },
-    /// Create a session for a pushed agent and chat until EOF.
-    #[command(display_order = 3)]
-    Chat {
-        /// A previously pushed agent id.
-        agent: String,
-        #[command(flatten)]
-        client: crate::cli::run_chat::ClientOptions,
-    },
-    /// Run agentd in a Kubernetes cluster with its Helm chart (`k8s.rs`).
-    #[command(subcommand)]
-    K8s(crate::k8s::K8sCommand),
-}
-
-/// What an install is configured with, wherever it runs.
-#[derive(clap::Args, Clone)]
-struct InstallOptions {
-    /// The object store for history, restore points and the stream
-    /// (`serve`: `<data>/store` when unset).
-    #[arg(long = "install-store", env = "AGENTD_STORE")]
-    store: Option<String>,
-    /// Let pushed secrets come from the executor's environment, and push
-    /// provider keys found there. On `serve --dev`, enabled by default;
-    /// `--env-secrets=false` disables it.
-    #[arg(
-        long,
-        env = "AGENTD_ENV_SECRETS",
-        num_args = 0..=1,
-        default_missing_value = "true"
-    )]
-    env_secrets: Option<bool>,
-    /// Let pushed secrets use the operator-configured resolver.
-    #[arg(long, env = "AGENTD_ALLOW_SECRET_RESOLVER")]
-    allow_secret_resolver: bool,
-    /// A file of API keys, `id:secret` per line (also `AGENTD_API_KEYS`).
-    #[arg(long, env = "AGENTD_API_KEYS_FILE")]
-    api_keys_file: Option<PathBuf>,
-}
-
-impl InstallOptions {
-    fn env_secrets(&self, dev: bool) -> bool {
-        self.env_secrets.unwrap_or(dev)
-    }
-
-    /// An empty variable (Compose's `${X:-}`) means unset.
-    fn normalized(mut self) -> Self {
-        self.store = self.store.filter(|s| !s.is_empty());
-        self.api_keys_file = self.api_keys_file.filter(|p| !p.as_os_str().is_empty());
-        self
-    }
-
-    fn auth(&self, dev: bool) -> anyhow::Result<crate::install_auth::Auth> {
-        if dev {
-            return Ok(crate::install_auth::Auth::open());
-        }
-        let mut auth = crate::install_auth::Auth::default();
-        if let Ok(keys) = std::env::var("AGENTD_API_KEYS") {
-            auth = auth.with_keys(&keys)?;
-        }
-        if let Some(file) = &self.api_keys_file {
-            auth = auth.with_keys(&std::fs::read_to_string(file)?)?;
-        }
-        if let Ok(url) = std::env::var("AGENTD_JWKS_URL")
-            && !url.is_empty()
-        {
-            auth = auth.with_jwks(url);
-        }
-        Ok(auth)
-    }
-}
 
 /// A hosted shard must not expose `/dp/v1` or org routes with missing
 /// credentials. Standalone `serve` supplies its own link token and auth; an
@@ -498,17 +88,6 @@ fn require_shard_listener_token(
     Ok(())
 }
 
-#[derive(Subcommand)]
-enum Inspect {
-    /// Every shard: leader, shipping, snapshot age, load, and each node's lag.
-    Shards,
-    /// One session: its directory entry, its shard, its claim and its last
-    /// events.
-    Session { id: String },
-    /// Sessions part way through a move, with the directory's view of each.
-    Moves,
-}
-
 /// The trailing `-N` of `HOSTNAME`: a StatefulSet pod's ordinal, which
 /// names its node (decision: no shell in the image to compute it).
 fn hostname_ordinal() -> anyhow::Result<u64> {
@@ -556,13 +135,38 @@ fn parse_services(specs: &[String]) -> anyhow::Result<BTreeMap<String, String>> 
     Ok(services)
 }
 
+// Decision: logs go to stderr. Commands print results on stdout, and a
+// supervisor or `docker logs` collects both.
 pub fn init_tracing() {
     let _ = tracing_subscriber::fmt()
+        .with_writer(std::io::stderr)
+        .with_ansi(console::colors_enabled_stderr())
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
                 .unwrap_or_else(|_| "info,openraft=warn".into()),
         )
         .try_init();
+}
+
+/// The whole program: parse the command line, run until stopped and print a
+/// failure the way `--output` asks. For a binary whose command line this is.
+pub async fn main(host: impl Host) -> std::process::ExitCode {
+    let cli = Cli::read(std::env::args_os());
+    let output = cli.output;
+    if !cli.command.serves() {
+        // Rust ignores SIGPIPE, so `agentd guide | head` would panic on its
+        // next line. A server keeps that: a reader that left is no reason to
+        // stop it.
+        // SAFETY: restores a default disposition before any thread prints.
+        unsafe { libc::signal(libc::SIGPIPE, libc::SIG_DFL) };
+    }
+    match execute(host, cli).await {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(error) => {
+            output::report(output, &error);
+            std::process::ExitCode::FAILURE
+        }
+    }
 }
 
 /// Parse the command line and run until stopped.
@@ -578,7 +182,13 @@ where
     I: IntoIterator<Item = T>,
     T: Into<std::ffi::OsString> + Clone,
 {
+    execute(host, Cli::read(args)).await
+}
+
+async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
+    everruns_cli_contract::ui::init(cli.color);
     init_tracing();
+    let output = cli.output;
     let host: Arc<dyn Host> = Arc::new(host);
     // Decision: the control plane this data plane is linked to serves its
     // injected capabilities and its sessions' Memory; it is often on an
@@ -602,7 +212,6 @@ where
     if truthy("AGENTD_ALLOW_SECRET_RESOLVER") {
         crate::secret_sources::allow_resolver(true);
     }
-    let cli = Cli::parse_from(args);
     let host: Arc<dyn Host> = if let Some(path) = cli.capability_catalog {
         Arc::new(crate::capabilities::capability_catalog::CatalogHost {
             inner: host,
@@ -835,16 +444,17 @@ where
         }
         Mode::Inspect {
             topology,
-            url,
-            api_key,
             json,
+            connection,
             what,
-        } => match (topology, url) {
-            (Some(topology), None) => inspect(Topology::load(&topology)?, json, what).await,
-            (None, Some(url)) => inspect_url(&url, api_key.as_deref(), json, what).await,
-            _ => anyhow::bail!("give --topology or --url"),
-        },
-        Mode::Controller(command) => crate::cluster::controller::run(command).await,
+        } => {
+            let output = if json { Output::Json } else { output };
+            match topology {
+                Some(topology) => inspect(Topology::load(&topology)?, output, what).await,
+                None => inspect_server(&connection, output, what).await,
+            }
+        }
+        Mode::Controller(command) => controller::run(command, output).await,
         Mode::Usage => {
             println!("{}", serde_json::to_string(&crate::container::read())?);
             Ok(())
@@ -878,19 +488,10 @@ where
             topology,
             listen,
             install,
-            tls_cert,
-            tls_key,
-            client_ca,
+            tls,
             options,
         } => {
-            let tls = match (tls_cert, tls_key) {
-                (Some(cert), Some(key)) => Some(crate::install_tls::TlsFiles {
-                    cert,
-                    key,
-                    client_ca,
-                }),
-                _ => None,
-            };
+            let tls = tls.files();
             if install {
                 require_install_link(crate::node_control::link_token().as_deref())?;
             }
@@ -918,20 +519,11 @@ where
             services,
             turn_mcp,
             credential_mcp,
-            tls_cert,
-            tls_key,
-            client_ca,
+            tls,
             options,
         } => {
             let options = options.normalized();
-            let tls = match (tls_cert, tls_key) {
-                (Some(cert), Some(key)) => Some(crate::install_tls::TlsFiles {
-                    cert,
-                    key,
-                    client_ca,
-                }),
-                _ => None,
-            };
+            let tls = tls.files();
             let scheme = if tls.is_some() { "https" } else { "http" };
             let cfg = crate::serve::ServeConfig {
                 data,
@@ -963,40 +555,43 @@ where
             served.shutdown().await;
             Ok(())
         }
-        Mode::History {
-            session,
-            connection,
-        } => run_chat::history(&session, connection).await,
         Mode::Push {
             target,
             model,
             instructions,
-            connection,
             prune,
+            dry_run,
+            connection,
         } => {
-            let url = &connection.url;
-            let key = connection.api_key.as_deref();
-            let pushed = match (model, instructions) {
+            let sources = match (model, instructions) {
                 (Some(model), Some(instructions)) => {
-                    let id = target
-                        .to_str()
-                        .ok_or_else(|| anyhow::anyhow!("invalid agent name"))?;
-                    push::push_inline(url, key, id, &model, &instructions).await?
+                    let id = target.to_string_lossy();
+                    vec![push::inline(&id, &model, &instructions)?]
                 }
-                (None, None) => push::push(url, key, &target, prune).await?,
-                _ => anyhow::bail!("provide both --model and --instructions"),
+                _ => push::sources(&target, prune)?,
             };
-            for p in &pushed {
-                println!("{:<10} {} (revision {})", p.outcome, p.id, p.revision);
-            }
-            Ok(())
+            let client = Client::new(&connection)?;
+            push::push(&client, &sources, push::Options { prune, dry_run }, output).await
         }
+        Mode::History {
+            session,
+            connection,
+        } => run_chat::history(&session, &connection, output).await,
         Mode::Run {
             agent,
             prompt,
             client,
-        } => crate::cli::run_chat::run(&agent, &prompt, client).await,
-        Mode::Chat { agent, client } => crate::cli::run_chat::chat(&agent, client).await,
+            connection,
+        } => run_chat::run(&agent, &prompt, client, &connection, output).await,
+        Mode::Chat {
+            agent,
+            session,
+            client,
+            connection,
+        } => {
+            let (agent, session) = (agent.as_deref(), session.as_deref());
+            run_chat::chat(agent, session, client, &connection, output).await
+        }
         // Blocking: it only waits on kubectl and helm.
         Mode::K8s(command) => tokio::task::spawn_blocking(move || crate::k8s::run(command)).await?,
     }
@@ -1376,44 +971,44 @@ pub fn local_topology(shards: u32, nodes: u64, base: u16) -> Topology {
     topology
 }
 
-async fn inspect(topology: Topology, json: bool, what: Inspect) -> anyhow::Result<()> {
+/// Inspect a cluster's nodes directly, by their topology file.
+async fn inspect(topology: Topology, output: Output, what: Inspect) -> anyhow::Result<()> {
     use crate::inspect::Target;
     let target = match what {
         Inspect::Shards => Target::Shards,
-        Inspect::Session { id } => Target::Session(everruns::SessionId::parse(&id)?),
+        Inspect::Session { id } => {
+            Target::Session(everruns::SessionId::parse(&client::session_id(&id)?)?)
+        }
         Inspect::Moves => Target::Moves,
     };
-    println!("{}", crate::inspect::output(topology, json, target).await?);
+    let text = crate::inspect::output(topology, !output.is_text(), target).await?;
+    match output {
+        Output::Text => println!("{text}"),
+        _ => output.print(&serde_json::from_str(&text)?),
+    }
     Ok(())
 }
 
-async fn inspect_url(
-    url: &str,
-    api_key: Option<&str>,
-    json: bool,
+/// Inspect through a server, which knows its own nodes.
+async fn inspect_server(
+    connection: &client::Connection,
+    output: Output,
     what: Inspect,
 ) -> anyhow::Result<()> {
     let path = match what {
-        Inspect::Shards => "/v1/inspect/shards".to_owned(),
-        Inspect::Session { id } => {
-            let session = everruns::SessionId::parse(&id)?;
-            format!("/v1/inspect/session/{session}")
-        }
-        Inspect::Moves => "/v1/inspect/moves".to_owned(),
+        Inspect::Shards => "shards".to_owned(),
+        Inspect::Session { id } => format!("session/{}", client::session_id(&id)?),
+        Inspect::Moves => "moves".to_owned(),
     };
-    let url = format!("{}{}?json={json}", url.trim_end_matches('/'), path);
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(120))
-        .build()?;
-    let mut request = client.get(url);
-    if let Some(key) = api_key {
-        request = request.bearer_auth(key);
+    let path = format!("/v1/inspect/{path}?json={}", !output.is_text());
+    let client = Client::new(connection)?;
+    match output {
+        Output::Text => {
+            let answer = client.open(reqwest::Method::GET, &path, None).await?;
+            println!("{}", answer.text().await?);
+        }
+        _ => output.print(&client.get(&path).await?),
     }
-    let response = request.send().await?;
-    let status = response.status();
-    let body = response.text().await?;
-    anyhow::ensure!(status.is_success(), "inspection failed ({status}): {body}");
-    println!("{body}");
     Ok(())
 }
 

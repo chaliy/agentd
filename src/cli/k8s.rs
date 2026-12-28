@@ -165,7 +165,6 @@ pub struct UpArgs {
 }
 
 pub fn run(command: K8sCommand) -> Result<()> {
-    ui::init(ui::ColorChoice::Auto);
     match command {
         K8sCommand::Up(args) => up(*args),
         K8sCommand::Status(target) => status(&Cluster::resolve(target)?),

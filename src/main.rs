@@ -27,6 +27,6 @@ const MALLOC_OPTIONS: &[u8] = b"dirty_decay_ms:1000,muzzy_decay_ms:0\0";
 pub static malloc_conf: Option<&u8> = Some(&MALLOC_OPTIONS[0]);
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
-    agentd::cli::run(agentd::StandardHost::new()).await
+async fn main() -> std::process::ExitCode {
+    agentd::cli::main(agentd::StandardHost::new()).await
 }

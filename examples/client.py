@@ -34,7 +34,7 @@ def _daemon_env(data, key):
     # Keep the host's network path without inheriting provider or Doppler keys.
     network = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "SSL_CERT_FILE", "SSL_CERT_DIR")
     env = {name: os.environ[name] for name in network if name in os.environ}
-    env.update(AGENTD_API_KEYS="demo:" + key, HOME=data, PATH=os.defpath)
+    env.update(AGENTD_API_KEYS="demo:" + key, HOME=data, PATH=os.defpath, RUST_LOG="warn")
     return env
 
 

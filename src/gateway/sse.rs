@@ -198,15 +198,15 @@ async fn connect(
     ))
 }
 
-/// One SSE frame's fields the relay looks at.
+/// One SSE frame's fields the relay and the CLI look at.
 #[derive(Default)]
-struct Frame {
-    event: Option<String>,
-    id: Option<String>,
-    data: String,
+pub(crate) struct Frame {
+    pub event: Option<String>,
+    pub id: Option<String>,
+    pub data: String,
 }
 
-fn fields(raw: &[u8]) -> Frame {
+pub(crate) fn fields(raw: &[u8]) -> Frame {
     let mut frame = Frame::default();
     for line in String::from_utf8_lossy(raw).lines() {
         if let Some(value) = line.strip_prefix("event:") {
