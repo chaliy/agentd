@@ -68,6 +68,37 @@ class SandboxTest(unittest.TestCase):
         session.return_value.put_provider.assert_called_once_with(
             "anthropic", "anthropic", secret="anthropic")
 
+    def test_anthropic_compat_keeps_credentials_at_anthropic(self):
+        client = Mock()
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}, clear=True):
+            app.configure(client, {}, "anthropic", anthropic_compat=True)
+            with self.assertRaises(SystemExit):
+                app.configure(client, {}, "openai", anthropic_compat=True)
+        client.put_secret.assert_called_once_with("anthropic", "test-key")
+        client.put_provider.assert_called_once_with(
+            "anthropic", "openai", secret="anthropic",
+            base_url="https://api.anthropic.com/v1", api="chat_completions")
+
+    def test_proxy_configures_both_sdk_pools(self):
+        class Pool:
+            def __init__(self, config=None):
+                self.config = config
+
+        def endpoint():
+            return SimpleNamespace(configuration=SimpleNamespace(host="https://app.daytona.io/api"),
+                                   rest_client=Pool())
+        service = SimpleNamespace(_api_client=endpoint(), _toolbox_api_client=endpoint())
+        with patch.dict(os.environ, {"HTTPS_PROXY": "http://proxy.example:8080",
+                                     "SSL_CERT_FILE": "/trusted.pem"}, clear=True):
+            os.environ["NO_PROXY"] = "app.daytona.io"
+            with self.assertRaises(SystemExit):
+                app.use_proxy(service)
+            del os.environ["NO_PROXY"]
+            app.use_proxy(service)
+            for client in (service._api_client, service._toolbox_api_client):
+                self.assertEqual(client.configuration.proxy, os.environ["HTTPS_PROXY"])
+                self.assertEqual(client.configuration.ssl_ca_cert, "/trusted.pem")
+
     def test_repair(self):
         with tempfile.TemporaryDirectory() as cwd, app.private_daemon(
             app.ROOT / "target/debug/examples/replay"

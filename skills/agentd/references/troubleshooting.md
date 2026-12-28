@@ -80,3 +80,12 @@ See [agents.md](agents.md#keep-agents-in-git).
 Search the [issues](https://github.com/chaliy/agentd/issues). If the user wants
 to report it, include the version, the platform, the exact command and the log
 lines, without secrets.
+
+## Example network failures
+
+When outbound HTTPS requires a trusted proxy, keep TLS checks enabled.
+The packaged Claude demo supports `--provider anthropic --anthropic-compat`
+for Anthropic's Chat Completions endpoint. The Daytona client accepts
+`--daytona-proxy` to use the host's HTTPS_PROXY. Both live examples can
+incur charges. Confirm the selected provider and avoid retrying uncertain
+turns or creating duplicate sandboxes.

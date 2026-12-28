@@ -7,11 +7,11 @@ from client import Client, private_daemon
 from providers import configure, options
 
 
-def register(client, provider=None, doppler=None):
+def register(client, provider=None, doppler=None, *, anthropic_compat=False):
     package = Path(__file__).with_name("demo") / "agent.json"
     definition = json.loads(package.read_text())
     if provider:
-        configure(client, definition, provider, doppler)
+        configure(client, definition, provider, doppler, anthropic_compat=anthropic_compat)
         print("Model", definition["model"]["model"])
     else:
         definition["model"] = {"provider": "Sim", "model": "llmsim-default"}
@@ -26,13 +26,17 @@ def main():
     options(parser)
     parser.add_argument("--doppler", nargs=2, metavar=("PROJECT", "CONFIG"),
                         help="read only the selected API key with the Doppler CLI")
+    parser.add_argument("--anthropic-compat", action="store_true",
+                        help="use Anthropic's Chat Completions endpoint instead of Messages")
     parser.add_argument("prompt", nargs="?", default="Can I drop off my bike on Monday?")
     args = parser.parse_args()
+    if args.anthropic_compat and args.provider != "anthropic":
+        parser.error("--anthropic-compat requires --provider anthropic")
     if args.doppler and not args.provider:
         parser.error("--doppler requires a live provider")
     with private_daemon() as address:
         client = Client(*address)
-        agent = register(client, args.provider, args.doppler)
+        agent = register(client, args.provider, args.doppler, anthropic_compat=args.anthropic_compat)
         sid = client.create_session(agent)
         print("Session", sid, "" if args.provider else "(simulated replies)")
         print("You:", args.prompt)
