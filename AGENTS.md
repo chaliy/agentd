@@ -45,5 +45,36 @@ material from the contributing guide.
   Use [the verification strategy](knowledge/operations/testing.md) to select
   additional checks. Run `just docs` for public guide and site changes.
 - Use Conventional Commits. Use `chore` for knowledge and guidance alone.
-  Keep each commit coherent. Deliver directly to `main` unless review is
-  requested. Keep dependency updates separate from feature work.
+  Keep each commit coherent. Deliver directly to `main` once CI is green unless
+  review is requested. Keep dependency updates separate from feature work.
+
+## Definition of done
+
+A change is done when every surface it affects is updated in the same change
+and `main` is green with it. Check each one:
+
+- **Docs**: [docs](docs/), the [README](README.md) and [site](site/README.md)
+  match the new behavior.
+- **CLI**: new or changed capabilities are reachable from the `agentd` command,
+  with accurate help, output and errors.
+- **Public skill**: [skills/agentd](skills/agentd/SKILL.md) and its references
+  teach the current commands and API.
+- **Knowledge**: affected concepts, indexes and the log are current.
+
+If a surface needs no update, say so when you report the work.
+
+## Keep main green
+
+Never push to `main` until CI is fully green on the exact commit you will push.
+
+1. Rebase on the latest `origin/main` and push to a branch. A branch push alone
+   does not start CI. Open a pull request or run
+   `gh workflow run ci.yml --ref <branch>`.
+2. Also run each workflow in [.github/workflows](.github/workflows/) whose `push`
+   paths match your change. Some have no pull request trigger and otherwise
+   run only after the change reaches `main`.
+3. Wait for every job to pass. Pending, cancelled or failed is not green.
+4. Fast-forward `main` to the tested commit. If `main` has moved, rebase and
+   repeat the checks. Never force-push `main`.
+5. Watch the runs on `main` until they pass. If `main` is red, fixing or
+   reverting the cause comes before any other work.
