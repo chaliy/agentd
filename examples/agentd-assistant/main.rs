@@ -21,14 +21,10 @@ use serde_json::{Value, json};
 fn clock() -> FunctionTool {
     FunctionTool::new(
         "utc_now",
-        "The current UTC time in Unix seconds.",
+        "The current UTC time, RFC 3339.",
         json!({ "type": "object", "properties": {} }),
         |_args: Value| async move {
-            let secs = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map_err(|error| error.to_string())?
-                .as_secs();
-            Ok::<_, String>(json!({ "unix_seconds": secs }))
+            Ok::<_, String>(json!({ "utc_now": chrono::Utc::now().to_rfc3339() }))
         },
     )
 }

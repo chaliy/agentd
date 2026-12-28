@@ -244,7 +244,8 @@ pub async fn push(
                 everruns_cli_contract::ui::warn(format!("{}: {warning}", p.id));
             }
         }
-        if done.iter().any(|p| !p.warnings.is_empty()) {
+        let mut warnings = done.iter().flat_map(|p| &p.warnings);
+        if warnings.any(|warning| warning.contains("no provider")) {
             everruns_cli_contract::ui::detail("Create a provider with `agentd providers set`");
         }
         for source in sources {

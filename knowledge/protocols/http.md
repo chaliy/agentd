@@ -12,7 +12,10 @@ A deployment can serve many applications without an Everruns control plane.
 [runtime host](../../src/runtime/host.rs) before accepting it. Identical pushes
 keep the revision. Updating an agent must leave existing conversations on
 their original revision so redeploying a service cannot silently change a
-turn already in progress.
+turn already in progress. The id in the path identifies an agent, so a
+definition may leave its [name](../../src/install/agent_name.rs) out. A name that
+differs is kept and the push warns, except from a controller that sends a catalog
+card, whose ids are its own.
 
 A [provider](../../src/install/providers.rs) is an object of its own between an
 agent and a secret: the agent names the provider, the provider names a driver
@@ -20,7 +23,9 @@ and a secret. Keys can then rotate, and endpoints change, without a new agent
 revision. An agent or session may override the key and nothing else, so a
 narrower key never has to repeat the endpoint it is for. An agent may be pushed
 before its provider. That push warns instead of failing, since controllers
-create the two in either order. Creating a provider through a secret's `bind`
+create the two in either order. An executor remembers providers briefly but
+never that [one is missing](../../src/capabilities/providers.rs), because the
+person who reads that error creates the provider and retries at once. Creating a provider through a secret's `bind`
 is deprecated and writes the same record.
 
 [Model listing](../../src/execution/model_listing.rs) runs on an executor, the
@@ -56,7 +61,11 @@ for a client.
 
 A successful HTTP exchange can carry a failed turn. Check the terminal status
 and retain the session ID across application restarts. A timeout leaves the
-outcome unknown. Read history before issuing another request. For turns that
+outcome unknown. Read history before issuing another request. A completed turn
+carries its [answer as plain text](../../src/gateway/wait.rs), the same words
+`agentd run` prints, so simple clients need no knowledge of content parts. A
+provider error's [wording](../../src/runtime/error_wording.rs) is settled before
+the event is committed, so every read of the conversation agrees. For turns that
 need [client tools](client-tools.md), the client must keep consuming events.
 
 The [contract test](../../verifiers/api_contract.py) verifies the packaged

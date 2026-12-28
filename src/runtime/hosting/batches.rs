@@ -200,6 +200,7 @@ impl Ports {
                     let Some(mut request) = requests.next() else {
                         break;
                     };
+                    crate::error_wording::reword(&mut request.data);
                     // Large prompts and strings retain their existing supported
                     // offload path; the byte budget applies to the prepared
                     // authority payload, not the original provider response.

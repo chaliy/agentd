@@ -932,7 +932,13 @@ pub(super) struct InstallOptions {
     /// Object store for history, backups and the event stream:
     /// `s3://bucket/prefix` or `file:///dir`. `serve` keeps them in its data
     /// directory by default
-    #[arg(long = "install-store", env = "AGENTD_STORE", value_name = "URL")]
+    // `--install-store` was the name through 0.1.2.
+    #[arg(
+        long,
+        alias = "install-store",
+        env = "AGENTD_STORE",
+        value_name = "URL"
+    )]
     pub store: Option<String>,
     /// Let secrets come from this process's environment, model provider keys
     /// included. On by default with `serve --dev`

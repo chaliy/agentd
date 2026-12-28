@@ -156,7 +156,7 @@ fn read_one(path: &Path) -> Result<Source> {
         "json" | "yaml" | "yml" if flat => Some(parse(path)?),
         _ => None,
     };
-    let definition = match raw {
+    let mut definition = match raw {
         Some(raw) if !needs_folder(path, &raw) => raw,
         _ => {
             let package = AgentPackage::load(path).map_err(|e| invalid(path, &e))?;
@@ -181,8 +181,19 @@ fn read_one(path: &Path) -> Result<Source> {
         .hint("Use letters, digits, `-`, `_` and `.`")
         .into());
     }
+    let id = id.to_owned();
+    if flat {
+        // As the server does, so `validate`, `diff` and a dry run see the
+        // definition that a push stores.
+        let package = match definition.get("definition") {
+            Some(_) => &mut definition["definition"],
+            None => &mut definition,
+        };
+        crate::install::agent_name::settle(&id, package, true)
+            .map_err(|e| Failure::new("invalid_agent", format!("{}: {e}", path.display())))?;
+    }
     Ok(Source {
-        id: id.to_owned(),
+        id,
         path: path.to_owned(),
         definition,
     })

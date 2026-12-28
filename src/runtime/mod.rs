@@ -5,6 +5,7 @@ pub(crate) mod authority;
 pub(crate) mod claim_tests;
 pub(crate) mod conversation;
 pub mod dp;
+pub(crate) mod error_wording;
 pub mod host;
 pub mod hosting;
 pub mod platform;

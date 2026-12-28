@@ -1001,6 +1001,7 @@ impl Ports {
         // the event that names it, so neither the log nor this executor's
         // copy of the event carries it (`prompt_parts.rs`).
         let mut request = request;
+        crate::error_wording::reword(&mut request.data);
         let store = self.inner.store().map_err(|e| backend(e.to_string()))?;
         crate::prompt_parts::detach(&store, self.session, &mut request).await;
         let started = std::time::Instant::now();

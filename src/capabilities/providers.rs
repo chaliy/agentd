@@ -394,9 +394,14 @@ impl ProviderStore for OrgProviders {
                 return Ok(Some(with_key(*config, key)));
             }
         }
-        if let Some(Material::Provider(config)) = self.of(&org, whole).await? {
+        if let Some(Material::Provider(config)) = self.of(&org, whole.clone()).await? {
             return Ok(Some(with_key(*config, key)));
         }
+        // Decision: a missing provider is never remembered. Someone who reads
+        // that it is missing creates it and tries again at once; a remembered
+        // miss would keep telling them to create it. Missing overrides stay
+        // remembered: almost every session has none, at each model call.
+        self.opened.lock().pop(&(org.clone(), whole));
         if self
             .hosted
             .get()
@@ -582,6 +587,43 @@ mod tests {
         serde_json::json!({
             "provider_key": "main", "provider_type": "openai", "base_url": base_url,
         })
+    }
+
+    /// `Scoped`, whose connections can be added while it runs.
+    struct Growing(Mutex<Scoped>);
+
+    #[async_trait::async_trait]
+    impl OrgMaterial for Growing {
+        fn tenant(&self, _session: SessionId) -> Option<String> {
+            Some("shop".into())
+        }
+
+        async fn connection(&self, _org: &str, id: &str) -> anyhow::Result<Option<Connection>> {
+            let now = Scoped(self.0.lock().0.clone());
+            now.connection(_org, id).await
+        }
+
+        async fn secret(&self, _org: &str, secret_id: &str) -> anyhow::Result<Vec<u8>> {
+            Ok(secret_id.into())
+        }
+    }
+
+    /// 0.1.2: a turn that failed for a missing provider kept failing for 30
+    /// seconds after the provider was created.
+    #[tokio::test]
+    async fn a_provider_created_after_a_failed_turn_works_at_once() {
+        let providers = Arc::new(OrgProviders::default());
+        let growing = Arc::new(Growing(Mutex::new(Scoped(Vec::new()))));
+        let material: Arc<dyn OrgMaterial> = growing.clone();
+        providers.bind(Arc::downgrade(&material));
+        let key = ProviderKey::new("main");
+        let session = SessionId::new();
+        let ask = || providers.get_provider_config_for_session(&key, session);
+        assert!(ask().await.is_err());
+        let made = ("llm:main", KIND, provider("https://shared"));
+        growing.0.lock().0.push(made);
+        let config = ask().await.unwrap().unwrap();
+        assert_eq!(config.base_url.unwrap(), "https://shared");
     }
 
     #[tokio::test]

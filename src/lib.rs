@@ -95,6 +95,7 @@ pub use raft::group;
 pub use raft::moves;
 pub use raft::sm;
 pub use runtime::dp;
+pub(crate) use runtime::error_wording;
 pub use runtime::host;
 pub use runtime::hosting;
 pub use runtime::platform;

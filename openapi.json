@@ -40,7 +40,8 @@
             "type": "integer"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "The agent's id in the path when left out"
           },
           "instructions": {
             "type": "string"
@@ -84,7 +85,7 @@
           },
           "warnings": {
             "type": "array",
-            "description": "What will stop the agent's turns, such as a provider that does not exist yet.",
+            "description": "What looks wrong although the push worked, such as a provider that does not exist yet or a name that differs from the id.",
             "items": {
               "type": "string"
             }
@@ -110,6 +111,10 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "agent": {
+            "type": "string",
+            "description": "The agent's id, in the answer to a create"
           }
         },
         "required": [
@@ -299,7 +304,8 @@
         "type": "object",
         "properties": {
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "completed, failed or timeout"
           },
           "message": {
             "$ref": "#/components/schemas/Message"
@@ -309,6 +315,10 @@
             "items": {
               "$ref": "#/components/schemas/Message"
             }
+          },
+          "text": {
+            "type": "string",
+            "description": "The answer of a completed turn: the text of the agent's new messages, one per line"
           },
           "api_version": {
             "type": "string"
@@ -1354,6 +1364,13 @@
                       "items": {
                         "$ref": "#/components/schemas/Session"
                       }
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Null on the last page"
                     }
                   }
                 }
@@ -1381,6 +1398,14 @@
               "type": "integer"
             },
             "in": "query"
+          },
+          {
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "description": "next_cursor of the page before"
           }
         ]
       },
@@ -1990,6 +2015,13 @@
                       "items": {
                         "$ref": "#/components/schemas/Session"
                       }
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Null on the last page"
                     }
                   }
                 }
@@ -2017,6 +2049,14 @@
               "type": "integer"
             },
             "in": "query"
+          },
+          {
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "description": "next_cursor of the page before"
           }
         ]
       },
@@ -3178,6 +3218,25 @@
       "get": {
         "operationId": "getCapabilities",
         "summary": "Get capabilities",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/tools": {
+      "get": {
+        "operationId": "getTools",
+        "summary": "Get the tools compiled into the server",
         "responses": {
           "200": {
             "description": "Success",

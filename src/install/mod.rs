@@ -48,6 +48,7 @@
 //!   scoped secret is stored as `name@scope` with its binding
 //!   `llm:provider@scope`, so it seals and moves like any other.
 
+pub(crate) mod agent_name;
 pub mod auth;
 pub mod linked;
 pub mod namespace_sessions;
@@ -553,7 +554,9 @@ async fn push_agent(
         )));
     }
     let org = namespace_id(ns)?;
-    let (package, catalog) = agent_body(body)?;
+    let (mut package, catalog) = agent_body(body)?;
+    let name_warning =
+        agent_name::settle(agent, &mut package, catalog.is_some()).map_err(invalid)?;
     // A malformed definition is refused at push, not at its first turn.
     crate::host::package(&package).map_err(|e| invalid(format!("agent: {e}")))?;
     let card: Option<crate::dp::AgentCard> = catalog
@@ -564,7 +567,8 @@ async fn push_agent(
     if let Some(check) = install.agent_check.get() {
         check(&package).map_err(|e| invalid(format!("agent: {e}")))?;
     }
-    let warnings = providers::agent_warnings(gateway, &org, &package).await?;
+    let mut warnings = providers::agent_warnings(gateway, &org, &package).await?;
+    warnings.extend(name_warning);
     let current = gateway.agent_revision(&org, agent).await.ok();
     if current
         .as_ref()

@@ -3,7 +3,8 @@
 //! session's events until the turn that carries the message ends, and
 //! answers as the control plane does (`api/messages.rs`): `200` with
 //! `completed` or `failed` and the messages after the sent one, or `202`
-//! with `timeout` and what exists so far.
+//! with `timeout` and what exists so far. A completed turn also has `text`,
+//! the answer in plain words.
 //!
 //! The turn is found by the message, not by a count taken before it was
 //! sent: a shard admits a message into a running turn (it steers it), so the
@@ -118,6 +119,24 @@ fn failed(event: &Event, otherwise: &str) -> Ended {
     }
 }
 
+/// The agent's words in `messages`, as `agentd run` prints them: a line per
+/// message, without the errors an earlier failed turn left in the log. A
+/// client that only wants the answer needs no walk through content parts.
+fn answer_text(messages: &[Value]) -> String {
+    let texts = messages
+        .iter()
+        .filter(|m| m["role"] == "agent" && m["metadata"]["error_code"].is_null())
+        .map(|m| {
+            let parts = m["content"].as_array().into_iter().flatten();
+            parts
+                .filter(|part| part["type"] == "text")
+                .filter_map(|part| part["text"].as_str())
+                .collect::<String>()
+        })
+        .filter(|text| !text.is_empty());
+    texts.collect::<Vec<_>>().join("\n")
+}
+
 /// Follow `session` until the turn that carries `message` ends or the
 /// budget runs out, and answer as the control plane's wait does.
 /// `accepted` is the `201` body, kept for a message not read back yet.
@@ -153,6 +172,7 @@ pub(crate) async fn answer(
         }
         tokio::time::sleep(POLL.min(deadline.saturating_duration_since(Instant::now()))).await;
     }
+    let text = (follow.ended == Some(Ended::Completed)).then(|| answer_text(&follow.after));
     let mut failure = None;
     let (code, status) = match follow.ended {
         Some(Ended::Completed) => (StatusCode::OK, "completed"),
@@ -169,6 +189,9 @@ pub(crate) async fn answer(
         "message": follow.sent.unwrap_or(accepted),
         "messages": follow.after,
     });
+    if let Some(text) = text {
+        body["text"] = json!(text);
+    }
     if let Some((error, code)) = failure {
         body["error"] = json!(error);
         if let Some(code) = code {
@@ -211,6 +234,21 @@ mod tests {
                 code: None
             })
         );
+    }
+
+    #[test]
+    fn the_answer_text_is_what_the_agent_said() {
+        let part = |text: &str| json!({ "type": "text", "text": text });
+        let messages = [
+            json!({ "role": "agent", "content": [part("Let me look.")] }),
+            json!({ "role": "agent", "content": [{ "type": "tool_call", "name": "hours" }] }),
+            json!({ "role": "user", "content": [part("And Sunday?")] }),
+            json!({ "role": "agent", "content": [part("no key")],
+                    "metadata": { "error_code": "provider_misconfigured" } }),
+            json!({ "role": "agent", "content": [part("Closed "), part("on Sunday.")] }),
+        ];
+        assert_eq!(answer_text(&messages), "Let me look.\nClosed on Sunday.");
+        assert_eq!(answer_text(&[]), "");
     }
 
     #[test]
