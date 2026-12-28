@@ -56,11 +56,24 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
                   .map(el => [el.tagName, el.clientWidth, el.scrollWidth, el.innerText.slice(0, 60)])""")
                 if overflow:
                     raise SystemExit(f"{route} overflows at {width}px: {overflow}")
+                blocks = page.locator("article .nb-code-figure:not([data-mermaid-diagram])")
+                assert blocks.evaluate_all("""els => els.every(el =>
+                    getComputedStyle(el).backgroundColor === 'rgb(11, 22, 41)' &&
+                    getComputedStyle(el.querySelector('pre')).backgroundColor === 'rgba(0, 0, 0, 0)'
+                )"""), route
+                if route == "/install/":
+                    for snippet in ("docker run -d", "Set up agentd locally"):
+                        block = blocks.filter(has_text=snippet)
+                        expected = block.locator("pre code").text_content().strip()
+                        await_copy = "async s => (await navigator.clipboard.readText()).trim() === s"
+                        block.locator(".nb-code-copy").click()
+                        page.wait_for_function(await_copy, arg=expected, timeout=5000)
                 if route == "/quickstart/":
                     article = page.locator("article.docs-content")
                     command = article.locator("figure").filter(has_text='agentd run bike-shop "Can I bring my bike on Monday?"')
                     output = command.locator("xpath=following-sibling::*[1]")
                     assert "Session session_" in output.inner_text()
+                    assert output.locator(".nb-code-copy").is_hidden()
                     assert abs(command.bounding_box()["y"] + command.bounding_box()["height"]
                                - output.bounding_box()["y"]) < 1
                     command.locator(".nb-code-copy").click()
