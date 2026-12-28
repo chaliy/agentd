@@ -30,6 +30,9 @@ pub struct Pushed {
     /// `created`, `updated`, `unchanged`, `deleted`.
     pub outcome: &'static str,
     pub revision: u64,
+    /// What the server says will not work yet, such as a missing provider.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub warnings: Vec<String>,
 }
 
 pub struct Options {
@@ -143,6 +146,7 @@ async fn plan(client: &Client, sources: &[Source], prune: bool) -> Result<Vec<Pu
             id: source.id.clone(),
             outcome,
             revision,
+            warnings: Vec::new(),
         });
     }
     if prune {
@@ -156,6 +160,7 @@ fn deleted((id, revision): (String, u64)) -> Pushed {
         id,
         outcome: "deleted",
         revision,
+        warnings: Vec::new(),
     }
 }
 
@@ -193,6 +198,12 @@ async fn publish(
             id: source.id.clone(),
             outcome,
             revision,
+            warnings: body["warnings"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|warning| warning.as_str().map(str::to_owned))
+                .collect(),
         });
     }
     if prune {
@@ -227,6 +238,14 @@ pub async fn push(
     if output.is_text() {
         for p in &done {
             println!("{} {} (revision {})", colored(p.outcome), p.id, p.revision);
+        }
+        for p in &done {
+            for warning in &p.warnings {
+                everruns_cli_contract::ui::warn(format!("{}: {warning}", p.id));
+            }
+        }
+        if done.iter().any(|p| !p.warnings.is_empty()) {
+            everruns_cli_contract::ui::detail("Create a provider with `agentd providers set`");
         }
         for source in sources {
             packages::warn_ignored(&source.id, &source.ignored());

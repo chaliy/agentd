@@ -74,6 +74,47 @@ agentd chat --session SESSION_ID
 `--session` continues one. Replies appear as they are generated. Ctrl-C stops
 the current answer. A failed answer does not end `chat`.
 
+## Connect a model provider
+
+An agent's model, such as `openai/gpt-6-luna`, starts with the name of a
+provider. `serve --dev` creates providers from the keys in its environment. On
+another server, store the key and create the provider yourself.
+
+```bash
+agentd secrets set openai-key --from-env OPENAI_API_KEY
+agentd providers set openai --secret openai-key
+agentd providers models openai
+```
+
+`secrets set` also reads the value from standard input. It never takes it as an
+argument, because other programs can see those. `providers models` asks the
+vendor, so it also checks the key. It needs a running executor, which `serve`
+includes.
+
+Set `--driver` when the provider's name is not a driver's, and `--base-url` for
+an OpenAI-compatible endpoint:
+
+```bash
+agentd providers set local --driver openai --secret local-key \
+  --base-url http://localhost:8000/v1
+```
+
+agentd does not list the models of an endpoint on a private address such as
+this one. Agents can still use it.
+
+`agentd providers drivers` lists the drivers and the fields each needs in its
+secret. Give several fields by repeating `--from-env FIELD=VARIABLE`.
+
+Give one agent or session its own key. The rest of the provider stays the same.
+
+```bash
+agentd providers set-key openai --secret orders-key --agent orders
+agentd providers unset-key openai --agent orders
+```
+
+`agentd secrets list` shows what uses each secret, never its value. A secret
+that a provider uses cannot be deleted. Both commands take `--namespace NAME`.
+
 ## Follow a session
 
 ```bash
@@ -139,7 +180,7 @@ agentd run bike-shop "Are you open on Monday?" -o json
 {
   "error": {
     "code": "provider_misconfigured",
-    "hint": "Provider openai has no working key: ...",
+    "hint": "Provider openai is missing or has no working key: ...",
     "message": "turn failed: ...",
     "session_id": "session_01a2b930a40f763a9ffe23cf46184a41"
   }

@@ -26,7 +26,7 @@ session ID and `Actor turn failed`.
 
 | Code, log or symptom | Fix |
 | --- | --- |
-| `provider_misconfigured` | The server has no working key for that provider. Load it and restart a `--dev` server, or [store a secret](agents.md#connect-a-model-provider) |
+| `provider_misconfigured` | The provider does not exist or its key does not work. Load the key and restart a `--dev` server, or [create the provider](agents.md#connect-a-model-provider). `agentd providers models PROVIDER` checks it |
 | The provider reports an authentication or quota error | Replace the key or fix the account. Do not retry in a loop |
 | The provider does not know the model | Check the provider's model list and push the corrected agent |
 | It worked before a restart | The server started without the provider key in its environment |

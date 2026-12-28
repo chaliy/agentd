@@ -11,7 +11,7 @@ use super::client::{Client, Connection, segment, session_id};
 use super::output::{Failure, Output, table};
 
 /// Say what was done, in both kinds of output.
-fn done(output: Output, id: &str, outcome: &str) {
+pub(super) fn done(output: Output, id: &str, outcome: &str) {
     if output.is_text() {
         println!("{outcome:<10} {id}");
     } else {
@@ -160,7 +160,7 @@ pub async fn sessions(command: Sessions, connection: &Connection, output: Output
     Ok(())
 }
 
-fn cell(value: &Value) -> String {
+pub(super) fn cell(value: &Value) -> String {
     match value {
         Value::Null => String::new(),
         Value::String(text) => text.clone(),

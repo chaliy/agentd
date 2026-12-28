@@ -74,28 +74,37 @@ as `max_iterations`. See [tools.md](tools.md) and the
 
 ## Connect a model provider
 
-`model.provider` names a provider key stored on the server.
+`model.provider` names a provider on the server: a vendor's driver, its
+settings and the secret with its key.
 
-- With `--dev`, provider keys in the server's environment are registered at
-  startup.
-- Otherwise store the key as a secret. This reads it from the environment so
-  that it never appears in the command line.
+- With `--dev`, the server creates providers at startup from the keys in its
+  environment.
+- Otherwise store the key as a secret and create the provider. `--from-env`
+  names the variable, so the key never appears in the command line.
 
 ```sh
-printf '%s' "$OPENAI_API_KEY" |
-  jq -Rs '{value: ., bind: {model: "openai"}}' |
-  curl -fsS -X PUT "$AGENTD_URL/v1/secrets/openai" \
-    -H "Authorization: Bearer $AGENTD_API_KEY" --json @- -o /dev/null
+agentd secrets set openai-key --from-env OPENAI_API_KEY
+agentd providers set openai --secret openai-key
+agentd providers models openai     # asks the vendor, so it checks the key too
 ```
 
-For an OpenAI-compatible endpoint, choose your own provider name in
-`bind.model` and add `provider_type`, `base_url` and `api`. A key can also be
-scoped to one agent or session. The narrowest one wins. The
-[API reference](https://agentd.chaliy.name/api/#secrets) has the fields.
+For an OpenAI-compatible endpoint, choose your own provider name and add
+`--driver openai --base-url URL`. `agentd providers drivers` lists the drivers
+and the fields each needs in its secret. Give several fields by repeating
+`--from-env FIELD=VARIABLE`.
 
-Check the provider's current model list before choosing a model ID. agentd
-accepts a push without calling the model, so a wrong ID or a missing key only
-shows up when a turn runs. The failed turn then says so.
+One agent or session can have its own key while the rest of the provider stays:
+
+```sh
+agentd providers set-key openai --secret orders-key --agent orders
+```
+
+These commands need a server newer than 0.1.2. The
+[API reference](https://agentd.chaliy.name/api/#providers) has the HTTP routes.
+
+Choose a model ID from `agentd providers models`. A push succeeds without
+calling the model. It warns when the provider does not exist, but a wrong model
+ID or key only shows up when a turn runs. The failed turn then says so.
 
 ## Change an agent
 

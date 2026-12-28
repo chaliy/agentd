@@ -26,10 +26,11 @@ const SKILL_HELP: &str =
   https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md";
 
 /// The root help's commands, in the order a new user needs them.
-pub(super) const GROUPS: [(&str, &[&str]); 5] = [
+pub(super) const GROUPS: [(&str, &[&str]); 6] = [
     ("Get started", &["serve", "init", "push", "run", "chat"]),
     ("Agents", &["agents", "validate", "diff", "capabilities"]),
     ("Sessions", &["sessions", "watch", "history"]),
+    ("Models", &["providers", "secrets"]),
     ("Operate", &["inspect", "controller", "k8s", "guide"]),
     (
         "Run a cluster",
@@ -562,6 +563,38 @@ pub(super) enum Mode {
         #[command(subcommand)]
         command: Agents,
     },
+    /// Connect model vendors that agents name in `model`
+    ///
+    /// A provider is a vendor's driver, its settings and the secret that holds
+    /// its key. An agent with the model `openai/gpt-6-luna` uses the provider
+    /// `openai`.
+    #[command(
+        after_help = "Examples:\n  agentd secrets set openai-key --from-env OPENAI_API_KEY\n  agentd providers set openai --secret openai-key\n  agentd providers models openai"
+    )]
+    Providers {
+        /// Work in this namespace instead of the default one
+        #[arg(long, global = true, value_name = "NAME")]
+        namespace: Option<String>,
+        #[command(flatten)]
+        connection: Connection,
+        #[command(subcommand)]
+        command: Providers,
+    },
+    /// Store the keys that providers use
+    ///
+    /// A stored value is encrypted and never shown again.
+    #[command(
+        after_help = "Examples:\n  agentd secrets set openai-key --from-env OPENAI_API_KEY\n  agentd secrets set openai-key < key.txt\n  agentd secrets set azure --from-env client_id=AZURE_ID --from-env client_secret=AZURE_SECRET"
+    )]
+    Secrets {
+        /// Work in this namespace instead of the default one
+        #[arg(long, global = true, value_name = "NAME")]
+        namespace: Option<String>,
+        #[command(flatten)]
+        connection: Connection,
+        #[command(subcommand)]
+        command: Secrets,
+    },
     /// List, continue, stop and delete sessions
     Sessions {
         #[command(flatten)]
@@ -680,6 +713,114 @@ pub(super) enum Agents {
         /// Agent ID
         agent: String,
     },
+}
+
+#[derive(Subcommand)]
+pub(super) enum Providers {
+    /// List the providers agents can use
+    List,
+    /// Show a provider's settings and the name of its secret
+    Show {
+        /// Provider name
+        provider: String,
+    },
+    /// Create a provider, or replace all its settings
+    #[command(
+        after_help = "Examples:\n  agentd providers set openai --secret openai-key\n  agentd providers set local --driver openai --secret local-key --base-url http://localhost:8000/v1"
+    )]
+    Set {
+        /// Name that agents use, before the slash in `openai/gpt-6-luna`
+        provider: String,
+        /// How to talk to the vendor, from `agentd providers drivers`.
+        /// Default: the driver with the provider's name
+        #[arg(long)]
+        driver: Option<String>,
+        /// The secret that holds its key, from `agentd secrets set`
+        #[arg(long, value_name = "NAME")]
+        secret: Option<String>,
+        /// The vendor's address, when it is not the driver's usual one
+        #[arg(long, value_name = "URL")]
+        base_url: Option<String>,
+        /// The chat API, for drivers that have several
+        #[arg(long)]
+        api: Option<String>,
+    },
+    /// Delete a provider. Its secret stays
+    Delete {
+        /// Provider name
+        provider: String,
+    },
+    /// Ask the vendor which models a provider's key can use
+    Models {
+        /// Provider name
+        provider: String,
+        /// Ask again now. An answer is otherwise kept for 10 minutes
+        #[arg(long)]
+        refresh: bool,
+    },
+    /// List the drivers and what a secret for each holds
+    Drivers,
+    /// Give one agent or session its own key for a provider
+    ///
+    /// Only the key changes. The driver and address stay the provider's.
+    #[command(
+        after_help = "Example:\n  agentd providers set-key openai --secret orders-key --agent orders"
+    )]
+    SetKey {
+        /// Provider name
+        provider: String,
+        /// The secret that holds the key
+        #[arg(long, value_name = "NAME")]
+        secret: String,
+        #[command(flatten)]
+        holder: Holder,
+    },
+    /// Go back to the provider's own key for an agent or session
+    UnsetKey {
+        /// Provider name
+        provider: String,
+        #[command(flatten)]
+        holder: Holder,
+    },
+}
+
+#[derive(Subcommand)]
+pub(super) enum Secrets {
+    /// List secrets by name, and what uses each. Never their values
+    List,
+    /// Store a secret, or replace its value
+    ///
+    /// Reads the value from standard input, or from the environment with
+    /// --from-env. It cannot be an argument, because other programs can see
+    /// those.
+    Set {
+        /// Secret name
+        name: String,
+        /// Environment variable that holds the value. For a secret with
+        /// several values, repeat it as FIELD=VARIABLE
+        #[arg(long, value_name = "VARIABLE")]
+        from_env: Vec<String>,
+        #[command(flatten)]
+        holder: Holder,
+    },
+    /// Delete a secret. Refused while a provider uses it
+    Delete {
+        /// Secret name
+        name: String,
+        #[command(flatten)]
+        holder: Holder,
+    },
+}
+
+/// Whose it is, when it is not the whole namespace's.
+#[derive(clap::Args)]
+pub(super) struct Holder {
+    /// Only for this agent's sessions
+    #[arg(long, value_name = "AGENT")]
+    pub agent: Option<String>,
+    /// Only for this session
+    #[arg(long, value_name = "SESSION", conflicts_with = "agent")]
+    pub session: Option<String>,
 }
 
 #[derive(Subcommand)]

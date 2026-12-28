@@ -278,7 +278,7 @@ impl<'a> Talk<'a> {
                     })
                     .unwrap_or_default();
                 format!(
-                    "Provider {provider} has no working key: {variable}store one as a secret (`agentd guide agents`)"
+                    "Provider {provider} is missing or has no working key: {variable}create it with `agentd secrets set` and `agentd providers set {provider} --secret NAME`. Check it with `agentd providers models {provider}`"
                 )
             }
             "model_not_configured" => {
@@ -616,10 +616,7 @@ mod tests {
         assert_eq!(failure.code, "provider_misconfigured");
         assert_eq!(failure.session.as_deref(), Some("session_123"));
         let hint = failure.hint.unwrap();
-        assert!(
-            hint.contains("Provider openai has no working key"),
-            "{hint}"
-        );
+        assert!(hint.contains("agentd providers set openai"), "{hint}");
         assert!(hint.contains("OPENAI_API_KEY"), "{hint}");
     }
 }

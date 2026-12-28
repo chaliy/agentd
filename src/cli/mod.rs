@@ -19,6 +19,7 @@ pub mod k8s;
 mod manage;
 pub(crate) mod output;
 mod packages;
+mod providers;
 mod push;
 mod run_chat;
 mod watch;
@@ -599,6 +600,16 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
             connection,
             command,
         } => manage::agents(command, &connection, output).await,
+        Mode::Providers {
+            namespace,
+            connection,
+            command,
+        } => providers::providers(command, namespace.as_deref(), &connection, output).await,
+        Mode::Secrets {
+            namespace,
+            connection,
+            command,
+        } => providers::secrets(command, namespace.as_deref(), &connection, output).await,
         Mode::Sessions {
             connection,
             command,
