@@ -11,7 +11,8 @@ if [[ ${1:-} != --mutate ]]; then exit 0; fi
 
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-cp -R Cargo.toml Cargo.lock rust-toolchain.toml src tests examples "$scratch/"
+# `agentd guide` compiles the skill in, so the copy needs it to build.
+cp -R Cargo.toml Cargo.lock rust-toolchain.toml src tests examples skills "$scratch/"
 cd "$scratch"
 for patch in tests/protocol_model_bugs/*.patch; do
     case "$patch" in
