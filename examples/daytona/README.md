@@ -63,7 +63,7 @@ the example before it creates a sandbox.
 
 ## Follow the tools
 
-The Python app starts a private daemon, registers [coding.json](../coding-agent/coding.json)
+The Python app starts a private daemon, registers [the coding package](../packages/coding/agent.toml)
 and creates a session. Daytona receives only the two shipping fixture files.
 The app keeps the Daytona key and sends the live model key only to the daemon.
 

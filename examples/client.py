@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 import urllib.error
 from contextlib import contextmanager
 from pathlib import Path
@@ -76,6 +77,13 @@ def private_daemon(binary=None):
                 child.wait()
 
 
+def read_package(folder):
+    """Read the manifest and instructions for the two asset-free demos."""
+    definition = tomllib.loads((folder / "agent.toml").read_text())
+    definition["instructions"] = (folder / "instructions.md").read_text()
+    return definition
+
+
 class ToolSession(Client):
     def start(self, definition):
         self.push(definition)
@@ -108,7 +116,7 @@ class ToolSession(Client):
                     result = tool(**args) if tool else {"error": "unknown tool"}
                     ran.append(name)
                     results.append({"tool_call_id": request["id"], "result": result})
-                self.call("POST", self.path + "/tool-results", {"tool_results": results})
+                self.tool_results(self.path.split("/")[-1], results)
             time.sleep(0.2)
         raise TimeoutError("turn did not complete")
 
@@ -119,7 +127,7 @@ def session(file):
     options(parser, "--replay")
     parser.set_defaults(provider="openai")
     provider = parser.parse_args().provider
-    definition = json.loads(file.read_text())
+    definition = read_package(file) if file.is_dir() else json.loads(file.read_text())
     name = definition["name"]
     with endpoint(provider is None) as (url, key):
         client = ToolSession(url, key)

@@ -54,7 +54,7 @@ live response.
 
 ```text
 Model meta/muse-ember-1.1
-Submitted agent.json → bike-shop revision 1
+Submitted agent.toml → bike-shop revision 1
 Session session_…
 You: Can I drop off my bike on Monday?
 Agent: We're closed on Monday. Tuesday works.
@@ -97,7 +97,7 @@ come from your shell.
 
 ## Check the answer
 
-The [agent package](agent.json) says the shop opens
+The [agent package](../bike-shop/agent.toml) says the shop opens
 Tuesday through Saturday. Look for an answer that rules out Monday and
 suggests Tuesday. Try a different question with
 `python3 examples/demo.py --provider openrouter "When do you close on Friday?"`.

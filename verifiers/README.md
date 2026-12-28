@@ -29,3 +29,14 @@ Run `just clients` with Node 22+, npm, Python 3.11+ and Rust to replay
 session events through the three SDKs, restart the ticket API and verify
 that a second customer cannot read or write the first customer's ticket.
 This uses an authenticated local daemon and a simulated provider.
+
+## Adoption and recovery
+
+- `python3 verifiers/packages.py` validates and registers all seven examples.
+  It reads bundled files and skills and runs simulated turns without MCP traffic.
+- `bash verifiers/upgrade-matrix.sh` checks 0.1.0 and 0.1.2 on Linux x86-64.
+  It verifies each downloaded archive against a pinned checksum.
+- `bash verifiers/failover.sh` creates and removes a temporary kind cluster
+  and S3-compatible service. It needs Docker, kind, kubectl, Helm and a Linux
+  debug build. It replaces one shard pod and verifies the prior session can
+  still accept a turn. It does not simulate a regional or full storage loss.
