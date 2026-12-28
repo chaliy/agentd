@@ -1,4 +1,5 @@
-//! Agent definitions on disk.
+//! Agent definitions on disk: reading, checking, comparing and starting one.
+//! Everything here works without a server except `diff` against one.
 //!
 //! Decisions:
 //! - Every layout of the Everruns agent package reads through the Framework's
@@ -13,14 +14,16 @@
 //!   A controller may keep a compiled definition there, or a body with a
 //!   `catalog` card, and pushing it again must not create a revision.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 use everruns::{AgentPackage, PackageError, PackageFormat};
 use everruns_cli_contract::ui;
-use serde_json::Value;
+use serde_json::{Value, json};
 
-use super::output::Failure;
+use super::output::{Failure, Output};
+use crate::host::Host;
 
 const MANIFESTS: [&str; 5] = [
     "agent.toml",
@@ -41,7 +44,7 @@ const IGNORED: [&str; 7] = [
     "members",
 ];
 
-const LAYOUTS: &str = "Give a package folder with an agent.toml, one .json, .yaml, .toml, .md or .zip file, or a folder of them";
+const LAYOUTS: &str = "Give a package folder with an agent.toml, one .json, .yaml, .toml, .md or .zip file, or a folder of them. `agentd init NAME` starts a new one";
 
 /// One agent read from disk.
 #[derive(Debug, Clone)]
@@ -257,6 +260,42 @@ fn invalid(path: &Path, error: &PackageError) -> Failure {
     .hint("Fields: https://everruns.com/docs/reference/agent-package/")
 }
 
+/// `agentd validate`: whether this version of agentd can run each agent.
+pub fn validate(host: &dyn Host, path: &Path, output: Output) -> Result<()> {
+    let mut agents = Vec::new();
+    let mut failed = 0;
+    for source in read(path)? {
+        let problem = crate::host::check(host, source.package(), &BTreeMap::new())
+            .err()
+            // `serve --service` names these, so only the server knows them.
+            .filter(|error| !error.contains("unknown service in URL"));
+        let ignored = source.ignored();
+        if output.is_text() {
+            match &problem {
+                None => ui::ok(format!("{}  {}", source.id, ui::dim(source.path.display()))),
+                Some(error) => ui::fail(format!("{}: {error}", source.path.display())),
+            }
+            warn_ignored(&source.id, &ignored);
+        }
+        failed += usize::from(problem.is_some());
+        agents.push(json!({
+            "id": source.id,
+            "path": source.path,
+            "valid": problem.is_none(),
+            "error": problem,
+            "ignored": ignored,
+        }));
+    }
+    if !output.is_text() {
+        output.print(&json!({ "valid": failed == 0, "agents": agents }));
+    }
+    match failed {
+        0 => Ok(()),
+        1 => Err(Failure::new("invalid_agent", "1 agent is not valid").into()),
+        n => Err(Failure::new("invalid_agent", format!("{n} agents are not valid")).into()),
+    }
+}
+
 pub fn warn_ignored(id: &str, ignored: &[&str]) {
     if !ignored.is_empty() {
         ui::warn(format!(
@@ -266,10 +305,155 @@ pub fn warn_ignored(id: &str, ignored: &[&str]) {
     }
 }
 
+/// What changes from `before` to `after`, both definitions.
+pub fn changes(before: &Value, after: &Value) -> Result<Vec<Value>> {
+    let load = |value: &Value| {
+        AgentPackage::parse_compiled(&unwrapped(value).to_string(), PackageFormat::Json)
+            .map_err(|e| Failure::new("invalid_agent", diagnostics(&e).join("; ")))
+    };
+    let found = load(before)?
+        .diff(&load(after)?)
+        .map_err(|e| Failure::new("invalid_agent", diagnostics(&e).join("; ")))?;
+    found
+        .iter()
+        .map(|change| Ok(serde_json::to_value(change)?))
+        .collect()
+}
+
+pub fn print_changes(changes: &[Value]) {
+    let short = |value: &Value| {
+        let text = match value {
+            Value::String(text) => text.replace('\n', "⏎"),
+            other => other.to_string(),
+        };
+        match text.char_indices().nth(120) {
+            Some((at, _)) => format!("{}…", &text[..at]),
+            None => text,
+        }
+    };
+    use console::style;
+    for change in changes {
+        println!("  {}", change["path"].as_str().unwrap_or_default());
+        if !change["before"].is_null() {
+            println!(
+                "    {}",
+                style(format!("- {}", short(&change["before"]))).red()
+            );
+        }
+        if !change["after"].is_null() {
+            println!(
+                "    {}",
+                style(format!("+ {}", short(&change["after"]))).green()
+            );
+        }
+    }
+}
+
+/// `agentd init`: a package folder that validates as it is.
+pub fn init(folder: &Path, model: &str, output: Output) -> Result<()> {
+    let name = folder
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or_default();
+    let ok = !name.is_empty()
+        && name.starts_with(|c: char| c.is_ascii_alphanumeric())
+        && name.ends_with(|c: char| c.is_ascii_alphanumeric())
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+    if !ok {
+        return Err(
+            Failure::new("invalid_name", format!("{name:?} is not an agent name"))
+                .hint("Use lowercase letters, digits and `-`, for example `agentd init bike-shop`")
+                .into(),
+        );
+    }
+    let (provider, model) = super::push::provider_and_model(model)?;
+    if folder.is_dir() && std::fs::read_dir(folder)?.next().is_some() {
+        return Err(Failure::new(
+            "already_exists",
+            format!("{} is not empty", folder.display()),
+        )
+        .hint("Choose a new folder, or edit the agent that is there")
+        .into());
+    }
+    let manifest = format!(
+        "\
+schema_version = 1
+name = \"{name}\"
+description = \"What this agent is for\"
+# Built-in tools. `agentd capabilities` lists them.
+capabilities = []
+
+[model]
+provider = {}
+model = {}
+",
+        json!(provider),
+        json!(model)
+    );
+    let instructions = "\
+You are a helpful assistant.
+
+Answer briefly. If you do not know something, say so.
+";
+    std::fs::create_dir_all(folder)?;
+    std::fs::write(folder.join("agent.toml"), manifest)?;
+    std::fs::write(folder.join("instructions.md"), instructions)?;
+    let files = ["agent.toml", "instructions.md"].map(|file| folder.join(file));
+    if output.is_text() {
+        for file in &files {
+            println!("created    {}", file.display());
+        }
+        let shown = folder.display();
+        ui::detail(format!(
+            "Edit the instructions, then {} and {}",
+            ui::cmd(format!("agentd push {shown}")),
+            ui::cmd(format!("agentd chat {name}"))
+        ));
+    } else {
+        output.print(&json!({ "id": name, "path": folder, "files": files }));
+    }
+    Ok(())
+}
+
+/// `agentd capabilities`: what an agent may name on this version.
+pub fn capabilities(host: &dyn Host, output: Output) {
+    let registry = host.capability_registry();
+    let mut seen = BTreeSet::new();
+    let mut found: Vec<_> = registry
+        .list()
+        .into_iter()
+        .filter(|capability| seen.insert(capability.id().to_owned()))
+        .map(|c| {
+            (
+                c.id().to_owned(),
+                c.name().to_owned(),
+                c.description().to_owned(),
+            )
+        })
+        .collect();
+    found.sort();
+    if output.is_text() {
+        let rows: Vec<_> = found
+            .into_iter()
+            .map(|(id, name, _)| vec![id, name])
+            .collect();
+        super::output::table(&["ID", "NAME"], &rows);
+    } else {
+        let data: Vec<_> = found
+            .into_iter()
+            .map(|(id, name, description)| {
+                json!({ "id": id, "name": name, "description": description })
+            })
+            .collect();
+        output.print(&json!({ "data": data }));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::BTreeMap;
 
     fn write(root: &Path, files: &[(&str, &str)]) {
         for (name, text) in files {
@@ -383,6 +567,23 @@ mod tests {
     }
 
     #[test]
+    fn init_makes_a_package_that_validates_and_never_overwrites() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("bike-shop");
+        init(&folder, "openrouter/meta/muse-ember-1.1", Output::Json).unwrap();
+        let sources = read(&folder).unwrap();
+        assert_eq!(sources[0].id, "bike-shop");
+        assert_eq!(
+            sources[0].definition["model"]["model"],
+            "meta/muse-ember-1.1"
+        );
+        validate(&crate::host::StandardHost::new(), &folder, Output::Json).unwrap();
+        let again = init(&folder, "openai/gpt-6-luna", Output::Json).unwrap_err();
+        assert_eq!(Failure::of(&again).code, "already_exists");
+        assert!(init(&dir.path().join("Bike Shop"), "openai/x", Output::Json).is_err());
+    }
+
+    #[test]
     fn fields_agentd_does_not_act_on_are_named() {
         let dir = tempfile::tempdir().unwrap();
         let toml = TOML.replace("[model]", "harness = \"coding\"\n[model]");
@@ -394,5 +595,16 @@ mod tests {
             ],
         );
         assert_eq!(read(dir.path()).unwrap()[0].ignored(), ["harness"]);
+    }
+
+    #[test]
+    fn changes_name_the_fields_that_differ() {
+        let before: Value = serde_json::from_str(JSON).unwrap();
+        let mut after = before.clone();
+        assert!(changes(&before, &after).unwrap().is_empty());
+        after["instructions"] = "Help kindly.".into();
+        let found = changes(&before, &after).unwrap();
+        assert_eq!(found.len(), 1);
+        assert!(found[0]["path"].as_str().unwrap().contains("instructions"));
     }
 }
