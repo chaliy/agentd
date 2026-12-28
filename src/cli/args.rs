@@ -14,7 +14,7 @@ use everruns_cli_contract::ui::ColorChoice;
 
 use super::client::Connection;
 use super::output::Output;
-use super::run_chat::ClientOptions;
+use super::run_chat::{ClientOptions, Wait};
 use super::{parse_at, parse_node_dir};
 use crate::state::ShardId;
 use crate::types::NodeId;
@@ -27,8 +27,8 @@ const SKILL_HELP: &str = "Using a coding agent? Give it the agentd skill:
 /// The root help's commands, in the order a new user needs them.
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [
     ("Get started", &["serve", "init", "push", "run", "chat"]),
-    ("Agents", &["validate", "diff", "capabilities"]),
-    ("Sessions", &["watch", "history"]),
+    ("Agents", &["agents", "validate", "diff", "capabilities"]),
+    ("Sessions", &["sessions", "watch", "history"]),
     ("Operate", &["inspect", "controller", "k8s"]),
     (
         "Run a cluster",
@@ -554,6 +554,20 @@ pub(super) enum Mode {
     },
     /// List the tools agents may name in `capabilities`
     Capabilities,
+    /// List, show and delete the server's agents
+    Agents {
+        #[command(flatten)]
+        connection: Connection,
+        #[command(subcommand)]
+        command: Agents,
+    },
+    /// List, continue, stop and delete sessions
+    Sessions {
+        #[command(flatten)]
+        connection: Connection,
+        #[command(subcommand)]
+        command: Sessions,
+    },
     /// Follow what happens in a session, live
     ///
     /// Shows the session so far, then what comes next until Ctrl-C. Text
@@ -640,6 +654,65 @@ impl Mode {
                 | Self::Fsd { .. }
         )
     }
+}
+
+#[derive(Subcommand)]
+pub(super) enum Agents {
+    /// List the server's agents
+    List,
+    /// Print an agent's definition
+    Show {
+        /// Agent ID
+        agent: String,
+    },
+    /// Delete an agent. Its sessions keep their copy and go on
+    Delete {
+        /// Agent ID
+        agent: String,
+    },
+}
+
+#[derive(Subcommand)]
+pub(super) enum Sessions {
+    /// List sessions, newest first
+    List {
+        /// Only this agent's
+        #[arg(long)]
+        agent: Option<String>,
+        /// Only those with this label. Repeat for more
+        #[arg(long = "label", value_name = "NAME=VALUE")]
+        labels: Vec<String>,
+        /// How many to show
+        #[arg(long, default_value = "20", value_name = "N")]
+        limit: u32,
+        /// Continue a longer list from the `next_cursor` it ended with
+        #[arg(long, value_name = "CURSOR")]
+        after: Option<String>,
+    },
+    /// Show what a session is doing
+    Show {
+        /// Session ID
+        session: String,
+    },
+    /// Send one more message and print the answer
+    Send {
+        /// Session ID
+        session: String,
+        /// What to say, or `-` to read it from standard input
+        prompt: String,
+        #[command(flatten)]
+        wait: Wait,
+    },
+    /// Stop a session's running turn. The session stays usable
+    Cancel {
+        /// Session ID
+        session: String,
+    },
+    /// Delete a session and its history
+    Delete {
+        /// Session ID
+        session: String,
+    },
 }
 
 #[derive(Subcommand)]
