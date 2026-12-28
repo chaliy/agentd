@@ -50,3 +50,12 @@ commands separately against isolated servers with simulated provider bindings. T
 models and verifies that terminal prompts and replies stay out of copied commands. A simulated answer verifies session plumbing.
 Only a completed [live demo](../../docs/examples/demo.md) with a named model
 tests provider access and the answer to the opening-hours question.
+
+
+For managed networks, distinguish Anthropic Messages from the
+[compatibility endpoint](../../docs/examples/demo.md). A completed turn
+through one cannot establish the other works. The
+[Daytona example](../../docs/examples/daytona.md) pins the Python SDK
+because the opt-in proxy setup configures its generated client pools.
+Recheck both pools on SDK updates. A successful live repair requires
+the failing threshold, a constrained edit, passing tests and deletion.

@@ -33,6 +33,22 @@ python3 examples/demo.py --provider anthropic
 If you are building from source, `just demo openrouter` builds the CLI first.
 You can substitute `openai` or `anthropic`.
 
+### Claude behind an HTTPS proxy
+
+The Anthropic driver uses Messages by default. If a managed network requires
+a proxy that the native driver cannot reach, the text demo can use Anthropic's
+Chat Completions compatibility endpoint. Keep `ANTHROPIC_API_KEY` and the
+same model. Choose this command **instead** of the Messages example.
+
+```sh
+python3 examples/demo.py --provider anthropic --anthropic-compat
+```
+
+The provider stays named `anthropic`. The OpenAI-compatible driver sends
+the request to `https://api.anthropic.com/v1` with the Anthropic key.
+No OpenAI account is involved. Compatibility mode covers this text example.
+Do not assume parity for native Messages features.
+
 ## What to expect
 
 The server address, session ID and answer will vary. Here is an illustrative

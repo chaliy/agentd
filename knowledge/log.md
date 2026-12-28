@@ -2,6 +2,7 @@
 
 ## 2026-12-28
 
+- Documented [live example checks](operations/testing.md) and explicit proxy settings for Anthropic and Daytona.
 - Added [SDK replay and catalog checks](protocols/http.md), [ticket ownership](security/threat-model.md) and [cold restore coverage](operations/testing.md).
 
 - Made [model providers](protocols/http.md) their own namespace object, with key-only overrides and model listing on an executor.

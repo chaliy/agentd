@@ -33,6 +33,22 @@ Verified shipping.py: def free_shipping(cents):
     return cents >= 5000
 ```
 
+### Managed networks
+
+If outbound HTTPS requires a trusted proxy, set `HTTPS_PROXY` on the host.
+Add `--daytona-proxy` to the live or replay command. This configures the
+pinned SDK's control and toolbox clients before the sandbox is created.
+Leave TLS verification enabled. For a custom trust store, set
+`SSL_CERT_FILE` to your organization's CA bundle. The flag refuses to
+override a `NO_PROXY` exclusion for the Daytona API.
+
+```sh
+python examples/daytona/app.py --provider openai --daytona-proxy
+```
+
+This affects host requests to Daytona. The repair sandbox still blocks
+outbound traffic and receives neither API key.
+
 ## Use Doppler
 
 With the Doppler CLI signed in, substitute your project and config below.

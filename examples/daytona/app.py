@@ -1,6 +1,9 @@
 """Run the shipping repair in a fresh Daytona sandbox."""
 import argparse
 import json
+import os
+from urllib.request import getproxies, proxy_bypass
+from urllib.parse import urlsplit
 from pathlib import Path
 import sys
 
@@ -53,11 +56,32 @@ def run(client, daytona, params):
         daytona.delete(box, wait=True)
 
 
+def use_proxy(service):
+    """Configure the pinned SDK's two generated urllib3 clients before first use."""
+    proxy = getproxies().get("https")
+    if not proxy or urlsplit(proxy).scheme not in ("http", "https"):
+        raise SystemExit("Set HTTPS_PROXY to a trusted HTTP or HTTPS proxy")
+    # The SDK already uses the environment for HTTPX file transfers. Version
+    # 0.244 builds separate pools for the API and the sandbox toolbox.
+    # Rebuild those pools with TLS verification intact.
+    host = urlsplit(service._api_client.configuration.host).hostname
+    if not host or proxy_bypass(host):
+        raise SystemExit("The Daytona API host is missing or excluded by NO_PROXY")
+    for client in (service._api_client, service._toolbox_api_client):
+        config = client.configuration
+        config.proxy = proxy
+        if os.getenv("SSL_CERT_FILE"):
+            config.ssl_ca_cert = os.environ["SSL_CERT_FILE"]
+        client.rest_client = type(client.rest_client)(config)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     options(parser, "--replay")
     parser.add_argument("--doppler", nargs=2, metavar=("PROJECT", "CONFIG"),
                         help="read the Daytona and selected provider keys using the Doppler CLI")
+    parser.add_argument("--daytona-proxy", action="store_true",
+                        help="use the host's HTTPS_PROXY for Daytona API and toolbox calls")
     args = parser.parse_args()
     provider = args.provider
     key = read_key("DAYTONA_API_KEY", args.doppler)
@@ -74,7 +98,10 @@ def main():
         else:
             definition["model"] = {"provider": "replay", "model": "coding"}
         client.start(definition)
-        run(client, Daytona(DaytonaConfig(api_key=key)), params)
+        service = Daytona(DaytonaConfig(api_key=key))
+        if args.daytona_proxy:
+            use_proxy(service)
+        run(client, service, params)
 
 
 if __name__ == "__main__":

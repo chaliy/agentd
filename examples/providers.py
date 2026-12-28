@@ -41,9 +41,16 @@ def read_key(key_var, doppler=None):
     return key
 
 
-def configure(client, definition, provider, doppler=None):
+def configure(client, definition, provider, doppler=None, *, anthropic_compat=False):
+    if anthropic_compat and provider_name(provider) != "anthropic":
+        raise SystemExit("--anthropic-compat requires --provider anthropic")
     driver, key_var, model_var, default = PROVIDERS[provider_name(provider)]
     key = read_key(key_var, doppler)
     definition["model"] = {"provider": driver, "model": os.getenv(model_var) or default}
     client.put_secret(driver, key)
-    client.put_provider(driver, driver, secret=driver)
+    if anthropic_compat:
+        # Only the wire protocol changes. Send the Anthropic key to Anthropic.
+        client.put_provider(driver, "openai", secret=driver,
+                            base_url="https://api.anthropic.com/v1", api="chat_completions")
+    else:
+        client.put_provider(driver, driver, secret=driver)
