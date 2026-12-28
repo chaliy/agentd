@@ -573,6 +573,24 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
             let client = Client::new(&connection)?;
             push::push(&client, &sources, push::Options { prune, dry_run }, output).await
         }
+        Mode::Init { folder, model } => packages::init(&folder, &model, output),
+        Mode::Validate { path } => packages::validate(host.as_ref(), &path, output),
+        Mode::Diff {
+            path,
+            against,
+            connection,
+        } => {
+            let sources = push::sources(&path, false)?;
+            let client = match against {
+                Some(_) => None,
+                None => Some(Client::new(&connection)?),
+            };
+            push::diff(client.as_ref(), &sources, against.as_deref(), output).await
+        }
+        Mode::Capabilities => {
+            packages::capabilities(host.as_ref(), output);
+            Ok(())
+        }
         Mode::History {
             session,
             connection,

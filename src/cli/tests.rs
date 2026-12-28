@@ -214,10 +214,10 @@ fn local_workflow_leads_command_help() {
         .lines()
         .skip_while(|line| *line != "Get started:")
         .skip(1)
-        .take(4)
+        .take(5)
         .filter_map(|line| line.split_whitespace().next())
         .collect();
-    assert_eq!(commands, ["serve", "push", "run", "chat"]);
+    assert_eq!(commands, ["serve", "init", "push", "run", "chat"]);
 }
 
 #[test]

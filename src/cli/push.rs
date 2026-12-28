@@ -251,6 +251,50 @@ fn colored(outcome: &str) -> console::StyledObject<String> {
     }
 }
 
+/// `agentd diff`: what a push would change, field by field.
+pub async fn diff(
+    client: Option<&Client>,
+    sources: &[Source],
+    against: Option<&Path>,
+    output: Output,
+) -> Result<()> {
+    let other = against.map(packages::read).transpose()?;
+    let mut agents = Vec::new();
+    for source in sources {
+        let before = match (&other, client) {
+            // Two single agents compare whatever they are called.
+            (Some(other), _) if other.len() == 1 && sources.len() == 1 => {
+                Some(other[0].definition.clone())
+            }
+            (Some(other), _) => other
+                .iter()
+                .find(|o| o.id == source.id)
+                .map(|o| o.definition.clone()),
+            (None, Some(client)) => current(client, &source.id).await?,
+            (None, None) => None,
+        };
+        let changes = match &before {
+            Some(before) => packages::changes(before, &source.definition)?,
+            None => Vec::new(),
+        };
+        let outcome = match (&before, changes.is_empty()) {
+            (None, _) => "created",
+            (Some(_), true) => "unchanged",
+            (Some(_), false) => "updated",
+        };
+        if output.is_text() {
+            println!("{} {}", colored(outcome), source.id);
+            packages::print_changes(&changes);
+        }
+        agents.push(json!({ "id": source.id, "outcome": outcome, "changes": changes }));
+    }
+    if !output.is_text() {
+        let changed = agents.iter().any(|agent| agent["outcome"] != "unchanged");
+        output.print(&json!({ "changed": changed, "agents": agents }));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::client::tests::{connect, serve};

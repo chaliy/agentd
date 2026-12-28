@@ -25,8 +25,9 @@ const SKILL_HELP: &str = "Using a coding agent? Give it the agentd skill:
   https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md";
 
 /// The root help's commands, in the order a new user needs them.
-pub(super) const GROUPS: [(&str, &[&str]); 4] = [
-    ("Get started", &["serve", "push", "run", "chat"]),
+pub(super) const GROUPS: [(&str, &[&str]); 5] = [
+    ("Get started", &["serve", "init", "push", "run", "chat"]),
+    ("Agents", &["validate", "diff", "capabilities"]),
     ("Sessions", &["history"]),
     ("Operate", &["inspect", "controller", "k8s"]),
     (
@@ -517,6 +518,42 @@ pub(super) enum Mode {
         #[command(flatten)]
         connection: Connection,
     },
+    /// Start a new agent package
+    ///
+    /// Writes agent.toml and instructions.md into a new folder. The folder's
+    /// name is the agent's name.
+    #[command(after_help = "Example:\n  agentd init bike-shop --model openai/gpt-6-luna")]
+    Init {
+        /// Folder to create
+        #[arg(value_name = "FOLDER")]
+        folder: PathBuf,
+        /// The agent's model
+        #[arg(
+            long,
+            default_value = "openai/gpt-6-luna",
+            value_name = "PROVIDER/MODEL"
+        )]
+        model: String,
+    },
+    /// Check agents without a server
+    Validate {
+        /// Package folder, agent file or folder of agents
+        #[arg(value_name = "PATH", default_value = ".")]
+        path: PathBuf,
+    },
+    /// Show what a push would change, field by field
+    Diff {
+        /// Package folder, agent file or folder of agents
+        #[arg(value_name = "PATH", default_value = ".")]
+        path: PathBuf,
+        /// Compare with these agents on disk instead of the server's
+        #[arg(long, value_name = "PATH")]
+        against: Option<PathBuf>,
+        #[command(flatten)]
+        connection: Connection,
+    },
+    /// List the tools agents may name in `capabilities`
+    Capabilities,
     /// Print a session's messages, without calling a model
     History {
         /// Session ID
