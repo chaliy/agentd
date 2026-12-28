@@ -1099,6 +1099,19 @@ pub enum ShardReply {
     },
 }
 
+// Here rather than in `state`: words for callers are no part of what the
+// replicas apply.
+impl Response {
+    /// Why the command was refused, in words a caller can act on: the
+    /// reason alone where there is one, never the variant around it.
+    pub(crate) fn refusal(&self) -> String {
+        match self {
+            Self::Rejected { reason } => reason.clone(),
+            other => format!("the shard answered {other:?}"),
+        }
+    }
+}
+
 impl ShardReply {
     /// Why the shard refused, in words a caller can act on
     /// ([`Response::refusal`]).
