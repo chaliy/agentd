@@ -99,8 +99,9 @@ disk, use the [CLI](docs/quickstart.md) or [HTTP](docs/quickstart-http.md) quick
 
 | Goal | Example |
 | --- | --- |
-| Call the daemon from an application | [Python SDK](sdk/python/README.md) · [OpenAPI 3.1](openapi.json) |
+| Call the daemon from an application | [Python, TypeScript and Rust SDKs](docs/clients.md) · [OpenAPI 3.1](openapi.json) |
 | Call agentd from Blood | [Walkthrough](docs/examples/blood.md) · [Blood client](examples/blood/main.blood) |
+| Build a backend with isolated customers | [Helpdesk tutorial](docs/examples/helpdesk.md) · [Application](examples/helpdesk/app.py) |
 | Share a conversation with room members | [Multi-user session](docs/examples/multiuser.md) |
 | Diagnose a failing test and verify a fix | [Local coding agent](examples/coding-agent/) · [Daytona sandbox](docs/examples/daytona.md) |
 | Manage customers, sessions and usage over HTTP | [Python controller](examples/agentd-standalone/) |

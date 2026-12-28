@@ -187,6 +187,7 @@ release newer than 0.1.2.
 ## Next steps
 
 - [Write an agent as files and use the CLI in scripts](cli.md).
+- [Use an SDK](clients.md) or [build a ticket service](examples/helpdesk.md).
 - [Run a packaged agent in Python](examples/demo.md), including a free offline test.
 - [Send requests over HTTP](quickstart-http.md) or [use Blood](examples/blood.md).
 - [Share one session between users](examples/multiuser.md).

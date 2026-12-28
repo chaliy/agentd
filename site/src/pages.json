@@ -45,6 +45,16 @@
     "description": "Choose where to run tools, supply providers and embed a custom Rust host."
   },
   {
+    "slug": "clients",
+    "title": "Python, TypeScript and Rust",
+    "description": "Install server-side clients and follow session events."
+  },
+  {
+    "slug": "examples/helpdesk",
+    "title": "Two-customer helpdesk",
+    "description": "Build a ticket API that keeps conversations across restarts and isolates each customer."
+  },
+  {
     "slug": "examples",
     "title": "Examples",
     "description": "Run a coding agent, build a controller, handle client tools or embed a custom Rust host."

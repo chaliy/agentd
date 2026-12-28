@@ -4,6 +4,12 @@ The app's backend creates a session, saves the session ID next to its own user
 or ticket, and sends each message to that session. Keep the agentd key on the
 backend. Anyone holding it can read every session.
 
+[Python, TypeScript and Rust clients](https://agentd.chaliy.name/clients/)
+can replay session events from a saved sequence. Reconnect after the last
+processed durable event. Never automatically resend a prompt on timeout.
+The [helpdesk example](https://agentd.chaliy.name/examples/helpdesk/)
+scopes every ticket lookup to its authenticated customer.
+
 ## The three calls
 
 ```sh

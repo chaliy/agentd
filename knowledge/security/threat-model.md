@@ -28,6 +28,13 @@ tags: [security, namespaces]
 The [standalone verifier](../../verifiers/standalone.py) rejects missing and
 invalid credentials. It does not exercise network policy or certificate rotation.
 
+## Customer ticket access
+
+The [helpdesk](../../examples/helpdesk/app.py) selects a namespace using
+the authenticated customer's identity. It looks up tickets by owner and
+ticket together before using the privileged daemon credential. A guessed
+ticket must not reveal whether another customer owns it.
+
 ## Shared sessions
 
 A namespace can contain private and shared conversations. A session ID or

@@ -26,6 +26,12 @@ Start with the [packaged agent](examples/demo.md). All commands in these guides 
 
 ## Connect your application
 
+- **[Two-customer helpdesk](examples/helpdesk.md)** · [View code ↗](https://github.com/chaliy/agentd/blob/main/examples/helpdesk/app.py) —
+  Authorize ticket reads and writes, then restart your app and retrieve a conversation.
+
+- **[Python, TypeScript and Rust clients](clients.md)** —
+  Create a session, send a message and resume an event stream.
+
 - **[Multi-tenant controller](examples/controller.md)** · [View code ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-standalone/controller.py) —
   Track usage and enforce spending limits per customer.
 

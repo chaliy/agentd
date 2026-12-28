@@ -43,7 +43,15 @@ examples:
     python3 examples/coding-agent/app.py --replay
     python3 examples/agentd-client-tools/app.py --replay
 
-verify: check lint test smoke examples
+# Build three HTTP clients and exercise isolated customer tickets
+clients:
+    cargo build --locked --bin agentd
+    npm ci --prefix sdk/typescript --ignore-scripts
+    npm run build --prefix sdk/typescript
+    cargo build --locked --manifest-path sdk/rust/Cargo.toml --example session
+    python3 verifiers/clients.py
+
+verify: check lint test smoke examples clients
 
 # Check the design and the implementation, including negative controls
 models:
