@@ -27,7 +27,7 @@ curl http://127.0.0.1:7700/health
 It answers `ok`. `AGENTD_API_KEY` is the password your app sends. Sessions are
 in the `agentd-data` volume.
 
-Now [call it from your app](app.md).
+Use the [matching API contract](api.md) with the packaged image. The [application walkthrough](app.md) uses the current source build.
 
 ## Coding agent
 

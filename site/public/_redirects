@@ -1,12 +1,6 @@
 # Pages that moved or left the site.
 /quickstart-http /app/ 301
 /quickstart-http/ /app/ 301
-/concepts /sessions/ 301
-/concepts/ /sessions/ 301
-/physical /architecture/ 301
-/physical/ /architecture/ 301
-/extensibility /tools/ 301
-/extensibility/ /tools/ 301
 /scale https://github.com/chaliy/agentd/blob/main/verifiers/agents-75k/RESULTS.md 301
 /scale/ https://github.com/chaliy/agentd/blob/main/verifiers/agents-75k/RESULTS.md 301
 /examples /examples/client-tools/ 301

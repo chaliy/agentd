@@ -98,5 +98,20 @@
     "slug": "architecture",
     "title": "Architecture",
     "description": "What the server is made of, what happens to a message, and how it scales."
+  },
+  {
+    "slug": "concepts",
+    "title": "Concepts",
+    "description": "How agents, sessions, turns and events fit together."
+  },
+  {
+    "slug": "physical",
+    "title": "Physical architecture",
+    "description": "Processes, storage and failure recovery on one machine or many."
+  },
+  {
+    "slug": "extensibility",
+    "title": "Extensibility",
+    "description": "Choose between client tools, MCP services and a custom Rust host."
   }
 ]

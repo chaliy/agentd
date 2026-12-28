@@ -32,7 +32,8 @@ const nimbusConfig = defineNimbusConfig({
       { label: "Build", collapsed: false, items: ["agents", "tools", "models", "sessions", "customers", "clients"] },
       { label: "Examples", collapsed: false, items: ["examples/helpdesk", "examples/client-tools", "examples/coding-agent", "examples/controller"] },
       { label: "Operate", collapsed: false, items: ["production", "kubernetes", "operations", "fsd"] },
-      { label: "Reference", collapsed: false, items: ["cli", "api", "architecture"] },
+      { label: "Reference", collapsed: false, items: ["cli", "api"] },
+      { label: "Design", collapsed: false, items: ["concepts", "architecture", "physical", "extensibility"] },
     ],
   },
   head: [

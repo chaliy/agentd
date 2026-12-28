@@ -63,7 +63,13 @@ paste this into a coding agent that can use your terminal:
 Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
 ```
 
+For a checked-in agent, [run a package from Git](docs/quickstart.md#run-a-package-from-git).
+Use `agentd client --help` for application commands and `agentd server --help`
+for operations. `agentd doctor` checks access without generating a reply.
+
 ## Call it from your app
+
+The following example reads the answer field available on [current source builds](docs/install.md).
 
 ```sh
 session=$(curl -fsS localhost:7700/v1/sessions \
