@@ -60,3 +60,13 @@ Live provider and sandbox runs are opt-in and can incur charges.
    Compose, the README, the installation guide and the site.
 4. Verify the Homebrew workflow on main. It installs the public tap on Apple
    Silicon and checks the installed version and CLI help.
+
+## Publish an SDK
+
+SDK releases are independent of daemon tags. Update the selected package
+version and lockfile, run `just clients`, and check the SDK paths on the
+site. On green main, dispatch **Publish one SDK** with publishing disabled
+to check packaging. To publish that version, run it again with publishing
+enabled. The GitHub environment `sdk` needs the selected registry's scoped
+secret (`PYPI_API_TOKEN`, `NPM_TOKEN` or `CARGO_REGISTRY_TOKEN`). Check
+package ownership before the initial upload. No daemon build publishes SDKs.

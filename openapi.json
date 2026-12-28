@@ -706,6 +706,24 @@
             "description": "What to do about it, when agentd knows"
           }
         }
+      },
+      "FileWrite": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "encoding": {
+            "type": "string",
+            "enum": [
+              "text",
+              "base64"
+            ]
+          },
+          "is_readonly": {
+            "type": "boolean"
+          }
+        }
       }
     },
     "responses": {
@@ -3359,6 +3377,126 @@
             "in": "query"
           }
         ]
+      }
+    },
+    "/v1/sessions/{session}/fs/{path}": {
+      "parameters": [
+        {
+          "name": "session",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        },
+        {
+          "name": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "in": "path"
+        }
+      ],
+      "get": {
+        "operationId": "readSessionFile",
+        "summary": "Read a session file",
+        "description": "Use a workspace-relative path. Encode each path segment separately. The first segment _ is reserved for file operations.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createSessionFile",
+        "summary": "Create a session file",
+        "description": "Use a workspace-relative path. Encode each path segment separately. The first segment _ is reserved for file operations.",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileWrite"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateSessionFile",
+        "summary": "Update a session file",
+        "description": "Use a workspace-relative path. Encode each path segment separately. The first segment _ is reserved for file operations.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileWrite"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSessionFile",
+        "summary": "Delete a session file",
+        "description": "Use a workspace-relative path. Encode each path segment separately. The first segment _ is reserved for file operations.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
       }
     }
   }
