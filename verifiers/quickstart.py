@@ -5,6 +5,7 @@ used and the replies prove the plumbing, not the answers on the pages.
 """
 from contextlib import contextmanager
 import json
+import tomllib
 import os
 from pathlib import Path
 import re
@@ -46,7 +47,7 @@ def check_pages():
     providers = runpy.run_path(str(ROOT / "examples/providers.py"))["PROVIDERS"]
     for name, (driver, key, _, model) in providers.items():
         require(key in GUIDE and f"{driver}/{model}" in GUIDE, f"quickstart and examples differ on {name}")
-    package = json.loads((ROOT / "examples/demo/agent.json").read_text())
+    package = tomllib.loads((ROOT / "examples/bike-shop/agent.toml").read_text())
     require(package["model"]["model"] == providers["openrouter"][3], "demo package and provider defaults differ")
     require(f'"model": "{providers["openai"][3]}"' in SETUP, "app guide and OpenAI default differ")
     for command in (SERVE, PUSH, RUN):

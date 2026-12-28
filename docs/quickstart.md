@@ -69,6 +69,23 @@ Set the vendor's key before you start the server, and name the model in step 2.
 
 [Models and keys](models.md) covers other vendors and your own endpoints.
 
+## Run a package from Git
+
+With a [source build](install.md) and a server started with
+`OPENROUTER_API_KEY`, try the [bike shop package](../examples/bike-shop/agent.toml).
+It uses Muse Ember through OpenRouter. Pushing it replaces the inline
+definition for future sessions. Existing conversations keep their revision.
+
+```sh
+git clone --depth 1 https://github.com/chaliy/agentd.git agentd-examples
+cd agentd-examples
+agentd validate examples/bike-shop
+agentd push examples/bike-shop
+agentd run bike-shop "When can I collect a repair?"
+```
+
+Try the [other packages](../examples/packages/README.md) for tools, bundled files and skills.
+
 ## Next
 
 - [Call it from your app](app.md), with curl or Python.

@@ -179,10 +179,14 @@ pub(crate) async fn prepared(
             format!("memory: {mount} is not a remote mount"),
         ));
     }
-    crate::host::package(&package).map_err(|e| (StatusCode::BAD_REQUEST, format!("agent: {e}")))?;
-    // The session's own starter files, then its capabilities' inline files
-    // (`capability_files.rs`), both written only where absent.
+    // The workspace is owned by the shard, so the embedded engine's package
+    // loader alone cannot populate it. Seed each path once, giving explicit
+    // session files priority over package assets, then capability defaults.
+    let assets = crate::host::package(&package)
+        .and_then(|p| p.files().map_err(|e| e.to_string()))
+        .map_err(|e| (StatusCode::BAD_REQUEST, format!("agent: {e}")))?;
     let mut initial_files = body.initial_files.clone();
+    initial_files.extend(assets);
     initial_files.extend(crate::capabilities::capability_files::starter_files(
         &package,
         &gateway.capability_registry(),

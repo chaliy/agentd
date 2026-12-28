@@ -1,0 +1,6 @@
+schema_version = 1
+name = "bike-shop"
+
+[model]
+provider = "openrouter"
+model = "meta/muse-ember-1.1"

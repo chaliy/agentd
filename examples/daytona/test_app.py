@@ -1,6 +1,5 @@
 """Exercise the adapter without opening a Daytona account or sending credentials."""
 import argparse
-import json
 import os
 from pathlib import Path
 import subprocess
@@ -104,7 +103,7 @@ class SandboxTest(unittest.TestCase):
             app.ROOT / "target/debug/examples/replay"
         ) as address:
             client = app.ToolSession(*address)
-            definition = json.loads((app.PROJECT / "coding.json").read_text())
+            definition = app.read_package(app.ROOT / "examples/packages/coding")
             definition["model"] = {"provider": "replay", "model": "coding"}
             client.start(definition)
 

@@ -1,6 +1,5 @@
 """Run the shipping repair in a fresh Daytona sandbox."""
 import argparse
-import json
 import os
 from urllib.request import getproxies, proxy_bypass
 from urllib.parse import urlsplit
@@ -10,7 +9,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from providers import configure, options, read_key
-from client import ROOT, ToolSession, private_daemon
+from client import ROOT, ToolSession, private_daemon, read_package
 
 PROJECT = HERE.parent / "coding-agent"
 TEST = "python3 -B -E -s -m unittest test_shipping"
@@ -90,7 +89,7 @@ def main():
     params = CreateSandboxFromSnapshotParams(
         language="python", network_block_all=True, auto_stop_interval=5, auto_delete_interval=0,
     )
-    definition = json.loads((PROJECT / "coding.json").read_text())
+    definition = read_package(ROOT / "examples/packages/coding")
     with private_daemon(None if provider else ROOT / "target/debug/examples/replay") as address:
         client = ToolSession(*address)
         if provider:

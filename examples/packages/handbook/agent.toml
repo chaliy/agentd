@@ -1,0 +1,7 @@
+schema_version = 1
+name = "handbook"
+capabilities = ["session_file_system"]
+
+[model]
+provider = "openai"
+model = "gpt-6-luna"
