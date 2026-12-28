@@ -2,6 +2,7 @@
 
 ## 2026-12-28
 
+- Modeled [restored branches and feed history custody](execution/recovery.md) in TLA+ and recorded that a rebuild relies on stopped members.
 - Kept [daily CLI commands](protocols/http.md) flat and grouped distributed services and administration.
 
 - Added [reconnection and key rotation checks](operations/testing.md) across disconnects and restarts.

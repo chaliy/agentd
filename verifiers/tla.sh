@@ -6,7 +6,8 @@
 # funout move race, feed records keyed by Raft index alone, grants released
 # on expiry, epochs fenced by holder name, the poison guard's progress
 # rules, a must-survive write answered on a plain commit or a rebuild that
-# ignores the surviving disk). A bug configuration that stops failing means the model no
+# ignores the surviving disk, a restored branch followed without proof, a feed
+# pointer read from replaced history). A bug configuration that stops failing means the model no
 # longer checks what it claims to, so it fails this script too.
 #
 # Usage: verifiers/tla.sh            (downloads TLC once)
@@ -42,6 +43,17 @@ CHECKS=(
   "Durability Durability pass"
   "Durability DurabilityAnswerOnQuorum fail NoAnsweredLoss"
   "Durability DurabilityBucketOnly fail NoAnsweredLoss"
+  "Restore Restore pass"
+  "Restore RestoreUnfenced fail MirrorSettles"
+  "Restore RestoreLateCommit fail NoBranchGoesBack"
+  "Restore RestoreTrustsBackup fail MirrorSettles"
+  "Custody Custody pass"
+  "Custody CustodyPointerOnly fail AcceptedIsOriginal"
+  "Custody CustodyRestoreEarly fail WaitingIsReadable"
+  "Custody CustodyLateFlush fail WaitingIsReadable"
+  "Custody CustodyUnsealed fail OneManifest"
+  "Custody CustodyAnyIncarnation fail AcceptedIsOriginal"
+  "Custody CustodyUnfencedAck fail NothingLost"
 )
 
 status=0
@@ -54,12 +66,13 @@ for check in "${CHECKS[@]}"; do
   java -XX:+UseParallelGC -cp "$JAR" tlc2.TLC -deadlock -workers auto \
       -metadir "$work/$config.states" -config "$MODELS/$config.cfg" \
       "$MODELS/$model.tla" >"$out" 2>&1 || code=$?
-  # TLC 1.7.4 exits 12 for a safety violation. A JVM crash, parse error
+  # TLC 1.7.4 exits 12 for a violated invariant and 13 for a violated
+  # action property. A JVM crash, parse error
   # or different violated invariant cannot demonstrate the intended bug.
   got="unexpected TLC result (exit $code)"
   if [[ "$code" == 0 ]] && grep -Fq 'Model checking completed. No error has been found.' "$out"; then
     got=pass
-  elif [[ "$code" == 12 && -n "$invariant" ]] && grep -Fxq "Error: Invariant $invariant is violated." "$out"; then
+  elif [[ ( "$code" == 12 || "$code" == 13 ) && -n "$invariant" ]] && grep -Exq "Error: (Invariant|Action property) $invariant is violated\." "$out"; then
     got=fail
   fi
   if [[ "$got" == "$expected" ]]; then

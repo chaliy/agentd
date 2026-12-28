@@ -14,6 +14,7 @@ Use the [verifier commands](../../verifiers/README.md) to collect fresh evidence
 | Engine upgrade | Dependency boundary and [hosting conformance](../../tests/hosting_conformance.rs) |
 | Session commands or gateway | Route coverage and standalone run through restart |
 | Move, epoch or spend rules | [Seeded simulation](../../tests/protocol_simulation.rs) and bounded model with mutations |
+| Restore or feed custody rules | [Design models](../../verifiers/tla.sh) with negative controls and state tests |
 | Raft persistence | [Raft simulation](../../tests/raft_simulation.rs) and read compatibility with [older data](../../tests/fixtures/protocol-v1/README.md) |
 
 The [75k verifier](../../verifiers/agents-75k/README.md) uses the pinned upstream
