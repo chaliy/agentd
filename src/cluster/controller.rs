@@ -4,13 +4,11 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::Duration;
 
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Extension, Json, Router};
-use clap::Subcommand;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -80,7 +78,7 @@ async fn rotate(
     ))
 }
 
-async fn transfer(
+pub(crate) async fn transfer(
     gateway: &Gateway,
     install: &str,
     expected: String,
@@ -122,137 +120,6 @@ async fn transfer(
             format!("unexpected controller response: {response:?}"),
         )),
     }
-}
-
-#[derive(Subcommand)]
-pub(crate) enum Controller {
-    /// Hand off pushes to another configured identity. Authenticate with AGENTD_API_KEY.
-    Rotate {
-        #[arg(long, env = "AGENTD_URL", default_value = "http://127.0.0.1:7700")]
-        url: String,
-        /// Authentication identity, not its secret (for example `app-v2`).
-        #[arg(long)]
-        controller: String,
-        /// Revision returned by GET /v1/controller.
-        #[arg(long)]
-        expected_revision: u64,
-    },
-    /// Recover a lost owner using AGENTD_DP_TOKEN, then let the next push claim it.
-    /// Never served by the public install API. Does not revoke existing API keys.
-    Reset {
-        #[arg(
-            long,
-            env = "AGENTD_TOPOLOGY",
-            conflicts_with = "data",
-            required_unless_present = "data"
-        )]
-        topology: Option<PathBuf>,
-        /// Local `serve` directory holding its mode-0600 fleet token and topology.
-        #[arg(long, conflicts_with = "topology")]
-        data: Option<PathBuf>,
-        #[arg(long, default_value = crate::install::INSTALL)]
-        install: String,
-        /// Current recorded identity: a stale expectation refuses the reset.
-        #[arg(long)]
-        expected: String,
-        /// Revision returned by `controller show` or GET /v1/controller.
-        #[arg(long)]
-        expected_revision: u64,
-    },
-    /// Show the recorded owner and revision using private operator authority.
-    Show {
-        #[arg(
-            long,
-            env = "AGENTD_TOPOLOGY",
-            conflicts_with = "data",
-            required_unless_present = "data"
-        )]
-        topology: Option<PathBuf>,
-        #[arg(long, conflicts_with = "topology")]
-        data: Option<PathBuf>,
-        #[arg(long, default_value = crate::install::INSTALL)]
-        install: String,
-    },
-}
-
-pub(crate) async fn run(command: Controller) -> anyhow::Result<()> {
-    match command {
-        Controller::Rotate {
-            url,
-            controller,
-            expected_revision,
-        } => {
-            anyhow::ensure!(valid_controller(&controller), "invalid controller identity");
-            let client = reqwest::Client::builder()
-                .timeout(Duration::from_secs(120))
-                .build()?;
-            let mut request = client
-                .put(format!("{}/v1/controller", url.trim_end_matches('/')))
-                .json(&json!({ "controller": controller, "expected_revision": expected_revision }));
-            if let Ok(api_key) = std::env::var("AGENTD_API_KEY") {
-                request = request.bearer_auth(api_key);
-            }
-            let response = request.send().await?;
-            let status = response.status();
-            let body = response.text().await?;
-            anyhow::ensure!(
-                status.is_success(),
-                "controller handoff failed ({status}): {body}"
-            );
-            println!("{body}");
-        }
-        Controller::Reset {
-            topology,
-            data,
-            install,
-            expected,
-            expected_revision,
-        } => {
-            anyhow::ensure!(
-                valid_controller(&expected),
-                "invalid expected controller identity"
-            );
-            anyhow::ensure!(crate::install::valid_name(&install), "invalid install id");
-            let gateway = operator_gateway(topology, data).await?;
-            transfer(
-                &gateway,
-                &install,
-                expected,
-                expected_revision,
-                None,
-                StatusCode::CONFLICT,
-            )
-            .await
-            .map_err(|(status, reason)| {
-                anyhow::anyhow!("controller reset failed ({status}): {reason}")
-            })?;
-            println!(
-                "{}",
-                json!({ "controller": null, "revision": expected_revision + 1, "next_push_claims": true })
-            );
-        }
-        Controller::Show {
-            topology,
-            data,
-            install,
-        } => {
-            anyhow::ensure!(crate::install::valid_name(&install), "invalid install id");
-            let gateway = operator_gateway(topology, data).await?;
-            let directory = gateway
-                .directory_shard()
-                .map_err(|(_, reason)| anyhow::anyhow!(reason))?;
-            let config: Option<crate::control::OrgConfig> = gateway
-                .call(directory, &format!("/shard/orgs/{install}/full"), None)
-                .await
-                .map_err(|(_, reason)| anyhow::anyhow!(reason))?;
-            let group = config.and_then(|config| config.group).unwrap_or_default();
-            println!(
-                "{}",
-                json!({ "controller":group.controller, "revision":group.controller_revision })
-            );
-        }
-    }
-    Ok(())
 }
 
 /// Local ownership of the serve data directory is operator authority. This
@@ -313,7 +180,7 @@ fn read_fleet_token(path: &std::path::Path) -> anyhow::Result<String> {
     Ok(token)
 }
 
-async fn operator_gateway(
+pub(crate) async fn operator_gateway(
     topology: Option<PathBuf>,
     data: Option<PathBuf>,
 ) -> anyhow::Result<Arc<Gateway>> {

@@ -1,5 +1,6 @@
 use clap::Parser;
 
+use super::args::GROUPS;
 use super::{
     Cli, InstallOptions, Mode, parse_services, require_data_plane, require_hosted_security,
     require_install_link, require_shard_listener_token,
@@ -54,7 +55,10 @@ fn inspect_accepts_url_without_topology_and_rejects_both() {
         "shards",
     ])
     .unwrap();
-    assert!(matches!(parsed.command, Mode::Inspect { url: Some(_), .. }));
+    assert!(matches!(
+        parsed.command,
+        Mode::Inspect { topology: None, .. }
+    ));
     assert!(
         Cli::try_parse_from([
             "agentd",
@@ -67,6 +71,26 @@ fn inspect_accepts_url_without_topology_and_rejects_both() {
         ])
         .is_err()
     );
+    // A local server needs no address, and options may follow the subcommand.
+    let parsed = Cli::try_parse_from([
+        "agentd",
+        "inspect",
+        "session",
+        "session_1",
+        "--json",
+        "--url",
+        "http://127.0.0.1:27100",
+    ])
+    .unwrap();
+    let Mode::Inspect {
+        json, connection, ..
+    } = parsed.command
+    else {
+        panic!("inspect command");
+    };
+    assert!(json);
+    assert_eq!(connection.url, "http://127.0.0.1:27100");
+    assert!(Cli::try_parse_from(["agentd", "inspect", "shards"]).is_ok());
 }
 
 #[test]
@@ -156,28 +180,105 @@ fn inline_push_requires_both_fields_and_never_allows_pruning() {
 }
 
 #[test]
-fn local_workflow_leads_command_help() {
-    use clap::CommandFactory;
+fn chat_starts_or_continues_a_session_but_not_both() {
+    let parse = |args: &[&str]| {
+        Cli::try_parse_from(["agentd", "chat"].into_iter().chain(args.iter().copied())).is_ok()
+    };
+    assert!(parse(&["helper"]));
+    assert!(parse(&["--session", "session_1"]));
+    assert!(!parse(&[]));
+    assert!(!parse(&["helper", "--session", "session_1"]));
+}
 
-    let help = Cli::command().render_help().to_string();
+/// Each command's name with its help, short and long, subcommands included.
+fn all_help() -> Vec<(String, String)> {
+    fn walk(command: &mut clap::Command, path: &str, out: &mut Vec<(String, String)>) {
+        out.push((path.to_owned(), command.render_help().to_string()));
+        out.push((path.to_owned(), command.render_long_help().to_string()));
+        for sub in command.get_subcommands_mut() {
+            let path = format!("{path} {}", sub.get_name());
+            walk(sub, &path, out);
+        }
+    }
+    let mut root = Cli::grouped();
+    root.build();
+    let mut out = Vec::new();
+    walk(&mut root, "agentd", &mut out);
+    out
+}
+
+#[test]
+fn local_workflow_leads_command_help() {
+    let help = Cli::grouped().render_help().to_string();
     let commands: Vec<_> = help
         .lines()
-        .skip_while(|line| *line != "Commands:")
+        .skip_while(|line| *line != "Get started:")
         .skip(1)
-        .take(5)
+        .take(4)
         .filter_map(|line| line.split_whitespace().next())
         .collect();
-    assert_eq!(commands, ["serve", "push", "run", "chat", "history"]);
+    assert_eq!(commands, ["serve", "push", "run", "chat"]);
+}
+
+#[test]
+fn every_command_is_in_one_help_group() {
+    let mut grouped: Vec<_> = GROUPS
+        .iter()
+        .flat_map(|(_, names)| *names)
+        .copied()
+        .collect();
+    let command = Cli::grouped();
+    let mut commands: Vec<_> = command
+        .get_subcommands()
+        .map(|sub| sub.get_name())
+        .collect();
+    grouped.sort_unstable();
+    commands.sort_unstable();
+    assert_eq!(grouped, commands);
+}
+
+#[test]
+fn help_speaks_to_users_not_contributors() {
+    for (path, help) in all_help() {
+        for word in help.split_whitespace() {
+            let word = word.trim_matches(|c: char| !c.is_alphanumeric());
+            assert!(
+                !word.ends_with(".rs") && !word.contains("::"),
+                "`{path} --help` names source code: {word}"
+            );
+        }
+        for note in ["Decision:", "THREAT[", "TM-"] {
+            assert!(!help.contains(note), "`{path} --help` has a note: {note}");
+        }
+    }
+}
+
+#[test]
+fn every_flag_and_argument_is_explained() {
+    fn walk(command: &clap::Command, path: &str) {
+        assert!(command.get_about().is_some(), "{path} has no help");
+        for arg in command.get_arguments() {
+            assert!(
+                arg.get_help().is_some(),
+                "{path} does not explain {}",
+                arg.get_id()
+            );
+        }
+        for sub in command.get_subcommands() {
+            walk(sub, &format!("{path} {}", sub.get_name()));
+        }
+    }
+    let mut root = Cli::grouped();
+    root.build();
+    walk(&root, "agentd");
 }
 
 #[test]
 fn help_links_to_a_skill_that_exists() {
-    use clap::CommandFactory;
-
     let link = "https://github.com/chaliy/agentd/blob/main/";
     for help in [
-        Cli::command().render_help(),
-        Cli::command().render_long_help(),
+        Cli::grouped().render_help(),
+        Cli::grouped().render_long_help(),
     ] {
         let help = help.to_string();
         let path = help

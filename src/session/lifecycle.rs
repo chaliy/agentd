@@ -128,8 +128,9 @@ pub(crate) async fn require_protocol(gateway: &Gateway, shard: ShardId) -> Resul
         return Err((
             StatusCode::CONFLICT,
             format!(
-                "session management needs protocol 4 on every shard; upgrade every voter and finalize each next version through POST /v1/shards/{shard}/protocol/finalize (active {})",
-                report.active_protocol_version
+                "session management needs protocol 4, and shard {shard} is still at {active}. A new or upgraded server moves up one version every 30 minutes by default. To do it now, once every node runs this release, POST /v1/shards/{shard}/protocol/finalize with {{\"version\":{next}}} and repeat up to 4",
+                active = report.active_protocol_version,
+                next = report.active_protocol_version + 1,
             ),
         ));
     }

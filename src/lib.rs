@@ -51,7 +51,6 @@ pub use capabilities::sandbox_mount;
 pub use capabilities::turn_mcp;
 pub use cli::inspect;
 pub use cli::k8s;
-pub use cli::push;
 pub use cluster::catchup;
 pub use cluster::control;
 pub use cluster::network;
