@@ -717,6 +717,12 @@ pub(super) enum Agents {
 
 #[derive(Subcommand)]
 pub(super) enum Providers {
+    /// Check a provider and optionally a model against the vendor catalog without sending a prompt
+    Check {
+        /// Provider name, optionally followed by /MODEL
+        #[arg(value_name = "PROVIDER[/MODEL]")]
+        target: String,
+    },
     /// List the providers agents can use
     List,
     /// Show a provider's settings and the name of its secret

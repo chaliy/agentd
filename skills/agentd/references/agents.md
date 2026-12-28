@@ -102,6 +102,10 @@ agentd providers set-key openai --secret orders-key --agent orders
 These commands need a server newer than 0.1.2. The
 [API reference](https://agentd.chaliy.name/api/#providers) has the HTTP routes.
 
+On current source builds, `agentd providers check PROVIDER/MODEL` refreshes
+the vendor catalog without sending a prompt. A successful lookup does not
+guarantee generation access or quota. An unsupported catalog is inconclusive.
+
 Choose a model ID from `agentd providers models`. A push succeeds without
 calling the model. It warns when the provider does not exist, but a wrong model
 ID or key only shows up when a turn runs. The failed turn then says so.

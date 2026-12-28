@@ -17,6 +17,31 @@ use super::client::{Client, Connection, segment, session_id};
 use super::manage::{cell, done};
 use super::output::{Failure, Output, table};
 
+// A model ID can itself contain slashes, for example on OpenRouter.
+fn check_target(target: &str) -> Result<(&str, Option<&str>)> {
+    let pair = target
+        .split_once('/')
+        .map_or((target, None), |(p, m)| (p, Some(m)));
+    if pair.0.is_empty() || pair.1 == Some("") {
+        return Err(Failure::new("invalid_request", "Use PROVIDER or PROVIDER/MODEL").into());
+    }
+    Ok(pair)
+}
+
+fn catalog_ids(catalog: &Value) -> Result<Vec<&str>> {
+    if catalog["supported"] != true {
+        return Err(Failure::new(
+            "catalog_unavailable",
+            "This driver cannot check model access by listing models",
+        )
+        .hint(
+            "Check the provider settings and use a short prompt only if you accept vendor charges",
+        )
+        .into());
+    }
+    Ok(rows(catalog).filter_map(|m| m["id"].as_str()).collect())
+}
+
 /// The path everything of a namespace is under. The default one's short path
 /// also works on servers older than namespaces in commands.
 fn root(namespace: Option<&str>) -> Result<String> {
@@ -81,6 +106,28 @@ pub async fn providers(
     let base = format!("{}/providers", root(namespace)?);
     let no_provider = |error, name: &str| missing(error, "provider", name, "agentd providers list");
     match command {
+        Providers::Check { target } => {
+            let (provider, model) = check_target(&target)?;
+            let path = format!("{base}/{}", segment(provider)?);
+            let catalog = client
+                .get(&format!("{path}/models?refresh=true"))
+                .await
+                .map_err(|err| no_provider(err, provider))?;
+            let ids = catalog_ids(&catalog)?;
+            if let Some(model) = model
+                && !ids.contains(&model)
+            {
+                let reason = format!("{provider} did not list {model}");
+                let hint =
+                    format!("Run `agentd providers models {provider}` and check account access");
+                return Err(Failure::new("model_not_listed", reason).hint(hint).into());
+            }
+            if output.is_text() {
+                println!("{target}  catalog OK ({} models)", ids.len());
+            } else {
+                output.print(&json!({"provider":provider,"model":model,"models":ids.len()}));
+            }
+        }
         Providers::List => {
             let listed = client.get(&base).await?;
             if !output.is_text() {
@@ -471,5 +518,17 @@ mod tests {
             "/v1/agents/orders/providers/openai"
         );
         assert!(own_key(None, &nobody, "openai").is_err());
+    }
+
+    #[test]
+    fn catalog_check_preserves_vendor_model_paths() {
+        assert_eq!(
+            super::check_target("router/meta/model").unwrap(),
+            ("router", Some("meta/model"))
+        );
+        assert!(super::check_target("router/").is_err());
+        assert!(super::catalog_ids(&serde_json::json!({"supported":false})).is_err());
+        let catalog = serde_json::json!({"supported":true, "data":[{"id":"meta/model"}]});
+        assert_eq!(super::catalog_ids(&catalog).unwrap(), vec!["meta/model"]);
     }
 }

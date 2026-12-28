@@ -38,7 +38,9 @@ def main():
         print("You:", args.prompt)
         reply = client.send(sid, args.prompt)
         if reply["status"] != "completed":
-            raise RuntimeError(reply["status"])
+            reason = reply.get("error") or "No answer. Check provider settings and model access."
+            code = reply.get("error_code") or reply["status"]
+            raise SystemExit(f"{code}: {reason}")
         answer = "\n".join(part["text"] for msg in reply["messages"]
                            for part in msg["content"] if part["type"] == "text")
         if not answer:

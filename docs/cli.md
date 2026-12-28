@@ -9,6 +9,24 @@ Most of this page needs a release newer than 0.1.2. Check with
 
 `agentd --help` lists every command and `agentd COMMAND --help` explains one.
 
+## From an empty folder to a reply
+
+Start a [development server](quickstart.md) with `OPENAI_API_KEY` set.
+In a second terminal run these commands from a directory where you can
+create a new folder. The last command sends one billable prompt.
+
+```bash
+agentd providers check openai/gpt-6-luna
+agentd init assistant
+agentd push assistant
+agentd run assistant "Say hello in one sentence."
+```
+
+The first command refreshes the vendor catalog without sending a prompt.
+A listed model can still have a quota or account restriction. For OpenRouter
+use `agentd init assistant --model openrouter/meta/muse-ember-1.1` instead
+and check the same provider and model before pushing.
+
 ## Write an agent
 
 ```bash
@@ -90,6 +108,12 @@ agentd providers models openai
 argument, because other programs can see those. `providers models` asks the
 vendor, so it also checks the key. It needs a running executor, which `serve`
 includes.
+
+To check a specific model, run `agentd providers check openrouter/meta/muse-ember-1.1`.
+The first slash separates the provider and model. Use `--output json`
+in scripts. A missing provider, an unavailable catalog or a missing model
+returns a nonzero exit status. For a driver without discovery, consult
+the vendor and test a short prompt explicitly.
 
 Set `--driver` when the provider's name is not a driver's, and `--base-url` for
 an OpenAI-compatible endpoint:
