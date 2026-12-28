@@ -50,15 +50,15 @@ regex = "1.11"
 parking_lot = "0.13"
 dialoguer = "0.12"
 console = "0.16"
-everruns-core = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
-everruns-llmsim = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
-everruns-capabilities = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
-everruns-contracts = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
-everruns-drivers = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
-everruns-integrations = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
-everruns-coding = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
-everruns = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66", default-features = false }
-everruns-cli-contract = { git = "https://github.com/everruns/everruns", rev = "dcb14685fbc7006e06912f12dc2117675c39ff66" }
+everruns-core = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
+everruns-llmsim = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
+everruns-capabilities = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
+everruns-contracts = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
+everruns-drivers = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
+everruns-integrations = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
+everruns-coding = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
+everruns = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
+everruns-cli-contract = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484" }
 moka = { version = "0.12", features = ["future", "sync"] }
 lru = "0.19.2"
 tempfile = "3"

@@ -2,6 +2,8 @@
 
 ## 2026-12-28
 
+- Added [reconnection and key rotation checks](operations/testing.md) across disconnects and restarts.
+- Documented the [Anthropic proxy backport](foundations/upstream.md) and the integrations preserved by the pin.
 - Recorded [package seeding and CLI scoping](protocols/http.md), [operator file safety](security/threat-model.md) and [recovery checks](operations/testing.md).
 - Added a [local upgrade rehearsal](operations/testing.md) from 0.1.2 with a separate rollback check.
 - Documented [live example checks](operations/testing.md) and explicit proxy settings for Anthropic and Daytona.

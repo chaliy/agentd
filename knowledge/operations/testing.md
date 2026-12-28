@@ -70,3 +70,8 @@ received them. The [upgrade matrix](../../verifiers/upgrade-matrix.sh) pins
 the Linux archive checksums. The [cluster drill](../../verifiers/failover.sh)
 uses an isolated kind cluster, its own S3-compatible service and one shard
 pod replacement. It exercises session continuity across a replica restart.
+
+The [client verifier](../../verifiers/clients.py) also closes an event stream
+after one durable event and checks each SDK's next request cursor. The
+[standalone verifier](../../verifiers/standalone.py) checks both credentials
+during rotation and rejects the retired one after restart.
