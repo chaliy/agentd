@@ -27,14 +27,21 @@ const SKILL_HELP: &str =
 
 /// The root help's commands, in the order a new user needs them.
 pub(super) const GROUPS: [(&str, &[&str]); 6] = [
-    ("Get started", &["serve", "init", "push", "run", "chat"]),
-    ("Agents", &["agents", "validate", "diff", "capabilities"]),
-    ("Sessions", &["sessions", "watch", "history"]),
-    ("Models", &["providers", "secrets"]),
-    ("Operate", &["inspect", "controller", "k8s", "guide"]),
     (
-        "Run a cluster",
+        "Client",
+        &["status", "doctor", "init", "push", "run", "chat"],
+    ),
+    ("Agents", &["agents", "validate", "diff", "capabilities"]),
+    ("Sessions", &["sessions", "watch", "history", "spending"]),
+    ("Models", &["providers", "secrets", "models"]),
+    ("Help", &["guide"]),
+    (
+        "Server",
         &[
+            "serve",
+            "inspect",
+            "controller",
+            "k8s",
             "node",
             "executor",
             "gateway",
@@ -42,6 +49,9 @@ pub(super) const GROUPS: [(&str, &[&str]); 6] = [
             "restore",
             "restore-org",
             "store-check",
+            "backup",
+            "rotate-key",
+            "restore-local",
             "repack",
             "usage",
         ],
@@ -52,6 +62,9 @@ pub(super) const GROUPS: [(&str, &[&str]); 6] = [
 #[command(name = "agentd", version, after_help = SKILL_HELP)]
 #[command(about = "Run agents and keep durable sessions over HTTP")]
 pub(super) struct Cli {
+    /// Shorthand for --output json
+    #[arg(long, global = true, conflicts_with = "output")]
+    pub json: bool,
     /// Print results as text, json or yaml. Programs and coding agents should
     /// use json
     #[arg(
@@ -94,11 +107,44 @@ impl Cli {
     /// The command line with its grouped help. Clap lists subcommands in one
     /// flat block, which buries the five that matter most users.
     pub fn grouped() -> clap::Command {
-        let command = Self::command();
+        let mut command = Self::command();
+        // Both explicit surfaces reuse the same argument definitions. Existing
+        // direct invocations (including Helm entry points) stay compatible.
+        for (name, about) in [
+            ("client", "Work with agents on a running server"),
+            ("server", "Start or administer a server"),
+        ] {
+            let mut group = clap::Command::new(name)
+                .about(about)
+                .subcommand_required(true)
+                .arg_required_else_help(true);
+            for (title, names) in GROUPS {
+                if (title == "Server") == (name == "server") {
+                    for mut action in names
+                        .iter()
+                        .filter_map(|sub| command.find_subcommand(sub))
+                        .cloned()
+                    {
+                        if action.get_name() == "serve" {
+                            action = action.visible_alias("start");
+                        }
+                        if action.get_name() == "spending" {
+                            action = action.visible_alias("usage");
+                        }
+                        group = group.subcommand(action);
+                    }
+                }
+            }
+            command = command.subcommand(group);
+        }
         let header = *command.get_styles().get_header();
         let literal = *command.get_styles().get_literal();
-        let mut list = String::new();
+        let mut list = String::from("Use agentd client --help for client commands only.\n\n");
         for (title, names) in GROUPS {
+            if title == "Server" {
+                list.push_str(&format!("{header}Server:{header:#}\n  {literal}serve{literal:#}         Start a server\n  {literal}server{literal:#}        Server and cluster administration (agentd server --help)\n"));
+                continue;
+            }
             list.push_str(&format!("{header}{title}:{header:#}\n"));
             for name in names {
                 let about = command
@@ -122,12 +168,45 @@ impl Cli {
         T: Into<std::ffi::OsString> + Clone,
     {
         let matches = Self::grouped().get_matches_from(args);
-        Self::from_arg_matches(&matches).unwrap_or_else(|error| error.exit())
+        let selected = matches
+            .subcommand_matches("server")
+            .or_else(|| matches.subcommand_matches("client"))
+            .unwrap_or(&matches);
+        let mut cli = Self::from_arg_matches(selected).unwrap_or_else(|error| error.exit());
+        if cli.json {
+            cli.output = Output::Json;
+        }
+        cli
     }
 }
 
 #[derive(Subcommand)]
 pub(super) enum Mode {
+    /// Read one page of model usage, with a cursor for the next page
+    Spending {
+        /// Cursor from the previous page
+        #[arg(long)]
+        after: Option<String>,
+        #[command(flatten)]
+        connection: Connection,
+    },
+    /// Check that the HTTP server is healthy
+    Status {
+        #[command(flatten)]
+        connection: Connection,
+    },
+    /// Check connectivity, credentials and provider configuration without a model call
+    Doctor {
+        #[command(flatten)]
+        connection: Connection,
+    },
+    /// List models available through a provider
+    Models {
+        #[command(flatten)]
+        connection: Connection,
+        #[command(subcommand)]
+        command: Models,
+    },
     /// Run one node of a cluster's shard
     Node {
         /// The cluster's topology file
@@ -381,13 +460,37 @@ pub(super) enum Mode {
             value_name = "FILE"
         )]
         topology: Option<PathBuf>,
-        /// Same as `--output json`
-        #[arg(long, global = true)]
-        json: bool,
         #[command(flatten)]
         connection: Connection,
         #[command(subcommand)]
         what: Inspect,
+    },
+    /// Stage a new secret from stdin under an existing API key ID. Restart after changes
+    RotateKey {
+        /// Private file passed to serve --api-keys-file
+        #[arg(long)]
+        file: PathBuf,
+        /// Existing caller ID
+        id: String,
+        /// Keep only the already staged secret for this caller
+        #[arg(long)]
+        retire_old: bool,
+    },
+    /// Copy stopped local data to a new directory, including the local encryption key
+    Backup {
+        /// Stopped server's data directory
+        #[arg(long)]
+        data: PathBuf,
+        /// New directory on a trusted backup volume
+        destination: PathBuf,
+    },
+    /// Restore an offline backup to a new local data directory
+    RestoreLocal {
+        /// Directory created by backup
+        source: PathBuf,
+        /// New server data directory
+        #[arg(long)]
+        data: PathBuf,
     },
     /// Print this container's CPU and memory as JSON
     Usage,
@@ -572,9 +675,6 @@ pub(super) enum Mode {
         after_help = "Examples:\n  agentd secrets set openai-key --from-env OPENAI_API_KEY\n  agentd providers set openai --secret openai-key\n  agentd providers models openai"
     )]
     Providers {
-        /// Work in this namespace instead of the default one
-        #[arg(long, global = true, value_name = "NAME")]
-        namespace: Option<String>,
         #[command(flatten)]
         connection: Connection,
         #[command(subcommand)]
@@ -587,9 +687,6 @@ pub(super) enum Mode {
         after_help = "Examples:\n  agentd secrets set openai-key --from-env OPENAI_API_KEY\n  agentd secrets set openai-key < key.txt\n  agentd secrets set azure --from-env client_id=AZURE_ID --from-env client_secret=AZURE_SECRET"
     )]
     Secrets {
-        /// Work in this namespace instead of the default one
-        #[arg(long, global = true, value_name = "NAME")]
-        namespace: Option<String>,
         #[command(flatten)]
         connection: Connection,
         #[command(subcommand)]
@@ -697,6 +794,18 @@ impl Mode {
                 | Self::Fsd { .. }
         )
     }
+}
+
+#[derive(Subcommand)]
+pub(super) enum Models {
+    /// List the models this key can use
+    List {
+        /// Provider name
+        provider: String,
+        /// Refresh the cached catalog
+        #[arg(long)]
+        refresh: bool,
+    },
 }
 
 #[derive(Subcommand)]
@@ -845,6 +954,11 @@ pub(super) enum Sessions {
         /// Continue a longer list from the `next_cursor` it ended with
         #[arg(long, value_name = "CURSOR")]
         after: Option<String>,
+    },
+    /// Print the saved messages without calling a model
+    Logs {
+        /// Session ID
+        session: String,
     },
     /// Show what a session is doing
     Show {

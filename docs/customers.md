@@ -28,8 +28,8 @@ everywhere.
 curl -fsS -H "$auth" "$ns/sessions" --json '{"agent_id": "support"}'
 ```
 
-The CLI's `push`, `run` and `chat` use the `default` namespace. `secrets` and
-`providers` take `--namespace`.
+Use `--namespace acme` or set `AGENTD_NAMESPACE=acme` on client commands.
+An existing session keeps its namespace. The CLI checks it when you select one.
 
 ## Control access
 

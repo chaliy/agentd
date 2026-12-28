@@ -93,3 +93,13 @@ For provider rotation, preserve the provider record and replace its
 referenced secret, check scoped overrides and confirm the new credential
 at the vendor before revoking the old one. See the
 [operations runbook](https://agentd.chaliy.name/operations/).
+
+## Local operator commands
+
+Check `agentd server --help` first. On current builds, stop a local-store
+server and use `agentd server backup --data DATA BACKUP` followed by
+`agentd server restore-local BACKUP --data NEW`. Keep both copies private
+and supply the same external key if configured. For key rotation pipe a new
+secret from a secret manager to `agentd server rotate-key --file FILE ID`.
+Restart, verify the new credential with `agentd doctor`, then repeat with
+`--retire-old` and restart again. Never print a secret or pass it as a flag.

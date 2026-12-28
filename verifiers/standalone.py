@@ -3,7 +3,6 @@
 import json
 import os
 import secrets
-import shutil
 import socket
 import subprocess
 import sys
@@ -27,16 +26,19 @@ def require(condition, message):
 
 
 @contextmanager
-def server(directory, binary=BINARY):
+def server(directory, binary=BINARY, *, key_file=None, active_key=KEY):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         address = f"127.0.0.1:{sock.getsockname()[1]}"
     env = {k: v for k, v in os.environ.items() if not k.startswith("AGENTD_")}
-    env["AGENTD_API_KEYS"] = "verifier:" + KEY
+    if key_file:
+        env["AGENTD_API_KEYS_FILE"] = str(key_file)
+    else:
+        env["AGENTD_API_KEYS"] = "verifier:" + KEY
     child = subprocess.Popen([binary, "serve", "--listen", address, "--data", directory],
                              env=env)
     try:
-        def api(path, method="GET", body=None, key=KEY):
+        def api(path, method="GET", body=None, key=active_key):
             headers = {"Content-Type": "application/json"}
             if key:
                 headers["Authorization"] = "Bearer " + key
@@ -170,7 +172,35 @@ def verify_providers(api):
     print("PASS session, agent and namespace keys on one provider")
 
 
+def verify_rotation(binary):
+    with tempfile.TemporaryDirectory() as root:
+        data = Path(root) / "data"
+        file = Path(root) / "keys"
+        old, new = secrets.token_hex(24), secrets.token_hex(24)
+        file.touch(mode=0o600)
+        file.write_text("controller:" + old + "\n")
+        command = [binary, "server", "rotate-key", "--file", file, "controller"]
+        for retire in (False, True):
+            result = subprocess.run(command + (["--retire-old"] if retire else []),
+                                    input=new, text=True, capture_output=True, check=True)
+            require(all(secret not in result.stdout + result.stderr for secret in (old, new)),
+                    "rotation leaked a secret")
+            with server(data, binary, key_file=file, active_key=new) as api:
+                api("/v1/agents")
+                if not retire:
+                    api("/v1/agents", key=old)
+                else:
+                    try:
+                        api("/v1/agents", key=old)
+                    except HTTPError as error:
+                        require(error.code == 401, "old key returned an unexpected error")
+                    else:
+                        raise RuntimeError("old API key still works after retirement")
+        print("PASS API key overlap and retirement after restart")
+
+
 def verify(directory, binary=BINARY):
+    verify_rotation(binary)
     with server(directory, binary) as api:
         for key in (None, "bad" * 12):
             try:
@@ -208,9 +238,19 @@ def verify(directory, binary=BINARY):
         else:
             raise RuntimeError("no usage record on filtered stream")
         print("PASS usage stream")
+        with tempfile.TemporaryDirectory() as temp:
+            refused = subprocess.run([binary, "server", "backup", "--data", directory,
+                                      Path(temp) / "copy"], capture_output=True)
+            require(refused.returncode != 0 and b"already in use" in refused.stderr,
+                    "live backup must respect the server lock")
     # Restore a stopped copy at a new path. The original must remain intact.
     with tempfile.TemporaryDirectory() as destination:
-        copy = shutil.copytree(directory, Path(destination) / "restored")
+        backup = Path(destination) / "backup"
+        copy = Path(destination) / "restored"
+        subprocess.run([binary, "server", "backup", "--data", directory, backup], check=True)
+        subprocess.run([binary, "server", "restore-local", backup, "--data", copy], check=True)
+        require(subprocess.run([binary, "server", "restore-local", backup, "--data", copy],
+                               capture_output=True).returncode != 0, "restore overwrote data")
         with server(copy, binary) as restored:
             require("simulated LLM response" in json.dumps(restored(path + "/messages")),
                     "restored copy lost history")

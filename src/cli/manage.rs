@@ -128,6 +128,9 @@ pub async fn sessions(command: Sessions, connection: &Connection, output: Output
                 ui::detail(format!("More with --after {next}"));
             }
         }
+        Sessions::Logs { session } => {
+            super::run_chat::history(&session, connection, output).await?
+        }
         Sessions::Show { session } => {
             let session = session_id(&session)?;
             let found = client()?.get(&format!("/v1/sessions/{session}")).await?;
