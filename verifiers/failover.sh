@@ -11,6 +11,9 @@ cleanup() {
   if $owned; then
     kubectl get pods -o wide || true
     kubectl get events --field-selector type=Warning | tail -15 || true
+    for pod in agentd-shard-0 agentd-executor-0 deployment/agentd-gateway; do
+      kubectl logs "$pod" --tail=8 | sed -E 's/[A-Za-z0-9+\/=]{36,}/[redacted]/g' || true
+    done
     kind delete cluster --name "$cluster"
   fi
   rm -rf "$tmp"
@@ -43,7 +46,7 @@ key=$(openssl rand -hex 24)
 kubectl create secret generic api --from-literal=api-keys="app:$key"
 helm install agentd charts/agentd --set ha.enabled=true --set image.repository=agentd \
   --set image.tag="$cluster" --set store=s3://testbucket/agentd --set storeEnvSecret=storage \
-  --set dpKey.existingSecret=seal --set apiKeys.existingSecret=api --wait --timeout 5m
+  --set dpKey.existingSecret=seal --set apiKeys.existingSecret=api --wait --timeout 105s
 kubectl port-forward service/agentd :7700 >"$tmp/ports" 2>&1 &
 forward=$!
 for _ in {1..30}; do grep -q '127.0.0.1:' "$tmp/ports" && break; sleep 1; done
