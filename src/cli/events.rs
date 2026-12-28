@@ -22,7 +22,9 @@ const FIRST_WAIT: Duration = Duration::from_millis(250);
 /// Where a stream starts.
 #[derive(Debug, Clone)]
 pub enum From {
+    Start,
     Now,
+    After(String),
 }
 
 pub struct Events<'a> {
@@ -49,7 +51,9 @@ impl<'a> Events<'a> {
             query.push_str(&format!("&{name}={}", segment(value)?));
         }
         let cursor = match from {
+            From::Start => "after_sequence=0".to_owned(),
             From::Now => String::new(),
+            From::After(id) => format!("since_id={}", segment(&id)?),
         };
         let mut events = Self {
             client,

@@ -19,6 +19,7 @@ pub(crate) mod output;
 mod packages;
 mod push;
 mod run_chat;
+mod watch;
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
@@ -590,6 +591,22 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
         Mode::Capabilities => {
             packages::capabilities(host.as_ref(), output);
             Ok(())
+        }
+        Mode::Watch {
+            session,
+            new,
+            since,
+            until_idle,
+            deltas,
+            connection,
+        } => {
+            let options = watch::Options {
+                new,
+                since,
+                until_idle,
+                deltas,
+            };
+            watch::watch(&session, options, &connection, output).await
         }
         Mode::History {
             session,
