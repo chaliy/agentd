@@ -56,7 +56,9 @@ AGENTD_API_KEY="$key" AGENTD_URL="http://127.0.0.1:$port" PYTHONPATH=examples py
 import os, subprocess, time
 from demo import register, Client
 c = Client(os.environ['AGENTD_URL'], os.environ['AGENTD_API_KEY'])
-sid = c.create_session(register(c))
+c.call("PUT","/v1/secrets/sim",{"value":"unused","bind":{"model":"Sim","provider_type":"llmsim"}})
+c.call("PUT","/v1/agents/demo",{"name":"demo","instructions":"Answer.","model":{"provider":"Sim","model":"llmsim-default"}})
+sid=c.create_session("demo")
 assert c.send(sid, 'before replacement')['status'] == 'completed'
 before = c.messages(sid)
 assert len(before) == 2
