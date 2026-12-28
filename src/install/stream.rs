@@ -136,7 +136,7 @@ async fn allowance(
         Reply::Value { value } => serde_json::from_value(value)
             .map(Json)
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string())),
-        other => Err((StatusCode::CONFLICT, format!("{other:?}"))),
+        other => Err((StatusCode::CONFLICT, other.refusal())),
     }
 }
 

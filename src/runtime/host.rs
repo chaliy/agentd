@@ -48,6 +48,36 @@ pub fn hydrate(
     host.agent_with(expanded.as_ref().unwrap_or(definition), orgs)
 }
 
+/// Whether `host` can build `definition`, without keeping the agent or
+/// reading any credential: what a push and `agentd validate` refuse.
+pub(crate) fn check(
+    host: &dyn Host,
+    definition: &Value,
+    services: &BTreeMap<String, String>,
+) -> Result<(), String> {
+    let orgs = OrgServices {
+        providers: Arc::new(crate::providers::OrgProviders::default()).host_providers(host),
+        mcp: Arc::new(crate::mcp::OrgMcp::from_env()),
+        controller: None,
+        services: services.clone(),
+    };
+    let Err(error) = hydrate(host, definition, Some(&orgs)) else {
+        return Ok(());
+    };
+    // The builder's words are for someone linking the Framework into a
+    // program. Here the capability is just not one this server has.
+    Err(
+        match error.strip_prefix("capabilities: ").and_then(|rest| {
+            rest.strip_suffix(" requires a host implementation or a Cargo feature")
+        }) {
+            Some(id) => format!(
+                "unknown capability `{id}`; `agentd capabilities` lists the ones this version has"
+            ),
+            None => error,
+        },
+    )
+}
+
 /// Resolve operator-named service roots in capability and MCP server URLs.
 /// Unknown or malformed templates reject the definition at hydration time.
 pub fn expand_service_urls(
@@ -777,6 +807,25 @@ mod tests {
             });
             assert!(expand_service_urls(&definition, &roots).is_err());
         }
+    }
+
+    #[test]
+    fn a_check_names_the_capability_or_service_that_is_missing() {
+        let host = StandardHost::new();
+        let agent = |capability: &str| {
+            serde_json::json!({
+                "schema_version": 1, "name": "helper", "instructions": "Help.",
+                "model": { "provider": "openai", "model": "gpt-6-luna" },
+                "capabilities": [capability],
+            })
+        };
+        let none = BTreeMap::new();
+        assert_eq!(check(&host, &agent("web_fetch"), &none), Ok(()));
+        let error = check(&host, &agent("web_fetchh"), &none).unwrap_err();
+        assert!(
+            error.starts_with("unknown capability `web_fetchh`"),
+            "{error}"
+        );
     }
 
     #[test]

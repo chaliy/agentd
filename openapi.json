@@ -291,6 +291,14 @@
           },
           "api_version": {
             "type": "string"
+          },
+          "error": {
+            "type": "string",
+            "description": "Why the turn failed"
+          },
+          "error_code": {
+            "type": "string",
+            "description": "Stable reason of a failed turn, such as provider_misconfigured, when the event has one"
           }
         }
       },
@@ -379,6 +387,50 @@
         "required": [
           "value"
         ]
+      },
+      "Problem": {
+        "type": "object",
+        "description": "Why a request was refused (RFC 9457). Branch on `code`, show `detail`.",
+        "required": [
+          "title",
+          "status",
+          "code",
+          "detail"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The HTTP status in words"
+          },
+          "status": {
+            "type": "integer",
+            "description": "The HTTP status"
+          },
+          "code": {
+            "type": "string",
+            "description": "A stable code, such as invalid_request, invalid_agent, unauthorized, forbidden, not_found, conflict, too_large, overloaded, unavailable or internal. New ones may be added"
+          },
+          "detail": {
+            "type": "string",
+            "description": "What went wrong"
+          },
+          "hint": {
+            "type": "string",
+            "description": "What to do about it, when agentd knows"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Request failed",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
       }
     }
   },
@@ -399,19 +451,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "security": []
@@ -441,19 +481,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -484,19 +512,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       },
@@ -515,19 +531,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -567,19 +571,7 @@
             "description": "Accepted"
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -608,19 +600,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -651,19 +631,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -692,19 +660,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       },
@@ -716,19 +672,7 @@
             "description": "Deleted"
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -757,19 +701,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -800,19 +732,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -834,19 +754,7 @@
             "description": "Deleted"
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -885,19 +793,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -919,19 +815,7 @@
             "description": "Deleted"
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -960,19 +844,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -1020,19 +892,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -1090,19 +950,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -1141,19 +989,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -1182,19 +1018,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       },
@@ -1206,19 +1030,7 @@
             "description": "Deleted"
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -1257,19 +1069,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -1308,19 +1108,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -1342,19 +1130,7 @@
             "description": "Deleted"
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -1401,19 +1177,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -1435,19 +1199,7 @@
             "description": "Deleted"
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -1486,19 +1238,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -1546,19 +1286,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -1608,19 +1336,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -1657,19 +1373,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       },
@@ -1688,19 +1392,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -1720,19 +1412,7 @@
             "description": "Deleted"
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -1771,19 +1451,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -1805,19 +1473,7 @@
             "description": "Deleted"
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -1848,19 +1504,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -1901,19 +1545,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -1959,19 +1591,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -2010,19 +1630,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -2076,19 +1684,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -2119,19 +1715,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -2162,19 +1746,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -2215,19 +1787,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -2276,19 +1836,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       },
@@ -2307,19 +1855,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -2341,19 +1877,7 @@
             "description": "Deleted"
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -2398,19 +1922,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "requestBody": {
@@ -2463,19 +1975,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -2512,19 +2012,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -2642,19 +2130,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -2700,19 +2176,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -2815,19 +2279,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -2848,19 +2300,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -2928,19 +2368,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -2974,19 +2402,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -3019,19 +2435,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [
@@ -3064,19 +2468,7 @@
             }
           },
           "default": {
-            "description": "Request failed",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Problem"
           }
         },
         "parameters": [

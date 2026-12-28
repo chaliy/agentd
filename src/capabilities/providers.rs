@@ -326,7 +326,15 @@ impl ProviderStore for OrgProviders {
                 return Ok(Some(config));
             }
         }
-        self.of(&org, provider, None).await
+        if let Some(config) = self.of(&org, provider, None).await? {
+            return Ok(Some(config));
+        }
+        // Decision: say what is missing. `None` reaches the session as an
+        // internal error, and its author reads "try again later". These words
+        // classify as `provider_misconfigured`, which a client can act on.
+        Err(AgentLoopError::config(format!(
+            "missing API key: no secret is bound to model provider {provider}"
+        )))
     }
 
     async fn get_provider_config(&self, provider: &ProviderKey) -> Result<Option<ProviderConfig>> {
@@ -426,12 +434,16 @@ mod tests {
         let shape = providers.get_provider_config(&key).await.unwrap().unwrap();
         assert_eq!((shape.api_key, shape.base_url), (None, None));
         let missing = ProviderKey::new("anthropic");
-        assert!(
-            providers
-                .get_provider_config_for_session(&missing, SessionId::new())
-                .await
-                .unwrap()
-                .is_none()
+        let error = providers
+            .get_provider_config_for_session(&missing, SessionId::new())
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("model provider anthropic"), "{error}");
+        let shown = everruns_contracts::user_facing_error::classify_runtime_error_message(
+            &error,
+            &Default::default(),
         );
+        assert_eq!(shown.code, "provider_misconfigured");
     }
 }

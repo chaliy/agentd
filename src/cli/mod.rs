@@ -1047,6 +1047,7 @@ fn install_gateway(
             auth,
             crate::install_auth::check,
         ))
+        .layer(axum::middleware::from_fn(crate::install::problem::envelope))
         .merge(crate::install_stream::control_plane(gateway.clone()).layer(
             axum::middleware::from_fn_with_state(token, crate::node_control::require_link_token),
         ));

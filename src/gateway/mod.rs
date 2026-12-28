@@ -385,7 +385,7 @@ impl Gateway {
             Response::NotFound => {
                 return Err((StatusCode::NOT_FOUND, format!("unknown shard {shard}")));
             }
-            other => return Err((StatusCode::CONFLICT, format!("{other:?}"))),
+            other => return Err((StatusCode::CONFLICT, other.refusal())),
         }
         self.refresh_registry().await;
         let load: crate::api::ShardLoad = self.call(shard, "/shard/load", None).await?;
@@ -810,7 +810,7 @@ impl Gateway {
                     current: Some(Placed { shard, .. }),
                 } => break shard,
                 other if requested.is_some() || shards.len() < 2 => {
-                    return Err((StatusCode::CONFLICT, format!("{other:?}")));
+                    return Err((StatusCode::CONFLICT, other.refusal()));
                 }
                 _ => shards.retain(|c| *c != shard),
             }
@@ -846,7 +846,7 @@ impl Gateway {
                     self.cache.insert(session, shard);
                     return Ok(json!({ "id": session, "agent": agent, "shard": shard }));
                 }
-                other => return Err((StatusCode::CONFLICT, format!("{other:?}"))),
+                other => return Err((StatusCode::CONFLICT, other.refusal())),
             }
         }
         self.cache.insert(session, shard);
@@ -985,14 +985,13 @@ impl Gateway {
                         format!("session {session} not found"),
                     ));
                 }
-                ShardReply::Refused { reason } => return Err((StatusCode::CONFLICT, reason)),
                 ShardReply::Busy { retry_after_ms } => {
                     if command == "messages" {
                         self.admitted.inc(&[("status", "shed")]);
                     }
                     return Err(busy(shard, retry_after_ms));
                 }
-                other => return Err((StatusCode::CONFLICT, format!("{other:?}"))),
+                other => return Err((StatusCode::CONFLICT, other.refusal())),
             }
         }
     }
@@ -1018,7 +1017,7 @@ impl Gateway {
         {
             Response::Ok => {}
             Response::Moved { shard } if shard == to => {}
-            other => return Err((StatusCode::CONFLICT, format!("{other:?}"))),
+            other => return Err((StatusCode::CONFLICT, other.refusal())),
         }
         loop {
             let view: Lookup<SessionView> = self

@@ -251,6 +251,11 @@ async fn start_on_runtime(cfg: ServeConfig, host: Arc<dyn Host>) -> anyhow::Resu
         controller: None,
         feed_archive: crate::stream::feed_hold::window(),
     };
+    let services = cfg.services.clone();
+    let checker = host.clone();
+    install.set_agent_check(Box::new(move |definition| {
+        crate::host::check(checker.as_ref(), definition, &services)
+    }));
     let SingleNode {
         node: node_cfg,
         executor: mut executor_cfg,
@@ -323,6 +328,7 @@ async fn start_on_runtime(cfg: ServeConfig, host: Arc<dyn Host>) -> anyhow::Resu
             auth,
             crate::install_auth::check,
         ))
+        .layer(axum::middleware::from_fn(crate::install::problem::envelope))
         // The file service checks its own per-sandbox tokens, not API keys.
         .merge(crate::fsd::Fsd::new(gateway.clone(), store.clone()).router());
     tracing::info!(%addr, dev = cfg.dev, "agentd serving");
