@@ -1,0 +1,24 @@
+schema_version = 1
+name = "coding"
+
+[[tools]]
+type = "client_side"
+name = "read_source"
+description = "Read shipping.py"
+parameters = { type = "object", properties = {  } }
+
+[[tools]]
+type = "client_side"
+name = "run_tests"
+description = "Run the shipping test suite"
+parameters = { type = "object", properties = {  } }
+
+[[tools]]
+type = "client_side"
+name = "set_comparison"
+description = "Set the shipping threshold comparison"
+parameters = { type = "object", properties = { operator = { type = "string", enum = [">", ">="] } }, required = ["operator"] }
+
+[model]
+provider = "openai"
+model = "gpt-6-luna"

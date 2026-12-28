@@ -72,3 +72,15 @@ The [contract test](../../verifiers/api_contract.py) verifies the packaged
 agent's exchange with a running daemon. Extend its coverage when changing
 that flow. Authenticate users and enforce [membership](../security/threat-model.md)
 before forwarding calls.
+
+The CLI separates [client and server commands](../../docs/cli.md). Profiles
+supply their own credentials. A namespace selects agent, secret, provider
+and session collections. Check an existing session's tenant before using a
+controller key on an explicitly scoped command. This client check is only
+an operator safeguard. Authorization still belongs on the server.
+
+[Session preparation](../../src/install/namespace_sessions.rs) seeds
+materialized package assets after explicit session files and before
+capability defaults. A later create must never overwrite a workspace edit.
+SDK event readers can opt into bounded reconnection with `follow`. Resume
+from the last handled sequence and never retry a paid send automatically.

@@ -1,15 +1,14 @@
-"""Start a temporary stock daemon and submit a single-file Everruns agent."""
+"""Start a temporary stock daemon and submit a folder-format Everruns agent."""
 import argparse
-import json
 from pathlib import Path
 
-from client import Client, private_daemon
+from client import Client, private_daemon, read_package
 from providers import configure, options
 
 
 def register(client, provider=None, doppler=None, *, anthropic_compat=False):
-    package = Path(__file__).with_name("demo") / "agent.json"
-    definition = json.loads(package.read_text())
+    package = Path(__file__).with_name("bike-shop") / "agent.toml"
+    definition = read_package(package.parent)
     if provider:
         configure(client, definition, provider, doppler, anthropic_compat=anthropic_compat)
         print("Model", definition["model"]["model"])

@@ -36,7 +36,7 @@ Look for this edit followed by a passing test run.
 ## Follow the repair
 
 1. The [client](../../examples/coding-agent/app.py) copies the fixture into a
-   temporary directory and registers the [agent](../../examples/coding-agent/coding.json).
+   temporary directory and registers the [agent](../../examples/packages/coding/agent.toml).
 2. `read_source` returns the function. `run_tests` checks 4999, 5000 and 5001
    cents. Only the middle case fails.
 3. `set_comparison` accepts only `>` and `>=`. An invalid operator returns an

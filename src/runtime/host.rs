@@ -414,6 +414,27 @@ pub fn package(definition: &Value) -> Result<AgentPackage, String> {
 pub fn package_with_bindings(
     definition: &Value,
 ) -> Result<(AgentPackage, crate::mcp::Bindings), String> {
+    let (manifest, bindings) = manifest_with_bindings(definition)?;
+    // A definition is the control plane's compiled declaration: it may carry
+    // no instructions (a harness with no prompt and no agent).
+    let package = AgentPackage::compiled(manifest).map_err(|e| e.to_string())?;
+    Ok((package, bindings))
+}
+
+/// Use the core codec to normalize working-directory paths and reject
+/// unresolved assets before creating a session in the shard.
+pub(crate) fn package_files(
+    definition: &Value,
+) -> Result<Vec<everruns_core::session_file::InitialFile>, String> {
+    let (manifest, _) = manifest_with_bindings(definition)?;
+    everruns_core::agent_package::AgentPackage::new(manifest)
+        .and_then(|package| package.allowing_empty_instructions().files())
+        .map_err(|error| error.to_string())
+}
+
+fn manifest_with_bindings(
+    definition: &Value,
+) -> Result<(everruns::AgentManifest, crate::mcp::Bindings), String> {
     let mut manifest: everruns::AgentManifest =
         serde_json::from_value(definition.clone()).map_err(|e| e.to_string())?;
     let bindings = crate::mcp::take_bindings(&mut manifest.mcp_servers);
@@ -429,10 +450,7 @@ pub fn package_with_bindings(
     // of this turn; so they do not reach the Everruns builder.
     manifest.agents.clear();
     manifest.members = Some(Vec::new());
-    // A definition is the control plane's compiled declaration: it may carry
-    // no instructions (a harness with no prompt and no agent).
-    let package = AgentPackage::compiled(manifest).map_err(|e| e.to_string())?;
-    Ok((package, bindings))
+    Ok((manifest, bindings))
 }
 
 impl Host for StandardHost {

@@ -121,3 +121,10 @@ ID or key only shows up when a turn runs. The failed turn then says so.
 `agentd agents list` shows what is on the server and `agentd agents show ID`
 prints a definition. `agentd agents delete ID` leaves the agent's sessions on the
 revision they already use.
+
+For a checked-in example on current builds clone `chaliy/agentd` and run
+`agentd validate examples/bike-shop` followed by `agentd push examples/bike-shop`.
+It uses OpenRouter. The collection under `examples/packages` includes
+bundled files and skills. Check access with `agentd client doctor --json`.
+Select an existing environment profile with `--profile NAME` and a tenant
+with `--namespace NAME`. Do not start a new local server for a remote profile.

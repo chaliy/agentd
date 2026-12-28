@@ -1,0 +1,6 @@
+schema_version = 1
+name = "research"
+
+[model]
+provider = "openai"
+model = "gpt-6-luna"

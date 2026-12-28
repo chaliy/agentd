@@ -42,7 +42,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
                     raise SystemExit(f"{route} overflows at {width}px: {overflow}")
                 if route == "/quickstart/":
                     article = page.locator("article.docs-content")
-                    command = article.locator("figure").filter(has_text="agentd run bike-shop")
+                    command = article.locator("figure").filter(has_text='agentd run bike-shop "Can I bring my bike on Monday?"')
                     output = command.locator("xpath=following-sibling::*[1]")
                     assert "Session session_" in output.inner_text()
                     assert abs(command.bounding_box()["y"] + command.bounding_box()["height"]

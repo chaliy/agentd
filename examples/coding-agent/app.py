@@ -43,7 +43,7 @@ def run(work):
         return {"updated": True}
 
     tools = dict(read_source=read_source, run_tests=run_tests, set_comparison=set_comparison)
-    with session(HERE / "coding.json") as client:
+    with session(HERE.parent / "packages/coding") as client:
         ran = client.ask("Fix free shipping for orders of exactly $50.", tools)
         if set(ran) != set(tools) or not results or results[-1] != 0:
             sys.exit("Expected an inspected, edited and tested fix")

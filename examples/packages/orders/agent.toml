@@ -1,0 +1,12 @@
+schema_version = 1
+name = "orders"
+
+[[tools]]
+type = "client_side"
+name = "lookup_order"
+description = "Get order status"
+parameters = { type = "object", properties = { order_id = { type = "string" } }, required = ["order_id"] }
+
+[model]
+provider = "openai"
+model = "gpt-6-luna"

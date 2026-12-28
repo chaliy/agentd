@@ -63,3 +63,10 @@ through one cannot establish the other works. The
 because the opt-in proxy setup configures its generated client pools.
 Recheck both pools on SDK updates. A successful live repair requires
 the failing threshold, a constrained edit, passing tests and deletion.
+
+The [package verifier](../../verifiers/packages.py) reads bundled files and
+skills from a new session. Parsing a manifest alone cannot prove the shard
+received them. The [upgrade matrix](../../verifiers/upgrade-matrix.sh) pins
+the Linux archive checksums. The [cluster drill](../../verifiers/failover.sh)
+uses an isolated kind cluster, its own S3-compatible service and one shard
+pod replacement. It exercises session continuity across a replica restart.
