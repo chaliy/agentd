@@ -20,11 +20,11 @@ In another terminal set `OPENAI_API_KEY` and run from the repository root.
 python3 examples/coding-agent/app.py --provider openai
 ```
 
-Use `--provider anthropic` or `--provider openrouter` with a [matching key](demo.md)
+Use `--provider anthropic` or `--provider openrouter` with a [matching key](../models.md)
 and a model that supports tools. The [client](../../examples/client.py)
 registers the provider key with the daemon. Calls can incur charges and
 send fixture source and test output to the provider. For remote execution,
-try the [Daytona sandbox](daytona.md).
+try the [Daytona sandbox](../../examples/daytona/README.md).
 
 Look for this edit followed by a passing test run.
 
@@ -49,7 +49,7 @@ The tool interface accepts no file paths, shell commands or arbitrary patches.
 This example assumes a trusted fixture. To run code from untrusted repositories,
 isolate the test process and restrict its network, credentials and resources.
 See [client-side tools](client-tools.md) for the HTTP exchange and
-[extensibility](../extensibility.md) for other ways to add tools.
+[Tools](../tools.md) for other ways to add them.
 
 ## Run without credentials
 

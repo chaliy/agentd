@@ -208,7 +208,7 @@ const hasPagination = Astro.slots.has("pagination");
                     {!description && !markdownUrl && audience !== "human" && <div class="mb-4" />}
                   </Fragment>
                 )}
-                <article class="docs-content max-w-none" data-quickstart={["/quickstart", "/quickstart-http"].includes(Astro.url.pathname.replace(/\/$/, "")) ? "" : undefined}>
+                <article class="docs-content max-w-none" data-terminal>
                   <slot />
                 </article>
                 {hasContentFooter ? (
@@ -268,8 +268,6 @@ const hasPagination = Astro.slots.has("pagination");
 
   <script>
     import { mount, lockScroll, unlockScroll } from "@cloudflare/nimbus-docs/client";
-    import { setupChoices } from "../quickstart";
-    mount("[data-quickstart]", setupChoices);
 
     const CLOSE_DURATION_MS = 250;
 

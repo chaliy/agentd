@@ -18,7 +18,7 @@ leaves your app: `agentd` sees only the tool results your code chooses to return
 
 ## Run with a live model
 Set `OPENAI_API_KEY` in your client shell. Live calls can incur charges.
-Use `--provider openrouter` or `--provider anthropic` with a [matching key](demo.md)
+Use `--provider openrouter` or `--provider anthropic` with a [matching key](../models.md)
 to try another tool-capable model.
 
 Start a dedicated server in one terminal.

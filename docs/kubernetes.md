@@ -7,7 +7,6 @@ entirely.
 The [agentd chart](../charts/agentd/Chart.yaml) tells Kubernetes how to run
 `ghcr.io/chaliy/agentd`. It creates an internal Service on port 7700.
 Your application uses the same [HTTP API](api.md) as a local install.
-No Everruns platform or account is required.
 
 | Choose | What runs | What you need |
 | --- | --- | --- |
@@ -39,8 +38,7 @@ want to copy keys from your shell into the cluster.
 agentd k8s up
 ```
 
-The CLI selects the chart matching its version. If you have agentd 0.1.0,
-[upgrade the CLI](install.md) before deploying.
+The CLI selects the chart matching its version.
 
 The server writes sessions to its volume. A replacement pod can reopen
 that volume. Loss of the volume requires a backup for recovery.
@@ -89,8 +87,8 @@ curl -fsS -H "Authorization: Bearer $AGENTD_API_KEY" \
 ```
 
 Expect `ok` followed by a JSON response. Leave the port forward running and
-follow the [HTTP quickstart](quickstart-http.md) from this shell. Skip the
-Docker commands and the credential upload if OpenAI is already configured.
+[call it from your app](app.md) in this shell. Skip the model key in step 2 if
+you let `up` copy yours.
 Ctrl-C ends the tunnel and leaves the cluster running.
 
 ## Manage the release

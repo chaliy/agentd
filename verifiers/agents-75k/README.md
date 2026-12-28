@@ -1,6 +1,6 @@
 # 75k evidence
 
-[Results and limitations](../../docs/scale.md) · [Original MIT-licensed verifier and ledger](https://github.com/everruns/everruns/tree/dcb14685fbc7006e06912f12dc2117675c39ff66/verifiers/agents-75k)
+[Results and limitations](RESULTS.md) · [Original MIT-licensed verifier and ledger](https://github.com/everruns/everruns/tree/dcb14685fbc7006e06912f12dc2117675c39ff66/verifiers/agents-75k)
 
 Run `cargo fetch --locked` then `verifiers/agents-75k/verify --quick`.
 Alternatively set `EVERRUNS_CHECKOUT` to a Git checkout containing the pinned

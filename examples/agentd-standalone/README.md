@@ -2,7 +2,7 @@
 
 [controller.py](controller.py) routes each question through a triage agent
 and a support agent. It uses a separate namespace for each customer and
-binds the same OpenAI key in both.
+stores the same OpenAI key in both.
 
 Start a dedicated development server. Each run reopens the demo namespaces
 and can close them after checking usage.

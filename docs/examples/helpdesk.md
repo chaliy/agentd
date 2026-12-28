@@ -8,7 +8,7 @@ the messages. The caller only sees a ticket ID and the conversation text.
 
 ## Start the backend
 
-Use a fresh local agentd built from [source](../install.md#build-from-source).
+Use a fresh local agentd built from [source](../install.md#other-ways).
 In a private development environment, start `agentd serve --dev` in one
 terminal. In a second terminal at the checkout root, load
 `OPENROUTER_API_KEY` from your secret manager and run the setup once.

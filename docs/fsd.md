@@ -22,9 +22,8 @@ sandbox at the provider                 your install
 ## What the agent sees
 
 - `/workspace` is the session's files. A file the agent saves there is a
-  session file as soon as it is closed or flushed: it shows in the console's
-  Files view and the API, can be sent with `send_message`, and survives a
-  sandbox being replaced. No `keep_file` call is needed.
+  session file as soon as it is closed or flushed. It shows in the API, can be sent with
+  `send_message`, and survives a sandbox being replaced. No `keep_file` call is needed.
 - Files written by other tools or uploaded through the API appear in the
   sandbox within a second.
 - Repository checkouts live on the sandbox's own disk under `/repos`, so
@@ -39,7 +38,9 @@ sandbox at the provider                 your install
 The choice is made once per sandbox, when the sandbox is created:
 
 - The install must set `AGENTD_FSD_SANDBOX_URL` on every process that runs
-  turns (see [Production & HA](production.md#sandbox-file-mounts)).
+  turns. It is the install's public address, such as
+  `https://agentd.example.com`, and the provider must be able to reach it. With
+  the Helm chart, set `publicUrl`, or use `agentd k8s up --public-url`.
   Without it, every sandbox gets a copy of the session's files before each
   command instead.
 - Only providers checked to support FUSE mount. Today that is Daytona.
@@ -84,7 +85,7 @@ To use FUSE, provide a compatible Linux client separately. On the server
 handling `/v1/fsd/`, put `fsdmount-x86_64` or `fsdmount-aarch64` in
 `/app/fsdmount` or set `AGENTD_FSDMOUNT_DIR` to the directory containing
 those files. Choose the architecture of the sandbox. Without the client,
-the [Daytona example](examples/daytona.md) still works because it transfers
+the [Daytona example](../examples/daytona/README.md) still works because it transfers
 the fixture files explicitly.
 
 The following command runs **inside the sandbox** after provisioning the

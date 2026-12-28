@@ -45,11 +45,9 @@ def main():
             reason = reply.get("error") or "No answer. Check provider settings and model access."
             code = reply.get("error_code") or reply["status"]
             raise SystemExit(f"{code}: {reason}")
-        answer = "\n".join(part["text"] for msg in reply["messages"]
-                           for part in msg["content"] if part["type"] == "text")
-        if not answer:
+        if not reply["text"]:
             raise RuntimeError("no text reply")
-        print("Agent:", answer)
+        print("Agent:", reply["text"])
 
 
 if __name__ == "__main__":

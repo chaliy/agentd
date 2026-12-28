@@ -12,9 +12,9 @@
   <a href="https://agentd.chaliy.name/">Docs</a> ·
   <a href="docs/install.md">Install</a> ·
   <a href="docs/quickstart.md">Quickstart</a> ·
-  <a href="docs/api.md">HTTP API</a> ·
-  <a href="docs/architecture.md">Architecture</a> ·
-  <a href="verifiers/README.md">Verifiers</a>
+  <a href="docs/app.md">Call it from your app</a> ·
+  <a href="examples/README.md">Examples</a> ·
+  <a href="docs/api.md">HTTP API</a>
 </p>
 
 Run `agentd` alongside your application the way you run Postgres. Your app
@@ -25,96 +25,68 @@ on disk. Restart your app or the server and pick up the same session.
 You bring the model and decide who can use each agent. One process on a
 laptop is enough to start. There is no PostgreSQL dependency.
 
-## Install and run
+## Quickstart
 
-### With a coding agent
+On Apple Silicon or Linux, install agentd and start a server with your OpenAI
+key. `--dev` is for your own machine: it accepts only local connections and asks
+for no password.
 
-Paste this into a coding agent with access to your terminal.
+```sh
+brew tap chaliy/agentd https://github.com/chaliy/agentd.git
+brew install chaliy/agentd/agentd
+export OPENAI_API_KEY=sk-...
+agentd serve --dev
+```
+
+In a second terminal, create an agent and ask it something.
+
+```sh
+agentd push bike-shop --model openai/gpt-6-luna \
+  --instructions "You answer customers of a bike shop.
+    We are open Tuesday to Saturday, 10:00 to 18:00."
+agentd run bike-shop "Can I bring my bike on Monday?"
+```
+
+```text
+Session session_01a2b930a40f763a9ffe23cf46184a41
+We're closed on Monday. You can bring it on Tuesday from 10:00.
+```
+
+Restart the server and continue with `agentd chat --session` and that ID. The
+agent remembers. The [quickstart](docs/quickstart.md) has other models and the
+next steps.
+
+Prefer Docker, a binary or a source build? See [Install](docs/install.md). Or
+paste this into a coding agent that can use your terminal:
 
 ```text
 Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
 ```
 
-Verification uses a local simulated reply and needs no model key. The
-[agentd skill](skills/agentd/SKILL.md) also teaches your coding agent to write
-agents, call them from an app, add tools, deploy and troubleshoot.
-
-### Homebrew
-
-For Apple Silicon and Linux (x86-64 or ARM64).
+## Call it from your app
 
 ```sh
-brew tap chaliy/agentd https://github.com/chaliy/agentd.git
-brew install chaliy/agentd/agentd
-agentd serve --dev --data ./agentd-data
+session=$(curl -fsS localhost:7700/v1/sessions \
+  --json '{"agent_id": "bike-shop"}' | jq -r .id)
+curl -fsS "localhost:7700/v1/sessions/$session/messages?wait=true" \
+  --json '{"text": "Can I bring my bike on Monday?"}' | jq -r .text
 ```
 
-Development mode accepts unauthenticated loopback requests and can import
-provider credentials from your shell. Keep it private.
+[Call it from your app](docs/app.md) adds authentication. There are
+[clients for Python, TypeScript and Rust](docs/clients.md).
 
-### Docker
+## Documentation
 
-```sh
-export AGENTD_API_KEY="$(openssl rand -hex 24)"
-docker run -d --name agentd -p 127.0.0.1:7700:7700 \
-  -e AGENTD_API_KEYS="app:$AGENTD_API_KEY" -v agentd-data:/data \
-  ghcr.io/chaliy/agentd:0.1.2
-```
-
-Keep the same shell for Docker requests. For Homebrew, open a second terminal.
-Check the server with `curl -fsS http://127.0.0.1:7700/health`.
-
-**[Run your first agent](docs/quickstart.md)** with Muse Ember, OpenAI or Claude.
-Use the CLI to push an agent and chat. For Docker, follow the
-[HTTP quickstart](docs/quickstart-http.md) to send and retrieve messages with curl.
-The [CLI guide](docs/cli.md) covers agents kept as files, live sessions and JSON
-output for scripts. See [installation](docs/install.md) for supported
-platforms, downloads, Compose and source builds.
-
-For an existing cluster, see [Deploy on Kubernetes](docs/kubernetes.md).
-
-## Run a packaged agent
-
-From a checkout with Python 3.11+ and agentd installed, export
-`OPENROUTER_API_KEY` via your secret manager. This command starts its own
-temporary server and sends one billable question to Muse Ember.
-
-```sh
-python3 examples/demo.py --provider openrouter
-```
-
-Illustrative reply to “Can I drop off my bike on Monday?”
-
-```text
-Agent: We're closed on Monday. Tuesday works.
-```
-
-Use `--provider openai` for GPT-6 Luna or `--provider anthropic` for Claude
-Sonnet 5.6. Use `--offline` for a simulated reply. See the
-[provider setup](docs/examples/demo.md), [client](examples/demo.py) and
-[agent package](examples/demo/agent.json). To keep the conversation on
-disk, use the [CLI](docs/quickstart.md) or [HTTP](docs/quickstart-http.md) quickstart.
-
-## Pick an integration
-
-| Goal | Example |
+| Build | Run |
 | --- | --- |
-| Call the daemon from an application | [Python, TypeScript and Rust SDKs](docs/clients.md) · [OpenAPI 3.1](openapi.json) |
-| Call agentd from Blood | [Walkthrough](docs/examples/blood.md) · [Blood client](examples/blood/main.blood) |
-| Build a backend with isolated customers | [Helpdesk tutorial](docs/examples/helpdesk.md) · [Application](examples/helpdesk/app.py) |
-| Share a conversation with room members | [Multi-user session](docs/examples/multiuser.md) |
-| Diagnose a failing test and verify a fix | [Local coding agent](examples/coding-agent/) · [Daytona sandbox](docs/examples/daytona.md) |
-| Manage customers, sessions and usage over HTTP | [Python controller](examples/agentd-standalone/) |
-| Execute tools against private data in your app | [Python client tools](examples/agentd-client-tools/) |
-| Compile a provider and native tool into your own binary | [Rust host](examples/agentd-assistant/) |
+| [Agents](docs/agents.md) in files and Git | [Production](docs/production.md): auth, TLS, storage |
+| [Tools](docs/tools.md) in your app, over MCP or built in | [Kubernetes](docs/kubernetes.md) |
+| [Models and keys](docs/models.md) | [Guarantees, monitoring and restore](docs/operations.md) |
+| [Sessions and events](docs/sessions.md) | [Architecture](docs/architecture.md) |
+| [Many customers](docs/customers.md) | [CLI](docs/cli.md) · [HTTP API](docs/api.md) · [OpenAPI](openapi.json) |
 
-Run `just examples` for local checks without provider credentials.
-See the [75k verifier and results](docs/scale.md) for the limits of existing scale evidence.
-
-## Read the design
-
-[Concepts](docs/concepts.md) · [Architecture](docs/architecture.md) ·
-[Physical layout](docs/physical.md) · [Extensibility](docs/extensibility.md)
+The [examples](examples/README.md) are complete programs. Most run without a
+model key.
 
 ## What survives a failure?
 
@@ -129,6 +101,8 @@ tool calls may still have unknown outcomes after a failure. Read the
 
 ## Resources
 
+- [75k verifier and results](verifiers/agents-75k/RESULTS.md) and the limits of
+  the existing scale evidence.
 - [75k Agents Milestone: Four Runtime Designs, from Temporal to Actors to Raft Shards](https://medium.com/everruns/75k-agents-milestone-four-runtime-designs-from-temporal-to-actors-to-raft-shards-645c80602030).
   How the runtime behind agentd evolved, and the simulated-model load test behind the 75,000-agent result.
 

@@ -5,7 +5,8 @@
 - Added a [local upgrade rehearsal](operations/testing.md) from 0.1.2 with a separate rollback check.
 - Documented [live example checks](operations/testing.md) and explicit proxy settings for Anthropic and Daytona.
 - Added [SDK replay and catalog checks](protocols/http.md), [ticket ownership](security/threat-model.md) and [cold restore coverage](operations/testing.md).
-
+- Made the HTTP contract [explain itself](protocols/http.md): plain answer text, an agent name taken from its id, and no remembered miss for a new provider.
+- Reorganized the public guides by task and made [their commands the test](operations/testing.md).
 - Made [model providers](protocols/http.md) their own namespace object, with key-only overrides and model listing on an executor.
 - Made the [command line](protocols/http.md) read upstream packages, follow sessions and answer in JSON.
 - Gave public API refusals [stable codes and actionable reasons](protocols/http.md).

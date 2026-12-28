@@ -28,11 +28,11 @@ const nimbusConfig = defineNimbusConfig({
   editPattern: null,
   sidebar: {
     items: [
-      "install", "quickstart", "quickstart-http", "cli",
-      { label: "Design", collapsed: false, items: ["concepts", "architecture", "physical", "scale", "extensibility"] },
-      { label: "Build an app", collapsed: false, items: ["clients", "examples", "examples/helpdesk", "examples/demo", "examples/blood", "examples/multiuser", "examples/daytona", "examples/controller", "examples/coding-agent", "examples/client-tools", "examples/custom-binary"] },
-      { label: "Operations", collapsed: false, items: ["production", "kubernetes", "operations", "fsd"] },
-      "api",
+      { label: "Get started", collapsed: false, items: ["install", "quickstart", "app"] },
+      { label: "Build", collapsed: false, items: ["agents", "tools", "models", "sessions", "customers", "clients"] },
+      { label: "Examples", collapsed: false, items: ["examples/helpdesk", "examples/client-tools", "examples/coding-agent", "examples/controller"] },
+      { label: "Operate", collapsed: false, items: ["production", "kubernetes", "operations", "fsd"] },
+      { label: "Reference", collapsed: false, items: ["cli", "api", "architecture"] },
     ],
   },
   head: [

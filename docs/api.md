@@ -1,20 +1,14 @@
 # HTTP API
 
-[OpenAPI for main](../openapi.json) · [Raw GitHub copy](https://raw.githubusercontent.com/chaliy/agentd/main/openapi.json) · [Python SDK](../sdk/python/README.md) · [Run a complete example](examples/demo.md)
+[Download OpenAPI 3.1 JSON](../openapi.json) · [Raw GitHub copy](https://raw.githubusercontent.com/chaliy/agentd/main/openapi.json) · [Python SDK](../sdk/python/README.md) · [Call it from your app](app.md)
 
 **Using the packaged server?** Download the [0.1.2 contract](https://github.com/chaliy/agentd/releases/download/v0.1.2/openapi.json).
 For other versions, match `agentd --version` to the [release assets](https://github.com/chaliy/agentd/releases).
 The main branch includes newer routes such as `/v1/providers`. Generate
 clients against the version you deploy. See also [client libraries](clients.md).
 
-The spec covers the standalone application and controller routes described
-here. It focuses on agent registration, credentials, sessions, messages, tools,
-storage, inspection and streams. Internal cluster protocols and additional
-workspace, SQL, scheduling and task APIs are outside its scope.
-
-The HTTP API served by `agentd serve` (or `agentd gateway --install`). See the
-[HTTP quickstart](quickstart-http.md) for a walkthrough and
-[Production & HA](production.md) for auth, TLS, and namespaces.
+Every route an application or its backend needs. The OpenAPI file covers the
+same routes.
 
 Outside local `serve --dev`, every route except `/health` requires credentials: an API key or JWKS bearer
 token in `Authorization: Bearer <...>`, or an mTLS client certificate.
@@ -74,12 +68,20 @@ namespace's sessions can never open another's.
 
 | Route | Behavior |
 | --- | --- |
-| `PUT /v1/namespaces/{ns}/agents/{agent}` | Push an [agent definition](https://everruns.com/docs/reference/agent-package/). Returns `{"id", "revision", "changed"}`: pushing the same definition keeps its revision (`changed: false`). `warnings` is added when its provider does not exist yet. Returns `400` if `agentd` cannot build it. |
+| `PUT /v1/namespaces/{ns}/agents/{agent}` | Push an [agent definition](https://everruns.com/docs/reference/agent-package/). Returns `{"id", "revision", "changed"}`: pushing the same definition keeps its revision (`changed: false`). Returns `400` if `agentd` cannot build it. |
 | `GET /v1/namespaces/{ns}/agents` | Returns `{"data": [{"id", "revision", ...}]}`. |
 | `GET /v1/namespaces/{ns}/agents/{agent}` | Returns the agent at its current revision with its definition. |
 | `DELETE /v1/namespaces/{ns}/agents/{agent}` | Deletes the agent. Running sessions keep the revision they started with. |
 
 `/v1/agents/...` is the same for the default namespace.
+
+The ID in the path is how sessions find the agent. A definition without a `name`
+gets the ID as its name, when the ID has only lowercase letters, digits and
+hyphens. An answer has `warnings` when the push worked but something looks wrong:
+the agent's provider does not exist yet, or its `name` differs from the ID.
+
+`GET /v1/tools` lists the tools compiled into this server and
+`GET /v1/capabilities` the capabilities an agent can name.
 
 ## Secrets
 
@@ -122,8 +124,7 @@ value sealed with the namespace's key on the stream.
 makes a provider named `openai` together with the secret, and deleting the
 secret deletes that provider. `bind` also takes `provider_type` (the driver),
 `base_url`, `api` and `request_options`. On an agent's or a session's secret it
-replaces the whole provider there, not only the key. Releases up to 0.1.2 have
-only `bind`; the provider routes below need a later one.
+replaces the whole provider there, not only the key.
 
 ## Providers
 
@@ -243,12 +244,12 @@ helper models, web search).
 
 | Route | Behavior |
 | --- | --- |
-| `POST /v1/namespaces/{ns}/sessions` | Create a session: `{"agent_id": "...", "labels": {...}}`, or `{"agent": <definition>, "labels": {...}}` for a one-off agent. Optional: `id` (your id for it; creating again is a no-op), `initial_files`, `owner`. `?dry_run=true` checks the create and changes nothing. Returns the session with its `id`. |
-| `GET /v1/namespaces/{ns}/sessions?label=k=v&limit=n` | List the namespace's sessions matching every `label`, newest first (`limit` up to 1000, default 100). |
+| `POST /v1/namespaces/{ns}/sessions` | Create a session: `{"agent_id": "...", "labels": {...}}`, or `{"agent": <definition>, "labels": {...}}` for a one-off agent. Optional: `id` (your id for it; creating again is a no-op), `initial_files`, `owner`. `?dry_run=true` checks the create and changes nothing. Returns `{"id", "agent", "shard"}`. |
+| `GET /v1/namespaces/{ns}/sessions?label=k=v&limit=n` | List the namespace's sessions matching every `label`, newest first (`limit` up to 1000, default 100). Returns `{"data", "next_cursor"}`. Pass `next_cursor` as `cursor` for the next page. It is `null` on the last one. |
 | `POST /v1/sessions` | The same; in the default namespace unless the body names `"namespace"`. |
 | `GET /v1/sessions?label=k=v&limit=n` | List sessions of every namespace. Each carries its `namespace`. |
 | `GET /v1/sessions/{session}` | Get session details. |
-| `POST /v1/sessions/{session}/messages` | Send `{"text": "..."}`. `?wait=true` blocks until the turn finishes and returns its status and output. A failed turn has `error` and, when known, a stable `error_code` such as `provider_misconfigured`. A turn blocked by policy returns `status: "failed"` with its reason. In a closed namespace the message is kept and its turn starts when the namespace opens again. |
+| `POST /v1/sessions/{session}/messages` | Send `{"text": "..."}`. `?wait=true` waits until the turn ends (two minutes, or `timeout_ms` up to ten) and returns `status`, `message` and the new `messages`. A completed turn also has `text`, the whole answer as one string. A turn that is still running returns `202` with `status: "timeout"`. A failed turn has `error` and, when known, a stable `error_code` such as `provider_misconfigured`. A turn blocked by policy returns `status: "failed"` with its reason. In a closed namespace the message is kept and its turn starts when the namespace opens again. |
 | `GET /v1/sessions/{session}/messages` | List messages in the session. |
 | `GET /v1/sessions/{session}/events` | List session events (`?since_id=` to resume). |
 | `GET /v1/sessions/{session}/sse` | Stream session events as Server-Sent Events. |
@@ -304,29 +305,6 @@ Continue from the returned cursor even when a filtered page is empty: the server
 may have advanced past records that do not match your filters. Large event-pointer
 expansions remain pointers when they cannot fit the response budget; the server
 does not return a partial event range as if it were complete.
-
-Health records normally keep their existing inline `orgs` array. A large
-population above the inline budget returns `413 Payload Too Large` with directions
-to retry using `?health=references-v1`; the refused record does not advance the
-cursor. If it is encountered after SSE headers were sent, an `error` event carries
-`health_population_reference_required` without an event id, then closes the stream.
-Reconnect from the last delivered cursor with the reference mode enabled.
-
-In reference mode, the oversized record has the distinct type
-`HealthPopulationReferenceV1`, its original primary position and global metrics,
-and a `population` descriptor. It does not masquerade as a Health record with an
-empty population. The descriptor identifies its shard source, incarnation, index,
-ordinal, org count, population digest, and a relative `population_url`.
-
-Follow that URL using the same install credential in the Authorization header.
-`GET /v1/stream/health-population` returns one bounded `HealthPopulationPageV1`:
-up to 1,024 org rows, the unchanged primary identity and population digest, the
-part's digest, and `next_part` (null at the end). Replace the URL's `part` value
-with `next_part` to continue. These part numbers do not create new feed ordinals
-or repeat the primary Health counters. Reference pages require the install's
-normal API-key, mTLS or admin-JWT authorization; no credential appears in the URL.
-References expire with archive retention and return `410 Gone` when trimmed.
-
 
 ## Health
 

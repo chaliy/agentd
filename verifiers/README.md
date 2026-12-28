@@ -7,12 +7,12 @@ Run from the repository root. A failed assertion or missing prerequisite returns
 | `just check-okf` | Checks immediate indexes, metadata, links and date order against the [contract](../knowledge/knowledge-contract.md) | CI also requires upstream okf-lint |
 | `python3 verifiers/layout.py` | Checks subsystem directories, module discovery and direct dependency rules | Literal Rust paths only |
 | `just check-chart` | Renders the packaged chart for single-pod and HA installs and rejects unsafe configurations | Helm and PyYAML |
-| `python3 site/check_layout.py` | Checks both guides, model selection, narrow screens and command-only copy in terminals and Compose | Built docs, Python Playwright and Chromium or Chrome |
-| `python3 verifiers/quickstart.py` | Exercises the skill's install check and the Python SDK README, checks model names, clones the example locally and tests one-shot, piped and interactive prompts plus HTTP history after restart | Requires a local debug binary, Git, Bash, jq and curl |
+| `python3 site/check_layout.py` | Checks every page at three widths and command-only copy in terminals and Compose | Built docs, Python Playwright and Chromium or Chrome |
+| `python3 verifiers/quickstart.py` | Runs every command of the quickstart and of “Call it from your app”, continues the quickstart's session after a restart, and exercises the skill's install check and the Python SDK README. Checks model names | Requires a local debug binary, Bash, jq and curl. Simulated replies |
 | `bash verifiers/image.sh IMAGE` | Verifies default command, authentication and recovery after container replacement | Requires Docker, jq, curl and OpenSSL |
 | `just examples` | Package submission, shared-room permissions, local repair, sandbox adapter cleanup and order changes | Simulated models and a local Daytona substitute |
 | `python3 verifiers/api_contract.py` | Validates OpenAPI 3.1 and the demo exchange with the debug binary | Install `openapi-spec-validator==0.9.0` first |
-| `just verify-75k` | [Pinned capacity model and historical evidence](../docs/scale.md) | Requires a fetched Cargo checkout. No fleet load. |
+| `just verify-75k` | [Pinned capacity model and historical evidence](agents-75k/RESULTS.md) | Requires a fetched Cargo checkout. No fleet load. |
 | `python3 verifiers/boundary.py` | Checks package identity, Everruns pins, hosted features, dependency graph and product-specific calls | Static guard, no network execution |
 | `bash verifiers/control-plane.sh` | Checks outbound control-plane paths stay in the link module | Literal Rust paths only |
 | `cargo test --locked` | Unit, storage compatibility, hosting conformance, protocol simulation and Raft tests | Excludes the bounded model and ignored stress tests |

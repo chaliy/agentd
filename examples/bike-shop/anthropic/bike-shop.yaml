@@ -1,5 +1,0 @@
-name: bike-shop
-instructions: Open Tuesday to Saturday. Answer briefly.
-model:
-  provider: anthropic
-  model: claude-sonnet-5-6

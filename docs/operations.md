@@ -4,14 +4,13 @@ This page covers what `agentd` guarantees about your sessions and data, what
 each failure mode costs, how to monitor a cluster with Prometheus, and how to
 run point-in-time restores.
 
-The [standalone image](install.md) runs the gateway, executor and cell node.
-The Everruns Platform also provides an edge role.
+A server has these parts. `agentd serve` runs all of them in one process.
 
 | Role | Does | Keeps state |
 | --- | --- | --- |
 | Cell node (`shard`) | Owns a slice of sessions: messages, events, workspace files, and SQLite databases. Each cell is 1 node locally, or 3 nodes replicating via Raft in HA. *(Called `shard` in CLI flags and Prometheus metrics.)* | Its local data directory (`/data`) and object storage (S3) |
 | Executor | Runs turns: calls models and tools, committing each step back to the session's cell. | None; another executor picks up the turn if it stops |
-| Gateway / Edge | Serves the HTTP API and `/v1/stream` (standalone `--install`) or routes Platform requests to each session's cell (`edge`). | None |
+| Gateway | Serves the HTTP API and `/v1/stream`, and routes each request to its session's cell. | None |
 | File service (`fsd`) | Serves `/v1/fsd/`, which sandboxes mount session files from (see [File service (fsd)](fsd.md)). `agentd serve` and install gateways run it in process. | None; contents go to the object store and the cell records each change |
 
 Start with the [quickstart](quickstart.md) for a single server or the
@@ -111,23 +110,6 @@ What `agentd` does **not** promise:
   `store-check` exercises the exact object-store semantics restores rely on
   under a temporary prefix it removes afterward, prints JSON, and exits
   non-zero on any failure.
-- **Join small objects left by older versions.** Versions before 0.56 stored
-  each part of a model call's prompt, and each feed batch, as its own object.
-  New ones are stored together: one object per model call, and one a minute per
-  shard for the feed (`AGENTD_FEED_ARCHIVE_SECS`; `0` stores each batch at
-  once), plus one per batch that points to session events. A namespace's
-  `stream_events` says which events those are. To join the old ones, look
-  first and then run:
-
-  ```bash
-  agentd repack --store s3://bucket/prefix --dry-run
-  agentd repack --store s3://bucket/prefix
-  ```
-
-  It runs beside a live shard and can be stopped and run again. A run makes
-  about one `GET` per small object, which S3 charges for. The small objects
-  stay until you run it with `--delete-originals`, which deletes each one only
-  after its bytes were read back from the object that replaces it.
 
 ## Watch it
 
@@ -159,6 +141,32 @@ agentd watch <session-id>
 docker compose exec -e AGENTD_API_KEY agentd agentd inspect shards
 docker compose exec -e AGENTD_API_KEY agentd agentd inspect session <session-id>
 ```
+
+### Read health from the stream
+
+`GET /v1/stream` carries `Health` records with metrics per namespace.
+
+Health records normally keep their existing inline `orgs` array. A large
+population above the inline budget returns `413 Payload Too Large` with directions
+to retry using `?health=references-v1`; the refused record does not advance the
+cursor. If it is encountered after SSE headers were sent, an `error` event carries
+`health_population_reference_required` without an event id, then closes the stream.
+Reconnect from the last delivered cursor with the reference mode enabled.
+
+In reference mode, the oversized record has the distinct type
+`HealthPopulationReferenceV1`, its original primary position and global metrics,
+and a `population` descriptor. It does not masquerade as a Health record with an
+empty population. The descriptor identifies its shard source, incarnation, index,
+ordinal, org count, population digest, and a relative `population_url`.
+
+Follow that URL using the same install credential in the Authorization header.
+`GET /v1/stream/health-population` returns one bounded `HealthPopulationPageV1`:
+up to 1,024 org rows, the unchanged primary identity and population digest, the
+part's digest, and `next_part` (null at the end). Replace the URL's `part` value
+with `next_part` to continue. These part numbers do not create new feed ordinals
+or repeat the primary Health counters. Reference pages require the install's
+normal API-key, mTLS or admin-JWT authorization; no credential appears in the URL.
+References expire with archive retention and return `410 Gone` when trimmed.
 
 ## Rehearse a local upgrade
 
@@ -232,7 +240,7 @@ agentd providers check openai
 Allow for cached keys and in-flight turns. Verify a fresh test turn and
 confirm use of the new key with the vendor before revoking the old one.
 Listing models alone cannot prove which key served a turn. Inspect any
-[session or agent overrides](production.md#model-keys-and-secret-sources)
+[session or agent overrides](models.md#a-different-key-for-one-agent)
 separately. If the check fails, restore the old value under the same name.
 This procedure does not rotate the daemon's API or data encryption keys.
 
@@ -292,11 +300,11 @@ RFC 3339 timestamp. Everything after that moment is discarded from the shard:
 agentd restore --shard 0 --at 2026-11-22T14:00:00Z --node 1=/data --dry-run
 ```
 
-**One organization only**, on a running data plane, leaving all other
-organizations untouched:
+**One namespace only**, on a running data plane, leaving all other
+namespaces untouched:
 
 ```bash
-agentd restore-org --org <org-id> --at 2026-11-22T14:00:00Z
+agentd restore-org --org NAMESPACE --at 2026-11-22T14:00:00Z
 ```
 
 In the standalone image the binary is `/usr/local/bin/agentd`. The HA chart sets `AGENTD_TOPOLOGY` and `AGENTD_STORE`, which restore commands also read.
@@ -306,5 +314,5 @@ In the standalone image the binary is `/usr/local/bin/agentd`. The HA chart sets
 The [verification guide](../verifiers/README.md) distinguishes local
 restart checks from simulated failure tests. Before relying on a recovery
 plan, test the object store and rehearse restoring a copy of your data in
-an isolated environment. The [scale report](scale.md) explains which
+an isolated environment. The [scale report](../verifiers/agents-75k/RESULTS.md) explains which
 measurements came from upstream infrastructure.

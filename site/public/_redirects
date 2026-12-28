@@ -1,0 +1,23 @@
+# Pages that moved or left the site.
+/quickstart-http /app/ 301
+/quickstart-http/ /app/ 301
+/concepts /sessions/ 301
+/concepts/ /sessions/ 301
+/physical /architecture/ 301
+/physical/ /architecture/ 301
+/extensibility /tools/ 301
+/extensibility/ /tools/ 301
+/scale https://github.com/chaliy/agentd/blob/main/verifiers/agents-75k/RESULTS.md 301
+/scale/ https://github.com/chaliy/agentd/blob/main/verifiers/agents-75k/RESULTS.md 301
+/examples /examples/client-tools/ 301
+/examples/ /examples/client-tools/ 301
+/examples/demo /quickstart/ 301
+/examples/demo/ /quickstart/ 301
+/examples/blood https://github.com/chaliy/agentd/blob/main/examples/blood/README.md 301
+/examples/blood/ https://github.com/chaliy/agentd/blob/main/examples/blood/README.md 301
+/examples/multiuser https://github.com/chaliy/agentd/blob/main/examples/MULTIUSER.md 301
+/examples/multiuser/ https://github.com/chaliy/agentd/blob/main/examples/MULTIUSER.md 301
+/examples/daytona https://github.com/chaliy/agentd/blob/main/examples/daytona/README.md 301
+/examples/daytona/ https://github.com/chaliy/agentd/blob/main/examples/daytona/README.md 301
+/examples/custom-binary https://github.com/chaliy/agentd/blob/main/examples/agentd-assistant/README.md 301
+/examples/custom-binary/ https://github.com/chaliy/agentd/blob/main/examples/agentd-assistant/README.md 301

@@ -19,7 +19,7 @@ Use the [verifier commands](../../verifiers/README.md) to collect fresh evidence
 The [75k verifier](../../verifiers/agents-75k/README.md) uses the pinned upstream
 model and scenario checks. Its historical ledger describes upstream builds.
 Only reconciled driver and streaming evidence for this deployment can support
-a capacity claim. See the [results](../../docs/scale.md).
+a capacity claim. See the [results](../../verifiers/agents-75k/RESULTS.md).
 
 A passing model with an undetected mutation is a coverage regression. Check the
 invariant named by each mutation. Compilation failure does not count as finding
@@ -49,16 +49,17 @@ The [provider selector](../../examples/providers.py) binds one credential to the
 chosen driver. The optional Doppler lookup requests just that key and
 fails closed if the lookup fails. Keep provider calls out of unattended checks. The
 [quickstart verifier](../../verifiers/quickstart.py) checks model IDs and key names against
-the [demo](../../examples/providers.py), then clones the local checkout and runs the published CLI and HTTP
-commands separately against isolated servers with simulated provider bindings. The [browser test](../../site/check_layout.py) switches
-models and verifies that terminal prompts and replies stay out of copied commands. A simulated answer verifies session plumbing.
-Only a completed [live demo](../../docs/examples/demo.md) with a named model
+the [demo](../../examples/providers.py), then runs the published CLI and HTTP
+commands in page order against isolated servers with a simulated driver behind the documented provider name.
+A page whose commands cannot be run this way is not a quickstart. The [browser test](../../site/check_layout.py)
+verifies that terminal prompts and replies stay out of copied commands. A simulated answer verifies session plumbing.
+Only a completed [live demo](../../examples/demo/README.md) with a named model
 tests provider access and the answer to the opening-hours question.
 
 For managed networks, distinguish Anthropic Messages from the
-[compatibility endpoint](../../docs/examples/demo.md). A completed turn
+[compatibility endpoint](../../examples/demo/README.md). A completed turn
 through one cannot establish the other works. The
-[Daytona example](../../docs/examples/daytona.md) pins the Python SDK
+[Daytona example](../../examples/daytona/README.md) pins the Python SDK
 because the opt-in proxy setup configures its generated client pools.
 Recheck both pools on SDK updates. A successful live repair requires
 the failing threshold, a constrained edit, passing tests and deletion.

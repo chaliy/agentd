@@ -30,7 +30,7 @@ Read the guide for the task before acting. Skip the others.
 | Find out why a turn failed, hangs or is refused | [troubleshooting.md](references/troubleshooting.md) |
 
 To compile a provider or a native Rust tool into the server, follow
-[Custom Rust binary](https://agentd.chaliy.name/examples/custom-binary/).
+[the assistant example](https://github.com/chaliy/agentd/blob/main/examples/agentd-assistant/README.md).
 
 ## Concepts
 
@@ -135,13 +135,13 @@ these guides and every command of the installed version.
   [llms.txt](https://agentd.chaliy.name/llms.txt) and everything on one page in
   [llms-full.txt](https://agentd.chaliy.name/llms-full.txt)
 - [Quickstart](https://agentd.chaliy.name/quickstart/),
-  [HTTP quickstart](https://agentd.chaliy.name/quickstart-http/) and
-  [concepts](https://agentd.chaliy.name/concepts/)
+  [calling it from an app](https://agentd.chaliy.name/app/) and
+  [sessions and events](https://agentd.chaliy.name/sessions/)
 - [HTTP API](https://agentd.chaliy.name/api/) and
   [OpenAPI 3.1 spec](https://agentd.chaliy.name/openapi.json)
 - [Architecture](https://agentd.chaliy.name/architecture/) and
   [guarantees](https://agentd.chaliy.name/operations/)
-- [Examples](https://agentd.chaliy.name/examples/) and the
+- [Examples](https://github.com/chaliy/agentd/tree/main/examples) and the
   [Python SDK](https://github.com/chaliy/agentd/tree/main/sdk/python)
 - [Source and issues](https://github.com/chaliy/agentd) and
   [releases](https://github.com/chaliy/agentd/releases). The same docs are in

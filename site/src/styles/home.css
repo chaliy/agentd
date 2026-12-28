@@ -56,7 +56,12 @@
 .commands p a { color: #70ead0; text-decoration: underline; white-space: nowrap; }
 .commands p { padding: 0 1.25rem 1.25rem; color: #bac9df; font-size: 0.84rem; line-height: 1.5; }
 .project-summary .commands { margin-top: 1rem; }
-.project-summary p.demo-description { font-size: 0.88rem; margin-block: 0.8rem; }
+.try-steps { list-style: none; margin: 1.75rem 0 0; padding: 0; display: grid; gap: 1.5rem; }
+.try-steps li { min-width: 0; }
+.try-steps h3 { margin: 0; font-size: 0.88rem; font-weight: 600; }
+.try-steps .commands { margin-top: 0.6rem; }
+.commands pre.output { padding-top: 0; color: #bac9df; }
+.commands pre:has(+ .output) { padding-bottom: 0.4rem; }
 
 .project-summary,
 .source-row {
@@ -86,14 +91,6 @@
   color: var(--nb-foreground);
   font-size: 1rem;
   line-height: 1.7;
-}
-
-.project-summary .status-note {
-  margin-top: 1.25rem;
-  padding-left: 1rem;
-  border-left: 2px solid var(--nb-primary);
-  color: var(--nb-muted-foreground);
-  font-size: 0.88rem;
 }
 
 .project-documents {

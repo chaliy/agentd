@@ -1,48 +1,43 @@
 [
   {
     "slug": "install",
-    "title": "Install agentd",
-    "description": "Start a local server with Homebrew, Docker, a prebuilt binary or a source build."
+    "title": "Install",
+    "description": "Homebrew, Docker, or let your coding agent do it."
   },
   {
     "slug": "quickstart",
-    "title": "Run your first agent",
-    "description": "Register an agent and chat from the CLI with Muse Ember, OpenAI or Claude."
+    "title": "Quickstart",
+    "description": "Create an agent, ask it something, restart the server and continue the conversation."
   },
   {
-    "slug": "cli",
-    "title": "Use the CLI",
-    "description": "Write, check and push agents, continue and follow sessions, and read JSON output in scripts and coding agents."
+    "slug": "app",
+    "title": "Call it from your app",
+    "description": "Create a session, send a message and read the answer, with curl or Python."
   },
   {
-    "slug": "quickstart-http",
-    "title": "Run an agent over HTTP",
-    "description": "Use curl with Docker to register an agent, send a message and retrieve it after a restart."
+    "slug": "agents",
+    "title": "Agents",
+    "description": "Keep agents in files, change them safely and deploy a folder of them."
   },
   {
-    "slug": "concepts",
-    "title": "Concepts",
-    "description": "Follow an agent revision, session, turn and usage cursor through one support request."
+    "slug": "tools",
+    "title": "Tools",
+    "description": "Let an agent use your app, an MCP server, built-in capabilities or a sandbox."
   },
   {
-    "slug": "architecture",
-    "title": "Architecture",
-    "description": "A durable runtime for AI agent sessions. Run one process locally, then scale horizontally across independent cells, executors, and S3."
+    "slug": "models",
+    "title": "Models and keys",
+    "description": "Connect a model vendor or your own endpoint, and rotate or split keys."
   },
   {
-    "slug": "physical",
-    "title": "Physical architecture",
-    "description": "Plan placement, ports, persistent storage and recovery across failure domains."
+    "slug": "sessions",
+    "title": "Sessions and events",
+    "description": "Continue, follow, retry, find and delete conversations."
   },
   {
-    "slug": "scale",
-    "title": "75k verifier and results",
-    "description": "Inspect historical fleet measurements and reproduce the offline capacity checks."
-  },
-  {
-    "slug": "extensibility",
-    "title": "Extensibility",
-    "description": "Choose where to run tools, supply providers and embed a custom Rust host."
+    "slug": "customers",
+    "title": "Many customers",
+    "description": "Give each customer their own agents, keys and sessions, and stop them at a limit."
   },
   {
     "slug": "clients",
@@ -55,73 +50,53 @@
     "description": "Build a ticket API that keeps conversations across restarts and isolates each customer."
   },
   {
-    "slug": "examples",
-    "title": "Examples",
-    "description": "Run a coding agent, build a controller, handle client tools or embed a custom Rust host."
-  },
-  {
-    "slug": "examples/demo",
-    "title": "Run a packaged agent",
-    "description": "Launch agentd and submit an Everruns JSON package with the Python SDK. Ask Muse Ember, OpenAI or Claude about shop hours."
-  },
-  {
-    "slug": "examples/blood",
-    "title": "Blood HTTP client",
-    "description": "Start a bike shop session and read the reply with Blood’s native HTTP client."
-  },
-  {
-    "slug": "examples/multiuser",
-    "title": "Multi-user sessions",
-    "description": "Share a session between two members and verify that a third user cannot read or write it."
-  },
-  {
-    "slug": "examples/daytona",
-    "title": "Daytona coding agent",
-    "description": "Reproduce a failure and verify a fix inside a disposable Daytona sandbox."
-  },
-  {
-    "slug": "examples/controller",
-    "title": "Multi-tenant Controller",
-    "description": "Drive agentd from a Python backend with a namespace per customer, labeled sessions, usage from /v1/stream, and spend limits the controller enforces."
+    "slug": "examples/client-tools",
+    "title": "Order support",
+    "description": "An agent that looks up orders and changes addresses inside your own app."
   },
   {
     "slug": "examples/coding-agent",
     "title": "Coding agent",
-    "description": "Fix a shipping threshold with a constrained edit tool and a real Python test suite. Replay the session locally without credentials."
+    "description": "An agent that runs a failing test, fixes the code and runs the test again."
   },
   {
-    "slug": "examples/client-tools",
-    "title": "Client-side Tools",
-    "description": "Keep business data inside your application by declaring client_side tools that agentd pauses on and your app executes."
-  },
-  {
-    "slug": "examples/custom-binary",
-    "title": "Custom Rust Binary",
-    "description": "Embed agentd as a Rust library with StandardHost so custom model providers and native tools run inside your own daemon binary."
+    "slug": "examples/controller",
+    "title": "Multi-tenant app",
+    "description": "A Python backend with a namespace per customer, usage tracking and spending limits."
   },
   {
     "slug": "production",
     "title": "Production & High Availability",
-    "description": "Configure agentd for production: per-customer namespaces, scoped secrets, named MCP services, auth, TLS, S3 storage, and multi-cell HA."
+    "description": "Authentication, TLS, storage, secret sources, sizing and scaling."
   },
   {
     "slug": "kubernetes",
     "title": "Kubernetes",
-    "description": "Run agentd as one pod or a replicated cluster with shared S3 storage. Connect to the API and manage the release."
+    "description": "Run agentd as one pod or as a replicated cluster with shared S3 storage."
   },
   {
     "slug": "operations",
     "title": "Guarantees & Operations",
-    "description": "What agentd promises about committed writes and tool side effects, failure costs for 1-node vs 3-node shards, Prometheus metrics, and point-in-time restore."
+    "description": "What agentd promises, what each failure costs, what to monitor and how to restore."
   },
   {
     "slug": "fsd",
-    "title": "File service (fsd) and fsdmount",
-    "description": "How agentd's file service lets sandboxes mount a session's files at /workspace with the fsdmount FUSE client, and how to run, secure and troubleshoot it."
+    "title": "Sandbox file mounts",
+    "description": "How sandboxes mount a session's files, and how to run and troubleshoot it."
+  },
+  {
+    "slug": "cli",
+    "title": "CLI",
+    "description": "Every command, how to follow a session, and JSON output for scripts."
   },
   {
     "slug": "api",
     "title": "HTTP API",
-    "description": "Standalone application endpoints, request shapes, authentication and the OpenAPI 3.1 download."
+    "description": "Every route, request shape and error, and the OpenAPI file."
+  },
+  {
+    "slug": "architecture",
+    "title": "Architecture",
+    "description": "What the server is made of, what happens to a message, and how it scales."
   }
 ]

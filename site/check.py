@@ -64,7 +64,7 @@ for source in skill_files:
             }:
                 errors.append(f"skill file {name} links to missing anchor {link}")
 guide = (repo / "docs/install.md").read_text()
-prompt = guide.split("## Agent\n", 1)[1].split("```text\n", 1)[1].split("\n```", 1)[0]
+prompt = guide.split("## Coding agent\n", 1)[1].split("```text\n", 1)[1].split("\n```", 1)[0]
 if not prompt or "skills/agentd/SKILL.md" not in prompt or prompt not in (repo / "README.md").read_text():
     errors.append("README and install guide must share the agent setup prompt")
 if prompt not in (ROOT / "index.html").read_text() or "/skill.md" not in pages["/"].urls:

@@ -1,14 +1,12 @@
 # Call agentd from Blood
 
-> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/blood/main.blood)** · [Package manifest](../../examples/blood/package.blood)
-
 Ask a bike shop whether Monday works for a repair. The [Blood](https://github.com/anomalyco/blood)
 program creates one session, submits one question and prints the session ID,
 turn status and text. The model key stays on the daemon.
 
 ## Register the agent
 
-Follow [steps 1 and 2 of the CLI quickstart](../quickstart.md) to start a
+Follow [steps 1 and 2 of the quickstart](../../docs/quickstart.md) to start a
 private development server with your provider key and register `bike-shop`.
 Leave agentd running. Blood creates its own session and sends a billable
 question over unauthenticated loopback HTTP.

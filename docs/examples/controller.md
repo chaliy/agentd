@@ -9,8 +9,8 @@ and spend limits, while `agentd` stores sessions and runs every turn.
 ## What it does
 
 1. Makes a namespace per customer (`acme` and `globex`) with `PUT /v1/namespaces/{ns}`.
-2. Gives each namespace a copy of the same OpenAI key bound to the `openai` provider and two
-   agent definitions (`triage` and `support`) from `agents/*.json`.
+2. Gives each namespace the same OpenAI key as a secret, an `openai` provider that uses it, and two
+   agents (`triage` and `support`) from `agents/*.json`.
 3. Runs each customer's question through `triage` to classify the topic, then
    starts a `support` session labeled with the `topic`.
 4. Reads `GET /v1/stream?type=Usage` with a cursor, sums each customer's cost
@@ -58,7 +58,8 @@ and adds to each customer's spend.
 ## How the limit works
 
 Both customers use the same OpenAI key in this demo. The controller stores
-a binding in each namespace, then labels each support session with the
+it as a secret in each namespace and creates an `openai` provider that uses
+it, then labels each support session with the
 category returned by the triage agent. Inspect the
 [agent files](https://github.com/chaliy/agentd/tree/main/examples/agentd-standalone/agents)
 to change either model.

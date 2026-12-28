@@ -17,5 +17,9 @@ agentd run assistant "What time is it in Kyiv? Use utc_now."
 ```
 
 Expect a time in Kyiv. Check `GET /v1/tools` for the clock registration.
-See the [walkthrough](../../docs/examples/custom-binary.md) for how the
-provider and native tool run in the same process.
+The definition declares `utc_now` with `type: client_side`. A server that has the
+tool runs it. One that lacks it waits for an app to answer.
+
+Because the binary calls `agentd::cli::run`, it has every agentd command and
+cluster role (`node`, `executor`, `gateway`). Run the same binary on every machine
+that can take a session, or a turn that worked on one fails on another.

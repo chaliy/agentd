@@ -1,51 +1,46 @@
 # Production & High Availability
 
-This page covers running `agentd` in production: isolating customers with
-namespaces, scoping model keys and external secret resolvers, securing the HTTP API,
-storing durable history in S3, and running a high-availability cluster.
-
-For failure guarantees, Prometheus alerts, and disaster recovery, see
+How to run a server that other people depend on: authentication, storage, keys
+and scaling. For failure guarantees, alerts and restore, see
 [Guarantees & Operations](operations.md).
 
-## One namespace per customer
+## Before you go live
 
-Make a namespace per customer (or tenant, app, environment) with
-`PUT /v1/namespaces/{ns}`, push its agents and secrets there, and create its
-sessions with `POST /v1/namespaces/{ns}/sessions`. Each namespace gets:
+- `--dev` is off, and an API key, JWKS URL or client CA is set.
+- Traffic uses HTTPS, through a proxy or `--tls-cert` and `--tls-key`.
+- Sessions are backed up to an object store on another machine.
+- `AGENTD_DP_KEY` comes from your secret manager and has a backup.
+- Alerts are set, and you have tried a restore.
 
-- **Its own agents, secrets and settings**: names are unique inside it, and a
-  session uses and calls only its own namespace's.
-- **Its own data encryption key**, used to seal that namespace's secrets.
-- **Its own controls**: `open` (closed, no new turn starts; running turns
-  finish) and `max_running_turns` (turns it runs at once, per shard).
+```bash
+AGENTD_STORE=s3://my-bucket/agentd agentd serve \
+  --listen 0.0.0.0:7700 --data /var/lib/agentd \
+  --api-keys-file /run/secrets/agentd-api-keys \
+  --tls-cert /run/secrets/tls.crt --tls-key /run/secrets/tls.key
+```
 
-`agentd` meters what every turn costs and reports it on the stream (`Usage`
-records, with the namespace and the session's labels), but keeps no balances:
-spend limits are your controller's. When a customer should stop spending, close
-its namespace (`PUT /v1/namespaces/{ns}` with `{"open": false}`); per-session
-caps (cost per session and per turn) stay on each session.
+## Docker Compose
 
-## Model keys and secret sources
+The [Compose file](../infra/agentd/compose.yaml) reads the API key from a file
+and keeps sessions in a named volume. Run this in a new directory. The container
+user (UID 1000) must be able to read the key file.
 
-A [provider](api.md#providers) in a namespace names a driver, an optional
-endpoint and the secret that holds its key. An agent or a session can use
-another key for the same provider. A turn takes the narrowest one:
+```sh
+mkdir -p keys
+export AGENTD_API_KEY="$(openssl rand -hex 24)"
+printf 'app:%s\n' "$AGENTD_API_KEY" > keys/api-keys
+repo=https://raw.githubusercontent.com/chaliy/agentd/main
+curl -fsSLO "$repo/infra/agentd/compose.yaml"
+docker compose up -d
+```
 
-| Precedence | Scope | Route |
-| --- | --- | --- |
-| 1 (narrowest) | Session | `PUT /v1/sessions/{session}/providers/{provider}` |
-| 2 | Agent | `PUT /v1/namespaces/{ns}/agents/{agent}/providers/{provider}` |
-| 3 (fallback) | Namespace | `PUT /v1/namespaces/{ns}/providers/{provider}` |
+Anyone who can run `docker inspect` can read a container's environment, so prefer
+the key file on a shared machine.
 
-The first two take only `{"secret": "..."}`. The driver and endpoint always come
-from the namespace's provider. To check a key before customers do, list the
-provider's models: `GET /v1/namespaces/{ns}/providers/{provider}/models`.
+## Where secrets come from
 
-A new or updated secret takes effect on turns within 30 seconds. Secret values
-never leave `agentd`: `GET /v1/namespaces/{ns}/secrets` returns names and
-revisions only.
-
-Secrets support three sources:
+[Models and keys](models.md) explains providers and secrets. A secret has one of
+three sources:
 
 - **`value`**: stored encrypted under the namespace's data key; only executors open
   it, to run a turn or list a provider's models.
@@ -65,61 +60,17 @@ Secrets support three sources:
   on standalone executors). Individual secrets cannot override the operator's
   resolver URL.
 
-## Named MCP service roots
+## Named MCP services
 
-When an MCP capability points to a server whose URL differs between staging and
-production, bind a named service root on every process that runs turns (`serve`,
-`node`, or `executor`):
+`--service catalog=https://catalog.example.com` lets agents use
+`${services.catalog}/mcp` as an [MCP server's address](tools.md#an-mcp-server).
+Set it on every process that runs turns: `serve`, `node` and `executor`. It
+supplies an address only. The usual egress rules still apply.
 
-```bash
-agentd serve --data ./agentd-data --api-keys-file ./keys/api-keys \
-  --service catalog=https://catalog.example/api
-```
-
-Agent capability `url` fields can then reference `${services.catalog}/mcp`.
-Names resolve when the agent is built; an unknown name is rejected. Standard
-MCP egress rules still apply to the resolved URL.
-
-A service root supplies an address, not credentials or permission to bypass
-egress checks. Operators can also supply capability composition with the global
-`--capability-catalog` flag (`AGENTD_CAPABILITY_CATALOG`). On `serve` and
-`executor`, `--turn-mcp NAME=URL` and `--credential-mcp NAME=URL` select your
-own discovery and typed credential services. Agent definitions cannot choose
-those authorities.
-
-Everruns Platform deployments run the data plane from the server binary,
-`everruns-server agentd <role>`, which adds product integrations, and its
-`edge` role for Platform routing. They keep product policy and provider
-credentials in the control plane; standalone installations keep their own
-composition.
-
-## Sandbox file mounts
-
-Sandboxes run at their provider, outside your install. On providers checked to
-support it (Daytona today), a new sandbox mounts the session's files at
-`/workspace` with FUSE, instead of getting a copy before each command. Files the
-agent writes there are session files as soon as they are saved.
-
-First [supply a compatible mount client](fsd.md). The standalone image does
-not bundle it. The sandbox downloads the `fsdmount` client from the file service and reaches it
-at `/v1/fsd/` on your install's public address. Tell the executors that address:
-
-- `AGENTD_FSD_SANDBOX_URL` on every process that runs turns, such as
-  `https://agentd.example.com`.
-- Helm chart: `publicUrl`; `agentd k8s up --public-url`.
-- Docker Compose users can add `AGENTD_FSD_SANDBOX_URL` to the agentd service environment.
-
-The address must be reachable from the provider. Without it, sandboxes get
-one-way copies of the session's files. `agentd serve` and install gateways
-serve `/v1/fsd/` themselves; a larger install can run it apart with
-`agentd fsd --listen 0.0.0.0:7200`, so heavy file traffic cannot take session
-routing down with it. Each mount uses a token scoped to one session and one
-sandbox, renewed in place before it expires.
-
-A sandbox chooses once, when it is created: one that started with copies (or
-whose first mount failed) keeps copies for its life. See
-[File service (fsd)](fsd.md) for how the mount and the `fsdmount` client
-work.
+Operators can also replace the capability catalog with `--capability-catalog`
+(`AGENTD_CAPABILITY_CATALOG`). On `serve` and `executor`, `--turn-mcp NAME=URL`
+and `--credential-mcp NAME=URL` select your own discovery and typed credential
+services. Agents cannot choose these.
 
 ## Authentication and TLS
 
@@ -152,7 +103,7 @@ everything.
 
 For durable production storage:
 
-1. Point `AGENTD_STORE` at an object store off the machine, such as
+1. Point `--store` (`AGENTD_STORE`) at an object store off the machine, such as
    `s3://my-bucket/agentd`. Verify the bucket before relying on it with
    `agentd store-check`.
 2. Supply `AGENTD_DP_KEY` (32 random bytes, base64: `openssl rand -base64 32`)

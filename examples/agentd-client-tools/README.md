@@ -18,7 +18,7 @@ python3 examples/agentd-client-tools/app.py --provider openai
 ```
 
 Look for `Verified in the in-memory order: 9 Station Road`.
-See the [other providers](../../docs/examples/demo.md) and
+See the [other providers](../../docs/models.md) and
 [tool exchange](../../docs/examples/client-tools.md).
 
 For a scripted replay without model credentials, use Rust and Python 3.11+.

@@ -5,8 +5,22 @@ import "../styles/home.css";
 
 import pages from "../pages.json";
 import guide from "../../../docs/install.md?raw";
+import quickstart from "../../../docs/quickstart.md?raw";
 
-const documents = pages.map(({ slug, title, description }) => [title, description, `/${slug}/`]);
+// A few ways in. The sidebar lists every page.
+const documents = ["quickstart", "app", "agents", "tools", "production"].map((slug) => {
+  const page = pages.find((item) => item.slug === slug);
+  if (!page) throw new Error(`Missing page ${slug}`);
+  return [page.title, page.description, `/${slug}/`];
+});
+
+// The numbered steps of the quickstart: a title, a command and maybe its output.
+const steps = [...quickstart.matchAll(/^## \d\. (.+)\n([\s\S]*?)(?=^## )/gm)].map(([, title, body]) => ({
+  title,
+  command: body.split("```bash\n")[1].split("\n```")[0],
+  output: body.split("```text\n")[1]?.split("\n```")[0],
+}));
+if (steps.length !== 4) throw new Error("The home page expects four quickstart steps");
 
 // Keep the copy buttons identical to the commands tested in the install guide.
 function commands(name: string, language = "sh") {
@@ -16,12 +30,12 @@ function commands(name: string, language = "sh") {
 }
 
 const installs = [
-  { name: "Agent", code: commands("Agent", "text"),
-    note: "Paste into your coding agent. It checks your machine, starts agentd and verifies a session without a model key." },
   { name: "Homebrew", code: commands("Homebrew"),
-    note: "Load your model key before starting agentd. Leave this terminal running." },
+    note: "For Apple Silicon and Linux.", href: "/quickstart/", link: "Run the quickstart →" },
   { name: "Docker", code: commands("Docker"),
-    note: "Keep this shell open for the HTTP quickstart. The named volume holds your sessions." },
+    note: "It answers ok. Sessions are in the agentd-data volume.", href: "/app/", link: "Call it from your app →" },
+  { name: "Coding agent", code: commands("Coding agent", "text"),
+    note: "Paste into a coding agent that can use your terminal. No model key needed.", href: "/skill.md", link: "Read the skill ↗" },
 ];
 
 const head = [{
@@ -56,7 +70,7 @@ const head = [{
           <h1 id="project-title">Postgres for agents.</h1>
           <p>Install one server. Run agents from any app over HTTP. Keep the session ID and pick up the conversation after a restart.</p>
           <nav class="start-links" aria-label="Get started">
-            <a href="/quickstart/">Run your first agent <span aria-hidden="true">→</span></a>
+            <a href="/quickstart/">Quickstart <span aria-hidden="true">→</span></a>
             <a href="/install/">All install options</a>
           </nav>
         </div>
@@ -68,44 +82,44 @@ const head = [{
               ))}
               <button type="button" class="copy-command" aria-live="polite">Copy</button>
             </div>
-            {installs.map(({ code, note }, i) => (
+            {installs.map(({ code, note, href, link }, i) => (
               <div data-instructions hidden={i !== 0}>
                 <pre><code>{code}</code></pre>
-                <p>{note} {i === 2 && <a href="/quickstart-http/">Run with curl ↗</a>} {i === 0 && <a href="/skill.md">Read the skill ↗</a>}</p>
+                <p>{note} <a href={href}>{link}</a></p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section class="project-summary" aria-labelledby="summary-title">
-        <h2 id="summary-title">What the server owns</h2>
+      <section class="project-summary" aria-labelledby="try-title">
+        <h2 id="try-title">Try it</h2>
         <div>
-          <p>Register an agent once. Start a session for each conversation. Your app handles users and permissions. The server calls models, coordinates tools and saves messages, files and execution history on disk.</p>
-          <p class="status-note"><a href="/quickstart/">Try a conversation</a> with Muse Ember, OpenAI or Claude. No PostgreSQL installation required.</p>
+          <p>The server keeps the conversation. Restart it and the agent still knows what you talked about.</p>
+          <ol class="try-steps">
+            {steps.map(({ title, command, output }) => (
+              <li>
+                <h3>{title}</h3>
+                <div class="commands">
+                  <pre><code>{command}</code></pre>
+                  {output && <pre class="output">{output}</pre>}
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <section class="project-summary" aria-labelledby="demo-title">
-        <h2 id="demo-title">Run a packaged agent</h2>
+      <section class="project-summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">Who does what</h2>
         <div>
-          <p>From the repository root with agentd and Python installed, start a private daemon, submit a bike shop agent and ask it a question.</p>
-          <div class="commands"><pre><code>python3 examples/demo.py --provider openrouter</code></pre></div>
-          <p class="demo-description">Set OPENROUTER_API_KEY to ask Muse Ember whether the shop takes repairs on Monday. Live calls may incur charges.</p>
-          <nav class="start-links" aria-label="Examples">
-            <a href="/examples/demo/">Try the demo →</a>
-            <a href="https://github.com/chaliy/agentd/blob/main/examples/demo.py">View code on GitHub ↗</a>
-            <a href="/examples/daytona/">Code in Daytona</a>
-            <a href="/examples/multiuser/">Share a session</a>
-            <a href="/openapi.json">OpenAPI</a>
-          </nav>
+          <p>Your app handles users and permissions and stores a session ID. agentd calls the models, runs or requests tools, and keeps messages, files and history on disk. You need no other database.</p>
         </div>
       </section>
 
       <section class="project-documents" aria-labelledby="documents-title">
         <div class="section-heading">
-          <h2 id="documents-title">Documents</h2>
-          <span>Guides and reference</span>
+          <h2 id="documents-title">Go on</h2>
         </div>
         <div class="document-list">
           {documents.map(([title, description, href]) => (

@@ -20,7 +20,7 @@ python3 examples/coding-agent/app.py --provider openai
 
 Expect a failing test at 5000 cents, a change from `>` to `>=` and a passing
 rerun. See the [walkthrough](../../docs/examples/coding-agent.md) for
-other providers or use the [Daytona sandbox](../../docs/examples/daytona.md).
+other providers or use the [Daytona sandbox](../daytona/README.md).
 
 For an offline replay with real local tests and scripted model replies, run
 

@@ -1,15 +1,13 @@
 # Fix a bug in a Daytona sandbox
 
-> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/daytona/app.py)** · `examples/daytona/app.py`
-
-The [Daytona client](../../examples/daytona/app.py) gives the coding agent
+The [Daytona client](app.py) gives the coding agent
 a disposable Python sandbox. You can watch the exact boundary case fail,
 see the comparison change, and verify the fix without modifying your checkout.
 
 ## Let a model drive the repair
 
-Use Python 3.11+, [agentd](../install.md) and a Daytona account. Set `DAYTONA_API_KEY` through
-your shell's secret manager and choose a [model key](demo.md) for a model
+Use Python 3.11+, [agentd](../../docs/install.md) and a Daytona account. Set `DAYTONA_API_KEY` through
+your shell's secret manager and choose a [model key](../demo/README.md) for a model
 with tool support. Live calls send fixture source and test output to the
 provider and can incur charges. **Both modes create a billable Daytona sandbox.**
 Run these commands from the repository root.
@@ -24,7 +22,7 @@ python examples/daytona/app.py --provider anthropic
 This uses Anthropic’s Claude Sonnet. For Muse Ember, use `--provider openrouter`
 with `OPENROUTER_API_KEY`. For GPT-6 Luna, use `--provider openai` with
 `OPENAI_API_KEY`.
-For a completely local run use the [local coding example](coding-agent.md).
+For a completely local run use the [local coding example](../../docs/examples/coding-agent.md).
 
 A successful run prints the final file after the tests pass.
 
@@ -65,7 +63,7 @@ the example before it creates a sandbox.
 
 ## Follow the tools
 
-The Python app starts a private daemon, registers [coding.json](../../examples/coding-agent/coding.json)
+The Python app starts a private daemon, registers [coding.json](../coding-agent/coding.json)
 and creates a session. Daytona receives only the two shipping fixture files.
 The app keeps the Daytona key and sends the live model key only to the daemon.
 

@@ -1,6 +1,6 @@
 # What the 75k verifier measures
 
-The verifier tests how [cells and executors](architecture.md) scale together.
+The verifier tests how [cells and executors](../../docs/architecture.md) scale together.
 The goal is 75,000 sessions across three shards, with one turn per session
 every six minutes. That implies about 208 turns per second at steady state.
 The full test also checks streaming clients, failures, recoverability and
@@ -8,7 +8,7 @@ cost. A count of created sessions alone cannot establish that capacity.
 
 ## Historical results
 
-The [upstream ledger](../verifiers/agents-75k/results.jsonl) contains 39
+The [upstream ledger](results.jsonl) contains 39
 records from Everruns, including 11 imported fleet runs. The last import,
 run `46783004249` on December 2, 2026, recorded the following observations.
 
@@ -37,7 +37,7 @@ cargo fetch --locked
 just verify-75k
 ```
 
-The [runner](../verifiers/agents-75k/verify) executes the pinned verifier's
+The [runner](verify) executes the pinned verifier's
 model and coding workload checks, mapping watched runtime files to this
 checkout. The offline run scored **9.32/100** and credited zero proven
 sessions. Its 11 coding scenarios differed from the reference profile by

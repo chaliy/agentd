@@ -26,8 +26,9 @@ curl -fsS -H "$auth" "$AGENTD_URL/v1/sessions/$session/messages?wait=true" \
 curl -fsS -H "$auth" "$AGENTD_URL/v1/sessions/$session/messages"
 ```
 
-With `wait=true` the reply holds `status` and the new `messages`. Text is in
-`messages[].content[]` parts of type `text`. Labels are fixed when the session
+With `wait=true` the reply holds `status`, the new `messages` and, when the turn
+completed, `text` with the whole answer. Releases up to 0.1.2 have no `text`:
+join the `messages[].content[]` parts of type `text` instead. Labels are fixed when the session
 is created. They help with filtering and do not control access.
 
 ## Python
@@ -45,6 +46,7 @@ session = client.create_session("helper")
 turn = client.send(session, "Are you open on Monday?")
 if turn["status"] != "completed":
     raise RuntimeError(turn.get("error", turn["status"]))
+print(turn["text"])
 ```
 
 For other languages, use the
@@ -60,7 +62,8 @@ For other languages, use the
 | Agents with tools that run in the app | Events. See [tools.md](tools.md) |
 | Usage across all sessions | `GET /v1/stream`. See [multi-tenant.md](multi-tenant.md) |
 
-A turn is over at `turn.completed`, `turn.failed` or `turn.cancelled`. Stop one
+A turn is over at `turn.completed`, `turn.failed`, `turn.cancelled` or
+`turn.sealed`, which means that agentd stopped it. Stop one
 with `POST /v1/sessions/ID/cancel`.
 
 ## Fail and retry safely
@@ -80,7 +83,7 @@ with `POST /v1/sessions/ID/cancel`.
 
 Several people can use one session. The app must check membership on every read
 and write, because agentd only sees the app's key. See
-[Share a session](https://agentd.chaliy.name/examples/multiuser/).
+[Share a session](https://github.com/chaliy/agentd/blob/main/examples/MULTIUSER.md).
 
 Working clients to copy from are in the
-[examples](https://agentd.chaliy.name/examples/).
+[examples](https://github.com/chaliy/agentd/tree/main/examples).

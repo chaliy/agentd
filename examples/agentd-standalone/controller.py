@@ -99,22 +99,11 @@ def main():
         print(f"{customer}: ${micros / 1e6:.4f} spent of ${LIMIT_MICROS / 1e6:.2f} ({state})")
 
 
-def reply(waited):
-    """The assistant's text from a `wait=true` answer."""
-    texts = []
-
-    def walk(value):
-        if isinstance(value, dict):
-            if value.get("type") == "text" and isinstance(value.get("text"), str):
-                texts.append(value["text"])
-            for item in value.values():
-                walk(item)
-        elif isinstance(value, list):
-            for item in value:
-                walk(item)
-
-    walk(waited.get("messages", waited))
-    return "\n".join(texts) or json.dumps(waited)[:400]
+def reply(turn):
+    """The answer of a `wait=true` turn."""
+    if turn["status"] != "completed":
+        sys.exit(f"turn {turn['status']}: {turn.get('error', 'no reason given')}")
+    return turn["text"]
 
 
 if __name__ == "__main__":

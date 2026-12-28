@@ -1,8 +1,6 @@
 # Run a packaged agent
 
-> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/demo.py)** · `examples/demo.py`
-
-Run the [Python client](../../examples/demo.py) with Python 3.11+ and
+Run the [Python client](../demo.py) with Python 3.11+ and
 agentd installed. It starts a private server, registers a bike shop agent
 and asks whether Monday works for a repair. Each run sends one question
 and the shop instructions to a provider. Live answers can incur charges.
@@ -99,20 +97,20 @@ come from your shell.
 
 ## Check the answer
 
-The [agent package](../../examples/demo/agent.json) says the shop opens
+The [agent package](agent.json) says the shop opens
 Tuesday through Saturday. Look for an answer that rules out Monday and
 suggests Tuesday. Try a different question with
 `python3 examples/demo.py --provider openrouter "When do you close on Friday?"`.
 
 1. The Python client starts a private daemon on loopback with a temporary
    data directory and a random API key.
-2. It [binds the provider](../../examples/providers.py) and submits the
+2. It [creates the provider](../providers.py) and submits the
    [Everruns package](https://everruns.com/docs/reference/agent-package/)
    to `PUT /v1/agents/bike-shop`. Only the in-memory model selection changes.
 3. It creates a session, submits the question with `messages?wait=true`
    and prints the completed answer. The temporary install is removed on exit.
 
-To keep history, follow the [persistent quickstart](../quickstart.md).
+To keep history, follow the [persistent quickstart](../../docs/quickstart.md).
 For a credential-free check, `python3 examples/demo.py --offline` runs
 the same requests with a simulated reply. Omitting all flags also selects
 this mode for existing automation. It cannot check the shop's hours.
@@ -122,5 +120,5 @@ this mode for existing automation. It cannot check the shop's hours.
 The [Python SDK](../../sdk/python/README.md) runs this example. Install it
 from source with `python3 -m pip install ./sdk/python`. It covers pushing
 agents, creating sessions, sending turns and reading history. The
-[Rust example](custom-binary.md) embeds the runtime. For other languages,
-start with the [HTTP reference](../api.md).
+[Rust example](../agentd-assistant/README.md) embeds the runtime. For other languages,
+start with the [HTTP reference](../../docs/api.md).

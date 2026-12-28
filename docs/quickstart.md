@@ -1,193 +1,76 @@
-# Run your first agent
+# Quickstart
 
-## 1. Start agentd
+Start a server, create an agent and ask it something. Then restart the
+server and continue the same conversation.
 
-Choose a model. Load the indicated key from your secret manager in the
-terminal where you’ll run [agentd](install.md). If the server is already
-running with your key, go to step 2.
+You need [agentd](install.md) and an OpenAI API key. Other vendors
+[work too](#use-another-model).
 
-**Muse Ember**
-
-For Muse Ember 1.1, set `OPENROUTER_API_KEY`.
-
-**OpenAI**
-
-For GPT-6 Luna, set `OPENAI_API_KEY`.
-
-**Claude**
-
-For Claude Sonnet 5.6, set `ANTHROPIC_API_KEY`.
-
----
+## 1. Start the server
 
 ```bash
-agentd serve --dev --data ./agentd-data
+export OPENAI_API_KEY=sk-...
+agentd serve --dev
 ```
 
-Leave the server running. Development mode reads provider keys at startup
-and lets local users access the server without a password. Use a private
-machine. If you started agentd before loading the key, restart it.
+Leave it running. `--dev` is for your own machine: it accepts only local
+connections, asks for no password and takes model keys from the environment.
 
-Using Docker without the CLI? Follow the [HTTP quickstart](quickstart-http.md).
+## 2. Create an agent
 
-## 2. Register a bike shop assistant
-
-In a second terminal, clone the [bike shop example](https://github.com/chaliy/agentd/tree/main/examples/bike-shop).
-If you already have a checkout, open its `examples/bike-shop` directory instead.
+In a second terminal:
 
 ```bash
-git clone --depth 1 https://github.com/chaliy/agentd.git agentd-example
-cd agentd-example/examples/bike-shop
-```
-
-Push the directory for the provider you chose in step 1. Each contains
-one `bike-shop.yaml` file. Its filename gives the agent its ID, `bike-shop`.
-
-**Muse Ember**
-
-```bash
-agentd push openrouter
+agentd push bike-shop --model openai/gpt-6-luna \
+  --instructions "You answer customers of a bike shop.
+    We are open Tuesday to Saturday, 10:00 to 18:00."
 ```
 
 ```text
 created    bike-shop (revision 1)
 ```
 
-[View the agent definition ↗](../examples/bike-shop/openrouter/bike-shop.yaml)
-
-**OpenAI**
-
-```bash
-agentd push openai
-```
-
-```text
-created    bike-shop (revision 1)
-```
-
-[View the agent definition ↗](../examples/bike-shop/openai/bike-shop.yaml)
-
-**Claude**
-
-```bash
-agentd push anthropic
-```
-
-```text
-created    bike-shop (revision 1)
-```
-
-[View the agent definition ↗](../examples/bike-shop/anthropic/bike-shop.yaml)
-
----
-
-## 3. Run a single prompt
-
-`agentd run` starts a fresh session, prints the answer to standard output
-and exits. The session ID goes to standard error. Live calls may incur charges.
-The exact reply will vary.
+## 3. Ask it something
 
 ```bash
 agentd run bike-shop "Can I bring my bike on Monday?"
 ```
 
 ```text
-We're closed on Monday. You can bring your bike on Tuesday.
+Session session_01a2b930a40f763a9ffe23cf46184a41
+We're closed on Monday. You can bring it on Tuesday from 10:00.
 ```
 
-For scripts, use `-` to read the prompt from standard input.
+## 4. Restart the server and continue
+
+Stop the server with Ctrl-C and start it again from the same folder. Then use
+your session ID:
 
 ```bash
-printf '%s\n' 'Are you open Monday?' | agentd run bike-shop -
+agentd chat --session session_01a2b930a40f763a9ffe23cf46184a41
 ```
 
 ```text
-No, we're closed on Monday.
+> And how late that day?
+Until 18:00.
 ```
 
-## 4. Optional conversation
+The agent still knows which day you meant. The server keeps the conversation,
+so your app only has to remember the session ID.
 
-Use `chat` to keep several questions in one session. Type your questions
-at the `>` prompt and press Ctrl-D to leave. Ctrl-C stops an answer.
+## Use another model
 
-```bash
-agentd chat bike-shop
-```
+Set the vendor's key before you start the server, and name the model in step 2.
 
-```text
-Session session_01a2b930a40f763a9ffe23cf46184a41. Ctrl-D to leave.
-> Are you open on Saturday?
-Yes, we're open on Saturday.
-> And the next day?
-We're closed on Sunday.
-```
+| Vendor | Key | `--model` |
+| --- | --- | --- |
+| Anthropic | `ANTHROPIC_API_KEY` | `anthropic/claude-sonnet-5-6` |
+| OpenRouter | `OPENROUTER_API_KEY` | `openrouter/meta/muse-ember-1.1` |
 
-## Register without a file and read saved messages
+[Models and keys](models.md) covers other vendors and your own endpoints.
 
-These commands require agentd 0.1.2 or later. Check with `agentd --version`.
+## Next
 
-To skip the checkout in step 2, push the name, model and instructions directly.
-The first slash separates the provider from the model ID.
-Pushing an existing name replaces its entire definition.
-
-**Muse Ember**
-
-```bash
-agentd push bike-shop --model openrouter/meta/muse-ember-1.1 \
-  --instructions "Open Tuesday to Saturday. Answer briefly."
-```
-
-```text
-created    bike-shop (revision 1)
-```
-
-**OpenAI**
-
-```bash
-agentd push bike-shop --model openai/gpt-6-luna \
-  --instructions "Open Tuesday to Saturday. Answer briefly."
-```
-
-```text
-created    bike-shop (revision 1)
-```
-
-**Claude**
-
-```bash
-agentd push bike-shop --model anthropic/claude-sonnet-5-6 \
-  --instructions "Open Tuesday to Saturday. Answer briefly."
-```
-
-```text
-created    bike-shop (revision 1)
-```
-
----
-
-To read a saved conversation, substitute the session ID printed by `chat`.
-You can restart the server with the same data directory first.
-Reading saved messages makes no model call.
-
-```bash
-agentd history session_01a2b930a40f763a9ffe23cf46184a41
-```
-
-```text
-user: Are you open on Saturday?
-agent: Yes, we're open on Saturday.
-user: And the next day?
-agent: We're closed on Sunday.
-```
-
-To continue that conversation, run `agentd chat --session` with its ID. To follow
-it live from another terminal, run `agentd watch` with the same ID. Both need a
-release newer than 0.1.2.
-
-## Next steps
-
-- [Write an agent as files and use the CLI in scripts](cli.md).
-- [Use an SDK](clients.md) or [build a ticket service](examples/helpdesk.md).
-- [Run a packaged agent in Python](examples/demo.md), including a free offline test.
-- [Send requests over HTTP](quickstart-http.md) or [use Blood](examples/blood.md).
-- [Share one session between users](examples/multiuser.md).
+- [Call it from your app](app.md), with curl or Python.
+- [Keep agents in files](agents.md) and in Git.
+- [Give an agent tools](tools.md).

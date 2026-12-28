@@ -61,7 +61,8 @@ agentd push ./agents
 ```
 
 In such a folder the filename is a flat file's agent ID, and a package uses the
-`name` in its manifest. Each line says `created`, `updated`, `unchanged` or
+`name` in its manifest. Sessions start an agent by its ID. Keep `name` the same:
+a push warns when they differ. Over HTTP the body can leave `name` out. Each line says `created`, `updated`, `unchanged` or
 `deleted`. A folder without agents is an error.
 
 `--prune` also **deletes every agent on the server that is not in the folder**.

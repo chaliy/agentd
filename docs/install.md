@@ -1,133 +1,68 @@
-# Install agentd
+# Install
 
-Run one server for your applications. It listens on port 7700 and keeps
-sessions, files and execution history in a data directory. You can try
-it locally without a database, a provider key or an Everruns account.
-
-## Agent
-
-Paste this prompt into a coding agent with terminal access on the machine
-where you want to run agentd.
-
-```text
-Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
-```
-
-The [agentd skill](../skills/agentd/SKILL.md) checks for an existing server
-before installing anything. On a fresh install it starts the daemon, sends
-a simulated turn and reads the saved message back. No provider key is needed.
-The same skill has guides for writing agents, connecting an app, adding tools,
-running in production and troubleshooting.
+agentd is one binary. It is both the server and the command line client.
 
 ## Homebrew
 
-On Apple Silicon or Linux (x86-64 or ARM64), add this repository as a
-tap and install the prebuilt binary.
+For Apple Silicon and Linux (x86-64 or ARM64).
 
 ```sh
 brew tap chaliy/agentd https://github.com/chaliy/agentd.git
 brew install chaliy/agentd/agentd
 agentd --version
-agentd serve --dev --data ./agentd-data
 ```
 
-Keep the server running and open a second terminal for the
-[quickstart](quickstart.md). Development mode allows anonymous access on
-loopback and can import model credentials from your shell. Use a clean
-shell for the simulator. For a shared machine use an API key instead.
+Now run the [quickstart](quickstart.md).
 
 ## Docker
-
-The image runs as a non-root user. The host port below is private to your
-machine. Pass a random API key because the process listens on the container
-network. The key goes in the Authorization header, without the `app:` prefix.
 
 ```sh
 export AGENTD_API_KEY="$(openssl rand -hex 24)"
 docker run -d --name agentd -p 127.0.0.1:7700:7700 \
   -e AGENTD_API_KEYS="app:$AGENTD_API_KEY" -v agentd-data:/data \
-  ghcr.io/chaliy/agentd:0.1.2
+  ghcr.io/chaliy/agentd:latest
+curl http://127.0.0.1:7700/health
 ```
 
-Keep this shell open for the [HTTP quickstart](quickstart-http.md). Docker administrators
-can inspect environment variables. Use a mounted key file and TLS for
-[production](production.md). To stop and resume locally, run `docker stop agentd`
-and `docker start agentd`. Reuse the named volume when replacing the container.
+It answers `ok`. `AGENTD_API_KEY` is the password your app sends. Sessions are
+in the `agentd-data` volume.
 
-### Load an image from GitHub Releases
+Now [call it from your app](app.md).
 
-If you cannot pull from GHCR, download the tested image archive. Choose
-`arm64` for Apple Silicon and Linux ARM64 or `amd64` for Intel or AMD Linux.
-This example uses the GitHub CLI and verifies the file before loading it.
+## Coding agent
 
-```sh
-arch=arm64
-file="agentd-image-linux-$arch.tar.gz"
-gh release download v0.1.2 -R chaliy/agentd -p "$file" -p SHA256SUMS &&
-grep -F "  $file" SHA256SUMS | shasum -a 256 -c - &&
-docker load -i "$file" &&
-docker tag "ghcr.io/chaliy/agentd:0.1.2-$arch" ghcr.io/chaliy/agentd:0.1.2
+Paste this into a coding agent that can use your terminal.
+
+```text
+Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
 ```
 
-Run the Docker command above after loading the image.
+It checks the install with a simulated reply, so it needs no model key.
 
-### Docker Compose
+## Other ways
 
-Use a new directory for this install. The [Compose file](../infra/agentd/compose.yaml)
-mounts the API key file read-only and persists server state in a named volume.
-Make the file readable by the container user (UID 1000). On a multi-user
-host, restrict access to the directory and keep the key out of Git.
+**Binary.** Download the archive for your platform and `SHA256SUMS` from
+[GitHub Releases](https://github.com/chaliy/agentd/releases). Linux needs glibc
+2.39 or later, as in Ubuntu 24.04.
 
-```sh
-mkdir -p keys
-export AGENTD_API_KEY="$(openssl rand -hex 24)"
-printf 'app:%s\n' "$AGENTD_API_KEY" > keys/api-keys
-repo=https://raw.githubusercontent.com/chaliy/agentd/main
-curl -fsSLO "$repo/infra/agentd/compose.yaml"
-docker compose up -d
-```
-
-## Native binaries
-
-Download the matching archive and `SHA256SUMS` from
-[GitHub Releases](https://github.com/chaliy/agentd/releases).
-Linux binaries target Ubuntu 24.04 or compatible distributions with glibc 2.39+.
-On macOS use the Apple Silicon archive. This example installs Linux x86-64.
-
-```sh
-file=agentd-linux-amd64.tar.gz
-grep -F "  $file" SHA256SUMS | shasum -a 256 -c - &&
-mkdir -p "$HOME/.local/bin" &&
-tar -xzf "$file" -C "$HOME/.local/bin" agentd &&
-"$HOME/.local/bin/agentd" serve --dev --data ./agentd-data
-```
-
-## Build from source
-
-Install Git with SHA-256 repository support, rustup, a C/C++ toolchain,
-CMake and pkg-config. The first build downloads pinned Everruns sources.
+**Source.** You need rustup, a C/C++ toolchain, CMake and pkg-config.
 
 ```sh
 git clone https://github.com/chaliy/agentd.git
-cd agentd
-cargo install --locked --path .
-agentd serve --dev --data ./agentd-data
+cargo install --locked --path agentd
 ```
 
-## Check your installation
+**Servers.** See [Production](production.md) for Docker Compose and
+[Kubernetes](kubernetes.md) for the Helm chart.
+
+## Upgrade
+
+Stop the server and copy its data directory, including `dp.key`. Then upgrade
+and start it again from the same folder.
 
 ```sh
-curl -fsS http://127.0.0.1:7700/health
+brew update && brew upgrade chaliy/agentd/agentd
 ```
 
-Expect `ok`. [Run your first agent](quickstart.md) with Muse Ember, OpenAI or Claude.
-To upgrade with Homebrew, stop the server, back up its full data directory
-including `dp.key`, run `brew update && brew upgrade chaliy/agentd/agentd`,
-then restart with the same data directory. See [physical architecture](physical.md)
-for what the server stores there.
-
-## Kubernetes
-
-Already have a cluster? Follow the [Kubernetes guide](kubernetes.md) to run
-one pod with persistent storage or deploy a highly available cluster.
-Homebrew and Docker users can skip this step.
+With Docker, pull the new image, remove the container and run the command above
+again with the same API key. The volume keeps your sessions.
