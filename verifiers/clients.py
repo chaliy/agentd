@@ -1,5 +1,7 @@
 """Run the SDK examples and two authenticated ticket clients against one real daemon."""
 from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 import json
 import os
 from pathlib import Path
@@ -43,13 +45,57 @@ def request(url, key, body=None, status=200):
         return json.load(response)
 
 
+def reconnect():
+    """Force EOF after one durable event. All SDKs must resume at sequence five."""
+    cursors = []
+
+    class Stream(BaseHTTPRequestHandler):
+        def do_GET(self):
+            cursor = self.path.split("after_sequence=")[-1]
+            cursors.append(cursor)
+            seq, kind = (5, "turn.started") if cursor == "0" else (8, "turn.completed")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            event = json.dumps({"sequence": seq, "type": kind, "data": {}})
+            self.wfile.write(f"data: {event}\n\n".encode())
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Stream) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{server.server_port}"
+        env = dict(PATH=os.environ["PATH"], AGENTD_URL=url)
+        try:
+            assert [e["sequence"] for e in Client(url).follow("test", retries=1)] == [5, 8]
+            subprocess.run(["sdk/rust/target/debug/examples/session", "--resume-test"],
+                           env=env, check=True, timeout=10)
+            subprocess.run(["node", "--input-type=module", "-e", """
+                import {Client} from './sdk/typescript/dist/index.js';
+                import assert from 'node:assert/strict';
+                const seen = [];
+                for await (const e of new Client(process.env.AGENTD_URL).follow('test', 0, 1)) {
+                  seen.push(e.sequence);
+                }
+                assert.deepEqual(seen, [5, 8]);
+            """], env=env, check=True, timeout=10)
+            assert cursors == ["0", "5"] * 3, cursors
+        finally:
+            server.shutdown()
+    print("PASS all three clients resume at the last durable event on EOF")
+
+
 def run():
+    reconnect()
     with private_daemon() as (url, key), tempfile.TemporaryDirectory() as temp:
         client = Client(url, key)
         agent = register(client)
         sid = client.create_session(agent)
+        assert client.agents() and client.providers()
+        client.write_file(sid, "notes.txt", "hello")
+        client.write_file(sid, "notes.txt", "updated", replace=True)
+        assert client.read_file(sid, "notes.txt")["content"] == "updated"
+        client.delete_file(sid, "notes.txt")
         assert client.send(sid, "Monday?")["status"] == "completed"
-        with_stream = client.events(sid, timeout=10)
+        with_stream = client.follow(sid, timeout=10)
         try:
             event = next(e for e in with_stream if e["type"] == "turn.completed")
         finally:
@@ -63,7 +109,7 @@ def run():
         assert key not in missing.stderr
         for command in (["node", "sdk/typescript/session.mjs"],
                         ["sdk/rust/target/debug/examples/session"]):
-            subprocess.run(command, env=env, check=True, timeout=45)
+            subprocess.run([*command, "--verify"], env=env, check=True, timeout=45)
 
         provision(client, "offline")
         north, south = secrets.token_hex(24), secrets.token_hex(24)

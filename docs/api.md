@@ -256,6 +256,7 @@ helper models, web search).
 | `POST /v1/sessions/{session}/cancel` | Cancel the running turn. |
 | `POST /v1/sessions/{session}/tool-approvals` | Answer tool calls waiting for approval. |
 | `POST /v1/sessions/{session}/tool-results` | Return results for `client_side` tool calls. |
+| `GET`, `POST`, `PUT`, `DELETE /v1/sessions/{session}/fs/{path}` | Read, create, update or remove a session file. Send `{"content":"hello"}` for text writes. Encode each path segment separately. |
 | `GET`, `PUT`, `DELETE /v1/sessions/{session}/storage/values/{key}` | Read, set (`{"value": "..."}`, up to 256 KiB), or delete one string value in the session's key-value storage. Missing keys return `404`. Session secrets stay on `/secrets/{name}` and are never returned here. |
 | `POST /v1/namespaces/{ns}/sessions/{session}/commands/{command}` | A controller's session command (seed messages, record, files, databases, model, definition, schedules). |
 | `GET /v1/namespaces/{ns}/sessions/{session}/reads/{read}` | A controller's session read (events, log, trace, cost, schedules, ...). |

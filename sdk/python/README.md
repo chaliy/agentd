@@ -45,3 +45,8 @@ A failed turn can return HTTP 200. Inspect the status. HTTP errors raise
 `problem_code` and `hint`. A timeout does not cancel a turn. Check history
 before retrying. For client tools use the asynchronous message/event exchange
 in [examples/client.py](../../examples/client.py) instead of waiting on send.
+
+Use `client.follow(sid, after_sequence=cursor, retries=3)` for bounded
+reconnection. Close the generator when done. Use `client.cancel(sid)` to
+stop the server turn. The [client guide](../../docs/clients.md) covers
+nonblocking sends, client tool results and session files.

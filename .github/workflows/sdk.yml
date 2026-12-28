@@ -1,0 +1,55 @@
+name: Publish one SDK
+on:
+  workflow_dispatch:
+    inputs:
+      client:
+        type: choice
+        options: [python, typescript, rust]
+        required: true
+        description: Client to package
+      publish:
+        type: boolean
+        default: false
+        description: Publish the selected version to its public registry
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main' && github.repository == 'chaliy/agentd'
+    runs-on: ubuntu-24.04
+    environment: sdk
+    concurrency: sdk-${{ inputs.client }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - if: inputs.client == 'python'
+        run: |
+          python3 -m pip install build twine
+          python3 -m build --wheel sdk/python
+          python3 -m twine check sdk/python/dist/*.whl
+      - if: inputs.client == 'python' && inputs.publish
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: python3 -m twine upload --non-interactive sdk/python/dist/*.whl
+      - if: inputs.client == 'typescript'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - if: inputs.client == 'typescript'
+        working-directory: sdk/typescript
+        run: |
+          npm ci --ignore-scripts
+          npm pack
+      - if: inputs.client == 'typescript' && inputs.publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --ignore-scripts --access public sdk/typescript/*.tgz
+      - if: inputs.client == 'rust'
+        run: cargo package --locked --manifest-path sdk/rust/Cargo.toml
+      - if: inputs.client == 'rust' && inputs.publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish --locked --manifest-path sdk/rust/Cargo.toml

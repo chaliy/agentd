@@ -98,3 +98,24 @@ After processing each durable event, persist its sequence. Reopen from that
 number on disconnect. Text deltas can be transient, so use the complete
 message for storage. A connection timeout does not cancel the turn. Read
 history before retrying a send to avoid billing the same request twice.
+
+## Client operations
+
+| Action | Python and Rust | TypeScript |
+| --- | --- | --- |
+| List, read, write and remove agents | `agents`, `agent`, `push`, `delete_agent` | `agents`, `agent`, `push`, `deleteAgent` |
+| Manage provider access | `put_secret`, `put_provider`, `providers`, `models`, `delete_provider` | `putSecret`, `putProvider`, `providers`, `models`, `deleteProvider` |
+| Start a turn without waiting and submit tool results | `start`, `tool_results` | `start`, `toolResults` |
+| Stop a running turn | `cancel` | `cancel` |
+| Session files | `read_file`, `write_file`, `delete_file` | `readFile`, `writeFile`, `deleteFile` |
+| Resume events automatically | `follow` | `follow` |
+
+Pass a session ID, path and text to write a file. Pass a fourth boolean
+to replace an existing file (in Python, `replace=True`). Omit it to create
+a new file in Python or TypeScript. Rust requires an explicit boolean.
+
+For [client tools](tools.md), use `start` then `follow`. Validate the tool
+and arguments before invoking application code. Save the result by call ID
+before acknowledging it with a list of `{tool_call_id, result}` objects.
+Stop reading at the terminal event. Only the event reader reconnects, and
+its retry count is bounded. Store the cursor separately for process restarts.

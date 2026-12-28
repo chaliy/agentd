@@ -1,5 +1,8 @@
 """Synchronous agentd SDK for default-namespace sessions."""
 import io
+import time
+from typing import Iterator, TypedDict
+from urllib.error import URLError
 import json
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -38,6 +41,19 @@ def segment(value):
     if not value or value in (".", ".."):
         raise ValueError("invalid path segment")
     return quote(value, safe="")
+
+
+class Event(TypedDict, total=False):
+    type: str
+    sequence: int
+    data: dict
+
+
+def _file(session_id, path):
+    parts = path.removeprefix("/").split("/")
+    if parts[0] == "_":
+        raise ValueError("reserved file endpoint")
+    return "/v1/sessions/" + segment(session_id) + "/fs/" + "/".join(map(segment, parts))
 
 
 class Client:
@@ -90,6 +106,54 @@ class Client:
         answer = self.call("GET", "/v1/providers/" + segment(provider) + "/models" + query)
         return answer["data"] if answer["supported"] else None
 
+    def agents(self):
+        return self.call("GET", "/v1/agents")["data"]
+
+    def agent(self, name):
+        return self.call("GET", "/v1/agents/" + segment(name))
+
+    def delete_agent(self, name):
+        return self.call("DELETE", "/v1/agents/" + segment(name))
+
+    def delete_provider(self, name):
+        return self.call("DELETE", "/v1/providers/" + segment(name))
+
+    def cancel(self, session_id):
+        return self.call("POST", "/v1/sessions/" + segment(session_id) + "/cancel", {})
+
+    def start(self, session_id, text):
+        return self.call("POST", "/v1/sessions/" + segment(session_id) + "/messages", {"text": text})
+
+    def tool_results(self, session_id, results):
+        return self.call("POST", "/v1/sessions/" + segment(session_id) + "/tool-results",
+                         {"tool_results": results})
+
+    def read_file(self, session_id, path):
+        return self.call("GET", _file(session_id, path))
+
+    def write_file(self, session_id, path, content, *, replace=False):
+        return self.call("PUT" if replace else "POST", _file(session_id, path), {"content": content})
+
+    def delete_file(self, session_id, path):
+        return self.call("DELETE", _file(session_id, path))
+
+    def follow(self, session_id, after_sequence=0, retries=3, timeout=60) -> Iterator[Event]:
+        """Resume a bounded number of times. Only reads are retried."""
+        if retries < 0:
+            raise ValueError("negative retries")
+        for attempt in range(retries + 1):
+            try:
+                for event in self.events(session_id, after_sequence, timeout):
+                    yield event
+                    after_sequence = max(after_sequence, event.get("sequence") or 0)
+            except HTTPError:
+                raise
+            except (URLError, ConnectionError, TimeoutError):
+                if attempt == retries:
+                    raise
+            if attempt < retries:
+                time.sleep(min(0.25 * 2 ** min(attempt, 4), 4))
+
     def create_session(self, agent_id):
         return self.call("POST", "/v1/sessions", {"agent_id": agent_id})["id"]
 
@@ -100,7 +164,7 @@ class Client:
     def messages(self, session_id):
         return self.call("GET", "/v1/sessions/" + segment(session_id) + "/messages")["data"]
 
-    def events(self, session_id, after_sequence=0, timeout=60):
+    def events(self, session_id, after_sequence=0, timeout=60) -> Iterator[Event]:
         """Iterate one SSE connection. Resume after the last durable sequence on EOF."""
         if type(after_sequence) is not int or after_sequence < 0:
             raise ValueError("expected a non-negative sequence")

@@ -22,3 +22,8 @@ Run `npm ci && npm run build && node session.mjs` in this directory with
 the example agent registered. The example makes one model call.
 Pass an AbortSignal as the third argument to send or events to cancel the
 HTTP request. A submitted turn can still complete on the server.
+
+Use `client.follow(id, cursor, retries, signal)` for bounded reconnects and
+`client.cancel(id)` to stop the server turn. For client-side tools use
+`start` instead of `send`, then submit validated results via `toolResults`.
+The [client guide](../../docs/clients.md) also covers files and providers.

@@ -38,6 +38,10 @@ with private_daemon(ROOT / "target/debug/agentd") as address:
     sid = client.create_session(register(client))
     if client.send(sid, "ping")["status"] != "completed" or len(client.messages(sid)) < 2:
         raise SystemExit("missing turn or history")
+    client.write_file(sid, "welcome.txt", "one")
+    client.write_file(sid, "welcome.txt", "two", replace=True)
+    assert client.read_file(sid, "welcome.txt")["content"] == "two"
+    client.delete_file(sid, "welcome.txt")
     client.call("GET", f"/v1/sessions/{sid}/events")
     client.call("GET", "/v1/sessions")
     client.put_secret("contract", {"api_key": "unused"})
