@@ -28,7 +28,7 @@ const SKILL_HELP: &str = "Using a coding agent? Give it the agentd skill:
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [
     ("Get started", &["serve", "init", "push", "run", "chat"]),
     ("Agents", &["validate", "diff", "capabilities"]),
-    ("Sessions", &["history"]),
+    ("Sessions", &["watch", "history"]),
     ("Operate", &["inspect", "controller", "k8s"]),
     (
         "Run a cluster",
@@ -554,6 +554,33 @@ pub(super) enum Mode {
     },
     /// List the tools agents may name in `capabilities`
     Capabilities,
+    /// Follow what happens in a session, live
+    ///
+    /// Shows the session so far, then what comes next until Ctrl-C. Text
+    /// output shows messages, tools and how turns end. With `-o json` each
+    /// line is one complete event.
+    #[command(
+        after_help = "Examples:\n  agentd watch SESSION\n  agentd watch SESSION --until-idle -o json"
+    )]
+    Watch {
+        /// Session ID
+        session: String,
+        /// Skip what already happened
+        #[arg(long, conflicts_with = "since")]
+        new: bool,
+        /// Start after this event ID
+        #[arg(long, value_name = "EVENT")]
+        since: Option<String>,
+        /// Leave once the session has nothing left to do. Fails when its last
+        /// turn did
+        #[arg(long)]
+        until_idle: bool,
+        /// Include text as it is generated, piece by piece
+        #[arg(long)]
+        deltas: bool,
+        #[command(flatten)]
+        connection: Connection,
+    },
     /// Print a session's messages, without calling a model
     History {
         /// Session ID
