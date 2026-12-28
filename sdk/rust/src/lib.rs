@@ -1,6 +1,6 @@
 //! Blocking session client, independent of the daemon and Everruns Core.
 use reqwest::{
-    Url,
+    Method, Url,
     blocking::{Client as Http, Response},
     redirect::Policy,
 };
@@ -10,6 +10,24 @@ use std::time::Duration;
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 type Result<T> = std::result::Result<T, Error>;
+
+#[derive(Debug)]
+pub struct ApiError {
+    pub status: u16,
+    pub code: Option<String>,
+    pub detail: String,
+    pub hint: Option<String>,
+}
+impl std::fmt::Display for ApiError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {}", self.status, self.detail)?;
+        if let Some(hint) = &self.hint {
+            write!(f, " ({hint})")?;
+        }
+        Ok(())
+    }
+}
+impl std::error::Error for ApiError {}
 
 pub struct Client {
     http: Http,
@@ -36,15 +54,34 @@ impl Client {
         body: Option<Value>,
         query: &[(&str, &str)],
     ) -> Result<Response> {
+        self.execute(
+            if body.is_some() {
+                Method::POST
+            } else {
+                Method::GET
+            },
+            path,
+            body,
+            query,
+        )
+    }
+
+    fn execute(
+        &self,
+        method: Method,
+        path: &[&str],
+        body: Option<Value>,
+        query: &[(&str, &str)],
+    ) -> Result<Response> {
         let mut url = self.url.clone();
         url.path_segments_mut()
             .map_err(|_| "invalid server URL")?
             .pop_if_empty()
             .extend(path);
-        let mut req = match body {
-            Some(value) => self.http.post(url).json(&value),
-            None => self.http.get(url),
-        };
+        let mut req = self.http.request(method, url);
+        if let Some(body) = body {
+            req = req.json(&body);
+        }
         if let Some(key) = &self.key {
             req = req.bearer_auth(key);
         }
@@ -53,10 +90,147 @@ impl Client {
         if !status.is_success() {
             let problem = response.json::<Value>().unwrap_or_default();
             let detail = problem["detail"].as_str().unwrap_or("request refused");
-            let hint = problem["hint"].as_str().unwrap_or("");
-            return Err(format!("{status}: {detail} {hint}").into());
+            return Err(ApiError {
+                status: status.as_u16(),
+                detail: detail.into(),
+                code: problem["code"].as_str().map(str::to_owned),
+                hint: problem["hint"].as_str().map(str::to_owned),
+            }
+            .into());
         }
         Ok(response)
+    }
+
+    fn call(&self, method: Method, path: &[&str], body: Option<Value>) -> Result<Value> {
+        let bytes = self.execute(method, path, body, &[])?.bytes()?;
+        if bytes.is_empty() {
+            Ok(Value::Null)
+        } else {
+            Ok(serde_json::from_slice(&bytes)?)
+        }
+    }
+    pub fn agents(&self) -> Result<Value> {
+        Ok(self.call(Method::GET, &["v1", "agents"], None)?["data"].take())
+    }
+    pub fn agent(&self, name: &str) -> Result<Value> {
+        self.call(Method::GET, &["v1", "agents", segment(name)?], None)
+    }
+    pub fn push(&self, name: &str, definition: Value) -> Result<Value> {
+        self.call(
+            Method::PUT,
+            &["v1", "agents", segment(name)?],
+            Some(definition),
+        )
+    }
+    pub fn delete_agent(&self, name: &str) -> Result<Value> {
+        self.call(Method::DELETE, &["v1", "agents", segment(name)?], None)
+    }
+    pub fn providers(&self) -> Result<Value> {
+        Ok(self.call(Method::GET, &["v1", "providers"], None)?["data"].take())
+    }
+    pub fn put_provider(&self, name: &str, settings: Value) -> Result<Value> {
+        self.call(
+            Method::PUT,
+            &["v1", "providers", segment(name)?],
+            Some(settings),
+        )
+    }
+    pub fn put_secret(&self, name: &str, value: Value) -> Result<Value> {
+        self.call(
+            Method::PUT,
+            &["v1", "secrets", segment(name)?],
+            Some(json!({"value":value})),
+        )
+    }
+    pub fn delete_provider(&self, name: &str) -> Result<Value> {
+        self.call(Method::DELETE, &["v1", "providers", segment(name)?], None)
+    }
+    pub fn models(&self, name: &str, refresh: bool) -> Result<Value> {
+        let mut result = self
+            .request(
+                &["v1", "providers", segment(name)?, "models"],
+                None,
+                &[("refresh", &refresh.to_string())],
+            )?
+            .json::<Value>()?;
+        Ok(if result["supported"] == true {
+            result["data"].take()
+        } else {
+            Value::Null
+        })
+    }
+    pub fn start(&self, id: &str, text: &str) -> Result<Value> {
+        self.call(
+            Method::POST,
+            &["v1", "sessions", segment(id)?, "messages"],
+            Some(json!({"text":text})),
+        )
+    }
+    pub fn cancel(&self, id: &str) -> Result<Value> {
+        self.call(
+            Method::POST,
+            &["v1", "sessions", segment(id)?, "cancel"],
+            Some(json!({})),
+        )
+    }
+    pub fn tool_results(&self, id: &str, results: &[Value]) -> Result<Value> {
+        self.call(
+            Method::POST,
+            &["v1", "sessions", segment(id)?, "tool-results"],
+            Some(json!({"tool_results":results})),
+        )
+    }
+    fn file(&self, id: &str, path: &str, method: Method, body: Option<Value>) -> Result<Value> {
+        let mut parts = vec!["v1", "sessions", segment(id)?, "fs"];
+        for part in path.strip_prefix('/').unwrap_or(path).split('/') {
+            parts.push(segment(part)?);
+        }
+        if parts[4] == "_" {
+            return Err("reserved file endpoint".into());
+        }
+        self.call(method, &parts, body)
+    }
+    pub fn read_file(&self, id: &str, path: &str) -> Result<Value> {
+        self.file(id, path, Method::GET, None)
+    }
+    pub fn write_file(&self, id: &str, path: &str, content: &str, replace: bool) -> Result<Value> {
+        self.file(
+            id,
+            path,
+            if replace { Method::PUT } else { Method::POST },
+            Some(json!({"content":content})),
+        )
+    }
+    pub fn delete_file(&self, id: &str, path: &str) -> Result<Value> {
+        self.file(id, path, Method::DELETE, None)
+    }
+    /// Resume reads after a disconnect. Returning false stops without reconnecting.
+    pub fn follow(
+        &self,
+        id: &str,
+        mut after: u64,
+        retries: u32,
+        mut visit: impl FnMut(Value) -> bool,
+    ) -> Result<()> {
+        for attempt in 0..=retries {
+            let mut stopped = false;
+            let result = self.events(id, after, |event| {
+                let sequence = event["sequence"].as_u64().unwrap_or(0);
+                stopped = !visit(event);
+                after = after.max(sequence);
+                !stopped
+            });
+            if stopped || attempt == retries {
+                return result;
+            }
+            if let Err(e) = result {
+                if !e.is::<std::io::Error>() && !e.is::<reqwest::Error>() {
+                    return Err(e);
+                }
+            }
+            std::thread::sleep(Duration::from_millis(250 << attempt.min(4)));
+        }
+        Ok(())
     }
 
     pub fn create_session(&self, agent: &str) -> Result<String> {

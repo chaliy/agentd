@@ -48,8 +48,13 @@ def run():
         client = Client(url, key)
         agent = register(client)
         sid = client.create_session(agent)
+        assert client.agents() and client.providers()
+        client.write_file(sid, "notes.txt", "hello")
+        client.write_file(sid, "notes.txt", "updated", replace=True)
+        assert client.read_file(sid, "notes.txt")["content"] == "updated"
+        client.delete_file(sid, "notes.txt")
         assert client.send(sid, "Monday?")["status"] == "completed"
-        with_stream = client.events(sid, timeout=10)
+        with_stream = client.follow(sid, timeout=10)
         try:
             event = next(e for e in with_stream if e["type"] == "turn.completed")
         finally:
