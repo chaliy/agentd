@@ -45,5 +45,49 @@ material from the contributing guide.
   Use [the verification strategy](knowledge/operations/testing.md) to select
   additional checks. Run `just docs` for public guide and site changes.
 - Use Conventional Commits. Use `chore` for knowledge and guidance alone.
-  Keep each commit coherent. Deliver directly to `main` unless review is
-  requested. Keep dependency updates separate from feature work.
+  Keep each commit coherent. Deliver directly to `main` once CI is green unless
+  review is requested. Keep dependency updates separate from feature work.
+
+## Definition of done
+
+A change is done when every surface it affects is updated in the same change
+and `main` is green with it. Check each one:
+
+- **Docs**: [docs](docs/), the [README](README.md) and [site](site/README.md)
+  match the new behavior.
+- **CLI**: new or changed capabilities are reachable from the `agentd` command,
+  with accurate help, output and errors.
+- **Public skill**: [skills/agentd](skills/agentd/SKILL.md) and its references
+  teach the current commands and API.
+- **Knowledge**: affected concepts, indexes and the log are current.
+
+If a surface needs no update, say so when you report the work.
+
+## Keep main green
+
+Never push to `main` until CI is fully green on the exact commit you will push.
+
+1. Base normal changes on the latest `origin/main`. Push to a `verify/<topic>`
+   branch to run CI without a PR. For other branches, open a pull request
+   or run `gh workflow run ci.yml --ref <branch>`.
+2. Also run each workflow in [.github/workflows](.github/workflows/) whose `push`
+   paths match your change. Some have no pull request trigger and otherwise
+   run only after the change reaches `main`.
+3. Wait for every job to pass. Pending, cancelled or failed is not green.
+4. Fast-forward `main` to the tested commit. If `main` moves, rebase and
+   repeat the checks. History rewrites require the exception below.
+5. Watch the runs on `main` until they pass. If `main` is red, fixing or
+   reverting the cause comes before any other work.
+
+## Rewriting main
+
+Only rewrite `main` with explicit human approval for that specific rewrite.
+Record the current remote SHA and preserve it on a recovery branch. Run CI
+on the exact replacement commit and review the diff against the saved SHA.
+Push with `--force-with-lease=refs/heads/main:<saved-sha>` only. If the lease
+fails, stop and review the new work before retrying. Never use plain `--force`.
+
+## Commit and PR metadata
+
+Omit coding-agent attribution, generated-by footers and session links from
+commit messages and PR descriptions. Preserve human authorship and credit.
