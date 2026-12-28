@@ -360,6 +360,20 @@ pub async fn run(
     once(&mut talk, &prompt, output).await
 }
 
+pub async fn send(
+    session: &str,
+    prompt: &str,
+    wait: Wait,
+    connection: &Connection,
+    output: Output,
+) -> Result<()> {
+    let session = session_id(session)?;
+    let prompt = read_prompt(prompt)?;
+    let client = Client::new(connection)?;
+    let mut talk = Talk::open(&client, session, wait, output).await?;
+    once(&mut talk, &prompt, output).await
+}
+
 /// Lines typed or piped in. A thread of its own, because a read of standard
 /// input cannot be cancelled and would hold up leaving.
 fn lines() -> tokio::sync::mpsc::Receiver<String> {

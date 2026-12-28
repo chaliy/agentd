@@ -15,6 +15,7 @@ mod controller;
 mod events;
 pub mod inspect;
 pub mod k8s;
+mod manage;
 pub(crate) mod output;
 mod packages;
 mod push;
@@ -592,6 +593,14 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
             packages::capabilities(host.as_ref(), output);
             Ok(())
         }
+        Mode::Agents {
+            connection,
+            command,
+        } => manage::agents(command, &connection, output).await,
+        Mode::Sessions {
+            connection,
+            command,
+        } => manage::sessions(command, &connection, output).await,
         Mode::Watch {
             session,
             new,
