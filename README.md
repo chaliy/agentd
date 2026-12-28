@@ -125,6 +125,11 @@ tool calls may still have unknown outcomes after a failure. Read the
 [guarantees](docs/operations.md) and
 [production guide](docs/production.md) before deploying.
 
+## Resources
+
+- [75k Agents Milestone: Four Runtime Designs, from Temporal to Actors to Raft Shards](https://medium.com/everruns/75k-agents-milestone-four-runtime-designs-from-temporal-to-actors-to-raft-shards-645c80602030).
+  How the runtime behind agentd evolved, and the simulated-model load test behind the 75,000-agent result.
+
 ## Project status
 
 This is an independent copy of [the standalone Everruns runtime](https://github.com/everruns/everruns/tree/dcb14685fbc7006e06912f12dc2117675c39ff66/crates/agentd)
