@@ -82,13 +82,10 @@ fn inspect_accepts_url_without_topology_and_rejects_both() {
         "http://127.0.0.1:27100",
     ])
     .unwrap();
-    let Mode::Inspect {
-        json, connection, ..
-    } = parsed.command
-    else {
+    let Mode::Inspect { connection, .. } = parsed.command else {
         panic!("inspect command");
     };
-    assert!(json);
+    assert!(parsed.json);
     assert_eq!(connection.url, "http://127.0.0.1:27100");
     assert!(Cli::try_parse_from(["agentd", "inspect", "shards"]).is_ok());
 }
@@ -212,12 +209,12 @@ fn local_workflow_leads_command_help() {
     let help = Cli::grouped().render_help().to_string();
     let commands: Vec<_> = help
         .lines()
-        .skip_while(|line| *line != "Get started:")
+        .skip_while(|line| *line != "Client:")
         .skip(1)
         .take(5)
         .filter_map(|line| line.split_whitespace().next())
         .collect();
-    assert_eq!(commands, ["serve", "init", "push", "run", "chat"]);
+    assert_eq!(commands, ["status", "doctor", "init", "push", "run"]);
 }
 
 #[test]
@@ -232,6 +229,7 @@ fn every_command_is_in_one_help_group() {
         .get_subcommands()
         .map(|sub| sub.get_name())
         .collect();
+    grouped.extend(["client", "server"]);
     grouped.sort_unstable();
     commands.sort_unstable();
     assert_eq!(grouped, commands);
@@ -292,4 +290,23 @@ fn help_links_to_a_skill_that_exists() {
             "{path} is missing"
         );
     }
+}
+
+#[test]
+fn client_and_server_have_distinct_surfaces() {
+    for args in [["agentd", "server", "run"], ["agentd", "client", "serve"]] {
+        assert!(Cli::grouped().try_get_matches_from(args).is_err());
+    }
+    let parsed = Cli::read([
+        "agentd",
+        "client",
+        "doctor",
+        "--json",
+        "--namespace",
+        "acme",
+    ]);
+    assert_eq!(parsed.output, super::output::Output::Json);
+    assert!(
+        matches!(parsed.command,Mode::Doctor{connection} if connection.namespace.as_deref()==Some("acme"))
+    );
 }
