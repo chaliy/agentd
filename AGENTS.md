@@ -72,7 +72,8 @@ Never push to `main` until CI is fully green on the exact commit you will push.
    or run `gh workflow run ci.yml --ref <branch>`.
 2. Also run each workflow in [.github/workflows](.github/workflows/) whose `push`
    paths match your change. Some have no pull request trigger and otherwise
-   run only after the change reaches `main`.
+   run only after the change reaches `main`. Skip `blood.yml`: it checks one
+   example, so its run on `main` is enough.
 3. Wait for every job to pass. Pending, cancelled or failed is not green.
 4. Fast-forward `main` to the tested commit. If `main` moves, rebase and
    repeat the checks. History rewrites require the exception below.
