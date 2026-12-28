@@ -3,6 +3,7 @@
 import json
 import os
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
@@ -207,7 +208,16 @@ def verify(directory):
         else:
             raise RuntimeError("no usage record on filtered stream")
         print("PASS usage stream")
+    # Restore a stopped copy at a new path. The original must remain intact.
+    with tempfile.TemporaryDirectory() as destination:
+        copy = shutil.copytree(directory, Path(destination) / "restored")
+        with server(copy) as restored:
+            require("simulated LLM response" in json.dumps(restored(path + "/messages")),
+                    "restored copy lost history")
+            turn = restored(path + "/messages?wait=true", "POST", {"text": "after restore"})
+            require(turn["status"] == "completed", "restored session cannot run")
     with server(directory) as api:
+        require(len(api(path + "/messages")["data"]) == 2, "restore wrote to original data")
         require(api("/v1/agents/helper")["revision"] == 1, "lost agent")
         require("simulated LLM response" in json.dumps(api(path + "/messages")), "lost reply")
         print("PASS agent and session history recovered after restart")

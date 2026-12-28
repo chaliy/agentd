@@ -84,3 +84,12 @@ agentd restore --single-node-data /data --store s3://my-bucket/agentd --dry-run
 Show the user the proposed recovery point before running it for real. Cluster,
 point-in-time and per-customer restores are in
 [Guarantees and operations](https://agentd.chaliy.name/operations/#restore).
+
+## Changes to a running installation
+
+Before upgrading, rehearse recovery with a stopped copy and a separate
+test environment. Keep the original directory untouched until cutover.
+For provider rotation, preserve the provider record and replace its
+referenced secret, check scoped overrides and confirm the new credential
+at the vendor before revoking the old one. See the
+[operations runbook](https://agentd.chaliy.name/operations/).

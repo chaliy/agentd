@@ -25,6 +25,15 @@ A passing model with an undetected mutation is a coverage regression. Check the
 invariant named by each mutation. Compilation failure does not count as finding
 the bug. Record the failing seed before minimizing a simulation failure.
 
+## Application recovery
+
+The [client checks](../../verifiers/clients.py) replay completed turns through
+three clients and test cross-customer denial after an application restart.
+The [standalone check](../../verifiers/standalone.py) opens a stopped copy in
+a different directory and writes another turn there. This covers local
+recovery with the same build. It cannot establish downgrade compatibility
+or object-store recovery.
+
 ## Example evidence
 
 The [agentd skill](../../skills/agentd/SKILL.md) checks a fresh install with a

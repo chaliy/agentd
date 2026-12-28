@@ -160,6 +160,79 @@ docker compose exec -e AGENTD_API_KEY agentd agentd inspect shards
 docker compose exec -e AGENTD_API_KEY agentd agentd inspect session <session-id>
 ```
 
+## Rehearse a local upgrade
+
+This procedure is for one stopped server using the local store inside
+`--data`. A separate store, external key or application database needs its
+own coordinated backup. For replicated deployments use the [restore
+procedure](#restore) and rehearse in an isolated cluster.
+
+1. Record `agentd --version`, the image digest or binary checksum and the
+   [matching API contract](api.md). Save your configuration and key references.
+   Stop new work and let active turns finish. Stop the process completely.
+2. Copy the **whole** directory to a new restricted location, including
+   `dp.key` if present. The following commands assume `./agentd-data`
+   and a separate, protected backup volume mounted at `/mnt/backups`.
+
+```bash
+umask 077
+backup="$(mktemp -d /mnt/backups/agentd.XXXXXXXX)" &&
+  cp -a ./agentd-data "$backup/data"
+```
+
+3. Keep that copy immutable. In an isolated environment without production
+   network access, start the candidate version against a second copy.
+   Use a fresh test API key and the original encryption key. Schedules and
+   queued work can resume as soon as the process starts.
+
+```bash
+testdir="$(mktemp -d)" &&
+  cp -a "$backup/data" "$testdir/data" &&
+  export AGENTD_API_KEY="$(openssl rand -hex 24)" &&
+  AGENTD_API_KEYS="check:$AGENTD_API_KEY" agentd serve \
+    --listen 127.0.0.1:17700 --data "$testdir/data"
+```
+
+4. Check `curl -fsS http://127.0.0.1:17700/health`. With that test key
+   and `AGENTD_URL=http://127.0.0.1:17700`, read a known session with
+   `agentd history SESSION_ID`. Check a test write using a simulated
+   provider. Stop the candidate before switching traffic.
+5. Keep writes paused until the decision. To roll back, start the old
+   binary with the untouched old directory and original configuration.
+   Do not assume an older binary can open upgraded data. Once new writes
+   start, restoring the older copy loses those writes.
+
+## Rotate provider credentials
+
+For a named provider, replace the value under its existing secret name.
+This preserves the provider's endpoint and request settings. Check
+`agentd secrets list` for other users of the same secret first. Retain the
+old value in a secret manager for rollback. In a shell with the new
+credential supplied by that manager, run the following for the default
+namespace on a current build.
+
+```bash
+agentd secrets set openai-key --from-env NEW_OPENAI_API_KEY
+agentd providers check openai
+```
+
+Allow for cached keys and in-flight turns. Verify a fresh test turn and
+confirm use of the new key with the vendor before revoking the old one.
+Listing models alone cannot prove which key served a turn. Inspect any
+[session or agent overrides](production.md#model-keys-and-secret-sources)
+separately. If the check fails, restore the old value under the same name.
+This procedure does not rotate the daemon's API or data encryption keys.
+
+## When requests slow down
+
+| Signal | First response |
+| --- | --- |
+| HTTP 429 and rising overload level | Honor Retry-After, limit new work and check RSS against the configured budget and container limit. |
+| Busy executor slots and normal memory | Check upstream latency and model quota before increasing concurrency. |
+| Model unavailable | Check the namespace, provider and overrides, then refresh the catalog. |
+| A client lost its connection | Read session history and follow events before deciding whether to resubmit. |
+| Recovery lag growing | Check object-store errors and available disk space before restarting nodes. |
+
 ## Restore
 
 The object store keeps every point in the last 7 days restorable
