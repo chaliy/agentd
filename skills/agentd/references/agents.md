@@ -13,7 +13,37 @@ instructions and a model.
 
 ## Keep agents in Git
 
-Put one JSON or YAML file per agent in a folder. The filename is the agent ID.
+Start a package folder. Its name is the agent ID.
+
+```sh
+agentd init bike-shop --model openai/gpt-6-luna
+```
+
+```text
+bike-shop/
+  agent.toml         name, model, capabilities, limits
+  instructions.md    the system prompt
+  skills/            optional, one folder with a SKILL.md per skill
+  files/             optional, files every session starts with
+```
+
+This is the Everruns agent package format, so a package written for Everruns
+works as it is. agentd warns about fields that it does not act on, such as
+`channels` and `triggers`.
+
+```sh
+agentd capabilities              # tools an agent may name
+agentd validate bike-shop        # checks it without a server
+agentd diff bike-shop            # what a push would change
+agentd push bike-shop
+```
+
+```text
+created    bike-shop (revision 1)
+```
+
+`push`, `validate` and `diff` also read a single `.json`, `.yaml`, `.toml`,
+`.md` or `.zip` file, and a folder that holds several agents:
 
 ```yaml
 # agents/helper.yaml
@@ -30,21 +60,13 @@ model:
 agentd push ./agents
 ```
 
-```text
-created    helper (revision 1)
-```
+In such a folder the filename is a flat file's agent ID, and a package uses the
+`name` in its manifest. Each line says `created`, `updated`, `unchanged` or
+`deleted`. A folder without agents is an error.
 
-Each line says `created`, `updated` or `unchanged`. Check that every agent you
-expect is listed:
-
-- Only `.json`, `.yaml` and `.yml` files directly in the folder are read.
-  A folder with none of them prints nothing and still succeeds.
-- An `agent.toml` package folder from Everruns is not read. Move its
-  instructions and settings into one JSON or YAML file.
-
-`--prune` also **deletes every agent on the server that has no file**, without
-asking. Never use it on an empty or partial folder. List the current agents
-with `GET /v1/agents` and confirm with the user first.
+`--prune` also **deletes every agent on the server that is not in the folder**.
+Run it with `--dry-run` first, show the user what it would delete, and only
+then run it for real.
 
 A definition can also set `capabilities`, `mcpServers`, `tools` and limits such
 as `max_iterations`. See [tools.md](tools.md) and the
@@ -73,7 +95,7 @@ scoped to one agent or session. The narrowest one wins. The
 
 Check the provider's current model list before choosing a model ID. agentd
 accepts a push without calling the model, so a wrong ID or a missing key only
-shows up when a turn runs.
+shows up when a turn runs. The failed turn then says so.
 
 ## Change an agent
 
@@ -82,5 +104,6 @@ shows up when a turn runs.
    revision they started with.
 3. To go back, push the earlier file from Git.
 
-Deleting an agent with `DELETE /v1/agents/ID` leaves its running sessions on
-the revision they already use.
+`agentd agents list` shows what is on the server and `agentd agents show ID`
+prints a definition. `agentd agents delete ID` leaves the agent's sessions on the
+revision they already use.

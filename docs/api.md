@@ -232,5 +232,6 @@ formatted text:
 - `GET /v1/inspect/moves`: sessions currently moving between cells
 
 ```bash
-agentd inspect --url https://agentd.example.com --api-key "$AGENTD_API_KEY" shards
+export AGENTD_URL=https://agentd.example.com AGENTD_API_KEY=...
+agentd inspect shards
 ```

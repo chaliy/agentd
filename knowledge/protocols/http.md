@@ -25,6 +25,17 @@ Fleet links and hosted controllers keep reading the plain reason, so handlers
 answer plain text and one layer wraps it. A reason must never disclose more
 than the [disclosure rules](../security/threat-model.md) allow.
 
+The [command line](../../src/cli/args.rs) is a client of the same routes, so what
+it prints as an error is the API's own reason. It adds only what a server cannot
+know, such as an address where nothing listens. Results go to stdout and
+everything else to stderr, which lets scripts and coding agents read a result
+without filtering. Its guide is the public skill plus generated command help:
+there is no third text to keep in step.
+
+An agent on disk has the upstream package format. The CLI resolves a folder into
+one self-contained definition before it pushes, so the server never reads files
+for a client.
+
 A successful HTTP exchange can carry a failed turn. Check the terminal status
 and retain the session ID across application restarts. A timeout leaves the
 outcome unknown. Read history before issuing another request. For turns that

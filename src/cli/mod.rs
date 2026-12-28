@@ -13,6 +13,7 @@ mod args;
 pub(crate) mod client;
 mod controller;
 mod events;
+mod guide;
 pub mod inspect;
 pub mod k8s;
 mod manage;
@@ -636,6 +637,7 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
             let (agent, session) = (agent.as_deref(), session.as_deref());
             run_chat::chat(agent, session, client, &connection, output).await
         }
+        Mode::Guide { topic } => guide::print(topic.as_deref()),
         // Blocking: it only waits on kubectl and helm.
         Mode::K8s(command) => tokio::task::spawn_blocking(move || crate::k8s::run(command)).await?,
     }

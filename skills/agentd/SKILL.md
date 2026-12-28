@@ -60,28 +60,66 @@ In a second terminal, push an agent and talk to it.
 agentd push helper --model openai/gpt-6-luna --instructions "Answer briefly."
 agentd run helper "What can you do?"   # one prompt in a new session
 agentd chat helper                     # a conversation, prints its session ID
+agentd chat --session SESSION_ID       # continue it
+agentd watch SESSION_ID                # follow it live from another terminal
 agentd history SESSION_ID              # saved messages, no model call
+```
+
+For anything beyond one line of instructions, keep the agent as files. See
+[agents.md](references/agents.md).
+
+```sh
+agentd init bike-shop                  # writes agent.toml and instructions.md
+agentd validate bike-shop              # checks it without a server
+agentd push bike-shop
 ```
 
 The CLI talks to `http://127.0.0.1:7700`. Set `AGENTD_URL` and
 `AGENTD_API_KEY` for another server.
+
+`init`, `validate`, `watch`, `chat --session` and the output options below need a
+release newer than 0.1.2. On an older one, use the [HTTP API](https://agentd.chaliy.name/api/).
+
+## Read the output from a program
+
+Add `-o json` to any command (`-o yaml` works too). Results go to stdout.
+Progress, logs and errors go to stderr.
+
+```sh
+agentd run helper "What can you do?" -o json
+```
+
+```json
+{
+  "session_id": "session_01a2b930a40f763a9ffe23cf46184a41",
+  "status": "completed",
+  "text": "I answer questions."
+}
+```
+
+`watch` and `chat` print one JSON object per line. A failed command exits with
+code 1 and prints `{"error": {"code", "message", "hint", "session_id"}}` to
+stderr. Do what `hint` says before trying anything else. `agentd guide` prints
+these guides and every command of the installed version.
 
 ## Rules for every task
 
 - **Look before you install or start.** Reuse a healthy server. Leave data
   directories, volumes, keys and unrelated processes alone.
 - **Trust the installed version.** Check `agentd --version` and
-  `agentd COMMAND --help` before relying on a flag from memory.
+  `agentd COMMAND --help`, or `agentd guide commands`, before relying on a flag
+  from memory.
 - **Keep `--dev` on a private machine.** It accepts anonymous requests and
   imports provider keys from the shell.
 - **Keep keys out of the chat, logs and Git.** Pass them through the
   environment or a secret manager and never print them.
 - **Ask before spending or deleting.** Live turns cost money. `push --prune`,
-  `k8s destroy` and removing a data directory cannot be undone.
+  `agents delete`, `sessions delete`, `k8s destroy` and removing a data
+  directory cannot be undone.
 - **Start a new session to test a changed agent.** Existing sessions keep the
   old revision.
-- **Check the turn status.** A failed turn still returns HTTP 200 with
-  `"status": "failed"`.
+- **Check the turn status.** Over HTTP a failed turn still returns 200 with
+  `"status": "failed"`. The CLI exits with code 1.
 - **Read history before resending.** After a timeout the turn may still be
   running or already done.
 - **Finish with evidence.** Report the version, the endpoint, the agent

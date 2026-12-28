@@ -67,7 +67,8 @@ Check the server with `curl -fsS http://127.0.0.1:7700/health`.
 **[Run your first agent](docs/quickstart.md)** with Muse Ember, OpenAI or Claude.
 Use the CLI to push an agent and chat. For Docker, follow the
 [HTTP quickstart](docs/quickstart-http.md) to send and retrieve messages with curl.
-See [installation](docs/install.md) for supported
+The [CLI guide](docs/cli.md) covers agents kept as files, live sessions and JSON
+output for scripts. See [installation](docs/install.md) for supported
 platforms, downloads, Compose and source builds.
 
 For an existing cluster, see [Deploy on Kubernetes](docs/kubernetes.md).
