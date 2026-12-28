@@ -37,7 +37,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
                 assert title.count() == 1 and title.is_visible() and title.inner_text().strip(), route
                 if route == "/physical/":
                     diagrams = page.locator("[data-mermaid-diagram]")
-                    assert diagrams.count() == 3
+                    assert diagrams.count() == 1
+                    for name in ("local", "cluster", "zones"):
+                        asset = f"/docs-assets/physical-{name}.svg"
+                        img = page.locator(f'a[href="{asset}"] img[src="{asset}"]')
+                        img.scroll_into_view_if_needed()
+                        img.evaluate("img => img.decode()")
+                        assert img.get_attribute("alt") and img.is_visible()
+                        assert img.bounding_box()["width"] <= width
                     for diagram in diagrams.all():
                         svg = diagram.locator("[data-mermaid-canvas] svg")
                         svg.wait_for(state="visible")

@@ -1,29 +1,23 @@
 # Physical architecture
 
-A **cell** is one Raft group. The CLI, metrics and code call it a **shard**.
-Three replicas of a cell protect the same sessions. Three independent cells
-can hold different sessions. This distinction determines how you add
-capacity and which failures a deployment can tolerate.
+A **cell** (called a **shard** in the CLI) is a Raft group. Its replicas
+vote on the same writes. Adding a second cell gives you a second group
+that can own different sessions.
 
 ## One machine
 
-One `agentd serve` process handles requests, runs turns and stores session
-state. In development, the application connects to `127.0.0.1:7700`.
+With `agentd serve --dev --data ./agentd-data`, one process owns two
+listeners. The application connects to `127.0.0.1:7700`. The gateway and
+executor reach the shard through a separate loopback port recorded in
+`internal.addr`. Only the executor needs to reach the model provider for
+a turn in this example.
 
-```mermaid
-flowchart TB
-    accTitle: Standalone agentd on one machine
-    accDescr: The application connects to the gateway. A single shard holds the session and the executor calls models and tools. The shard keeps a local log and archives history in a file or object store.
-    app([Application]):::external -->|HTTP / SSE| api
-    api["Gateway<br/>+ file API"]:::process --> shard[Single shard]:::runtime
-    shard <-->|Turns| worker[Executor]:::runtime
-    shard --> store[("Local log<br/>+ archive")]:::state
-    worker --> model([Models + tools]):::external
-```
+[![One development host. The CLI uses HTTP on port 7700. Inside one process the gateway and executor use private loopback HTTP to one shard, which writes to a local volume. The executor calls a remote model over HTTPS.](assets/physical-local.svg)](assets/physical-local.svg)
 
-With `agentd serve --dev --data ./agentd-data`, the gateway is the public
-interface. The node uses a separate loopback listener. Keep development mode
-local because it accepts anonymous requests and can import model credentials.
+Increase `--slots` to let the executor run more turns concurrently. The
+gateway, executor and shard still share the same process and fail together.
+Keep development mode local because it accepts anonymous requests and
+can import model credentials.
 
 | Under the data directory | Purpose | Operational consequence |
 | --- | --- | --- |
@@ -37,39 +31,56 @@ The [single-node startup code](../src/install/single_node.rs) and
 
 ## A replicated deployment
 
-This deployment has two cells. Each spans three zones and can lose one
-replica. Adding executors lets more turns run at once without changing
-which cell owns a session.
+The [HA chart](../charts/agentd/templates/ha.yaml) runs seven pods by
+[default](../charts/agentd/values.yaml) when HA is enabled. Two gateway pods
+serve the API, two executor pods pull turns and three shard pods replicate
+**one** cell. Each shard pod has its own persistent volume claim (PVC).
 
-```mermaid
-flowchart TB
-    accTitle: Two replicated cells behind a pair of gateways
-    accDescr: A load balancer distributes HTTPS requests to two gateways. On the private network each cell has one voter in each of three zones. The cells share object storage. Executors pull turns and call models and tools.
-    app([Application]):::external -->|HTTPS| lb[Load balancer]:::runtime
-    lb --> g1[Gateway 1]:::process
-    lb --> g2[Gateway 2]:::process
-    g1 & g2 --- net[Private network]:::artifact
-    net --- cells["Cell 0 + directory<br/>A1 · B1 · C1<br/><br/>Cell 1<br/>A2 · B2 · C2"]:::runtime
-    net --- pool[Executors]:::runtime
-    cells --> store[(Shared object store)]:::state
-    pool --> tools([Models + tools]):::external
-```
+[![Private Kubernetes network with a gateway Deployment, an executor StatefulSet and a three-voter shard StatefulSet. Ingress forwards to port 7700. Gateways and executors use shard HTTP port 7000. Raft peers use port 7001. Each voter has a PVC and all roles share an external object store.](assets/physical-cluster.svg)](assets/physical-cluster.svg)
 
-Here A, B and C are independent failure zones. Each node has its own persistent
-volume. A1, B1 and C1 vote together. A2, B2 and C2 form the other quorum.
-The directory on cell zero records the owner of each session. A client
-continues using the same session ID after a move.
+Arrows show who initiates each request. The shard also sends usage
+events back to the gateway. The example adds a TLS ingress
+and uses HTTPS for external services. The chart creates a ClusterIP Service
+by default. You provide the ingress, egress rules and object store.
 
-| Process | Placement | Scale when |
+| Connection | Protocol and destination | Traffic |
 | --- | --- | --- |
-| `agentd service gateway --install` | Behind TLS termination or with its own TLS listener | HTTP requests or open SSE connections saturate the gateway |
-| `agentd service shard` | Stable identity and a dedicated disk per replica | Add a cell when session memory or write traffic exceeds a cell's capacity |
-| `agentd service executor` | Private workers with approved outbound access | Ready turns queue while slots are busy |
-| `agentd service fsd` | Optional separate file service reachable from authorized sandboxes | File transfer traffic competes with session requests |
+| Application → ingress → gateway | HTTPS 443, then HTTP 7700 | JSON requests and server-sent events |
+| Gateway → shard | HTTP 7000 | Look up session ownership, query state and propose writes |
+| Executor → shard | HTTP 7000 | [Pull turns](../src/cluster/remote.rs) and submit results |
+| Shard → gateway | HTTP 7700 | Forward usage events and request spend allowances |
+| Shard ↔ shard in the same cell | [Raft over HTTP](../src/cluster/network.rs) 7001 | Votes, log replication and snapshots |
+| Gateway, shard and executor → object store | S3 over HTTPS 443 | Shared history, files and recovery data |
+| Executor → external services | HTTPS 443 in this example | Model calls and remote tools |
 
-Keep inter-node traffic private. Only expose the gateway and explicitly
-authorized file access. An object store carries history and restore points.
-It cannot cast a Raft vote.
+Keep ports 7000 and 7001 private. Port 7000 on an executor pod is a
+separate listener used for health checks. TLS at the ingress protects the
+client connection. Use network policies to restrict traffic between pods.
+
+### Scale by workload
+
+| Scaling group | Deployment control | What changes |
+| --- | --- | --- |
+| Gateway Deployment | `ha.gateway.replicas` | Add pods for more HTTP requests and open streams. |
+| Executor StatefulSet | `ha.executor.replicas` and `ha.executor.slots` | Two pods with 64 slots each offer 128 concurrent slots. Model quotas can still limit throughput. |
+| Shard StatefulSet | `ha.shard.nodes` | Choose the voter count at deployment. A three-voter cell tolerates one lost voter. Five tolerate two. |
+
+### Scale session capacity
+
+The diagram below shows an **extended topology** with a second cell.
+The chart configures only shard 0. Adding shard 1 requires a separate
+Raft group, its own volumes and an updated topology. The directory on
+shard 0 tracks which cell owns each session. Redistribute sessions to
+use the new capacity.
+
+[![Two rows of voters across three zones with one disk per voter. Zone B is down. Voters A1 and C1 retain quorum in shard 0, and A2 and C2 retain quorum in shard 1.](assets/physical-zones.svg)](assets/physical-zones.svg)
+
+Each column is a failure zone. Each row votes independently. Configure
+pod placement and volume provisioning across zones to obtain this layout.
+The chart does not enforce it. The object store cannot cast a vote.
+
+The [file service](fsd.md) normally runs in the gateway. A dedicated
+`agentd service fsd` listener can isolate file transfers from API traffic.
 
 ## Walk through a failure
 

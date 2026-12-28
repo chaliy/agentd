@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 608" width="560" height="608" role="img" aria-labelledby="title desc">
+<title id="title">One development host, one agentd process</title>
+<desc id="desc">A local client calls the gateway on port 7700. The gateway and executor call one shard over private loopback HTTP. The executor contacts the provider over HTTPS. One volume holds all local data.</desc>
+<style>
+  svg { --ink:#162944; --muted:#455c75; --line:#536d8a; --border:#9bacc0; --bg:#fff; --panel:#f3f7fc; --blue:#1c528d; --blueFill:#e0eeff; --green:#116a57; --greenFill:#dcf5ed; --red:#a63d37; --redFill:#fff0ee }
+  @media(prefers-color-scheme:dark){svg { --ink:#eef5ff; --muted:#c2d1e1; --line:#a4bed7; --border:#637991; --bg:#0e1827; --panel:#14243a; --blue:#96c9ff; --blueFill:#19385b; --green:#83e2cb; --greenFill:#103c37; --red:#ffafa8; --redFill:#482527 }}
+  text { font:17px Arial,sans-serif; text-anchor:middle; fill:var(--muted) }
+  .title { font-size:20px; font-weight:700; fill:var(--ink) }
+  .head { font-size:16px; font-weight:700; letter-spacing:1px; text-anchor:start; fill:var(--muted) }
+  .label { font-weight:600; fill:var(--ink) }
+  rect { fill:var(--bg); stroke:var(--border); stroke-width:1.5 }
+  .boundary { fill:var(--panel); stroke:var(--border); stroke-dasharray:7 5 }
+  .pool { fill:var(--blueFill); stroke:var(--blue) }
+  .disk { fill:var(--greenFill); stroke:var(--green) }
+  .lost { fill:var(--redFill); stroke:var(--red); stroke-dasharray:5 4 }
+  .ok { fill:var(--green); font-weight:bold }
+  .fail { fill:var(--red); font-weight:bold }
+  .wire { fill:none; stroke:var(--line); stroke-width:2; stroke-linejoin:round; marker-end:url(#tip) }
+</style>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="var(--line)"/></marker></defs>
+<rect x="1" y="1" width="558" height="606" rx="14"/>
+<path class="boundary" stroke-width="1.5" d="M14 14 H296 V126 H546 V594 H14 Z"/>
+<text x="31" y="41" class="head">DEVELOPMENT HOST</text>
+<rect x="30" y="58" width="218" height="56" rx="9"/>
+<text x="139" y="92" class="title">App or CLI</text>
+<rect x="311" y="58" width="219" height="56" rx="9"/>
+<text x="420.5" y="92" class="title">Remote provider</text>
+<rect x="29" y="180" width="502" height="298" rx="9"/>
+<text x="57" y="209" class="head">ONE PROCESS  /  agentd serve --dev</text>
+<rect x="47" y="232" width="204" height="68" rx="9" class="pool"/>
+<text x="149" y="263" class="title">Gateway</text>
+<text x="149" y="286">API + file routes</text>
+<rect x="308" y="232" width="204" height="68" rx="9" class="pool"/>
+<text x="410" y="263" class="title">Executor</text>
+<text x="410" y="286">Turn slots</text>
+<path class="wire" d="M136 114 V170 H38 V266 H46"/>
+<text x="201" y="138" class="label">HTTP :7700</text>
+<text x="201" y="160">JSON / SSE</text>
+<path class="wire" d="M420 232 V115"/>
+<text x="372" y="155" class="label">HTTPS</text>
+<rect x="47" y="388" width="465" height="68" rx="9" class="pool"/>
+<text x="279.5" y="419" class="title">Shard 0   ·   one voter</text>
+<text x="279.5" y="442">Private loopback port in internal.addr</text>
+<path class="wire" d="M136 300 V387"/>
+<path class="wire" d="M420 300 V387"/>
+<text x="211" y="336" class="label">HTTP</text>
+<text x="211" y="358">Propose</text>
+<text x="349" y="336" class="label">HTTP</text>
+<text x="349" y="358">Pull turns</text>
+<path class="wire" d="M280 456 V519"/>
+<text x="352" y="504" class="label">File I/O</text>
+<rect x="30" y="520" width="500" height="58" rx="9" class="disk"/>
+<text x="280" y="546" class="title">Local volume   ·   --data</text>
+<text x="280" y="569">node/    ·    store/    ·    dp.key</text>
+</svg>

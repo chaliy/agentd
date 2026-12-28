@@ -393,3 +393,13 @@
   background: #70ead0;
   color: #0b1629;
 }
+
+/* Physical layouts link to their full-size originals for narrow screens. */
+.docs-content img[src^="/docs-assets/physical-"] {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  height: auto;
+  margin: 1.5rem auto;
+  cursor: zoom-in;
+}

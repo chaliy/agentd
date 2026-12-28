@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 806" width="560" height="806" role="img" aria-labelledby="title desc">
+<title id="title">Kubernetes HA chart with one three-voter shard</title>
+<desc id="desc">An external ingress terminates TLS. Two gateway pods and two executor pods contact the shard on HTTP port 7000. Voters replicate over HTTP port 7001 and each has an independent volume. An external S3 store holds shared history.</desc>
+<style>
+  svg { --ink:#162944; --muted:#455c75; --line:#536d8a; --border:#9bacc0; --bg:#fff; --panel:#f3f7fc; --blue:#1c528d; --blueFill:#e0eeff; --green:#116a57; --greenFill:#dcf5ed; --red:#a63d37; --redFill:#fff0ee }
+  @media(prefers-color-scheme:dark){svg { --ink:#eef5ff; --muted:#c2d1e1; --line:#a4bed7; --border:#637991; --bg:#0e1827; --panel:#14243a; --blue:#96c9ff; --blueFill:#19385b; --green:#83e2cb; --greenFill:#103c37; --red:#ffafa8; --redFill:#482527 }}
+  text { font:17px Arial,sans-serif; text-anchor:middle; fill:var(--muted) }
+  .title { font-size:20px; font-weight:700; fill:var(--ink) }
+  .head { font-size:16px; font-weight:700; letter-spacing:1px; text-anchor:start; fill:var(--muted) }
+  .label { font-weight:600; fill:var(--ink) }
+  rect { fill:var(--bg); stroke:var(--border); stroke-width:1.5 }
+  .boundary { fill:var(--panel); stroke:var(--border); stroke-dasharray:7 5 }
+  .pool { fill:var(--blueFill); stroke:var(--blue) }
+  .disk { fill:var(--greenFill); stroke:var(--green) }
+  .lost { fill:var(--redFill); stroke:var(--red); stroke-dasharray:5 4 }
+  .ok { fill:var(--green); font-weight:bold }
+  .fail { fill:var(--red); font-weight:bold }
+  .wire { fill:none; stroke:var(--line); stroke-width:2; stroke-linejoin:round; marker-end:url(#tip) }
+</style>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="var(--line)"/></marker></defs>
+<rect x="1" y="1" width="558" height="804" rx="14"/>
+<rect x="18" y="16" width="247" height="66" rx="9"/>
+<text x="141.5" y="46" class="title">App → TLS ingress</text>
+<text x="141.5" y="69">HTTPS :443  ·  SSE</text>
+<rect x="295" y="16" width="247" height="66" rx="9"/>
+<text x="418.5" y="46" class="title">Models + tools</text>
+<text x="418.5" y="69">External services</text>
+<rect x="12" y="145" width="536" height="535" rx="9" class="boundary"/>
+<text x="118" y="174" class="head">PRIVATE KUBERNETES NETWORK</text>
+<path class="wire" d="M76 82 V201"/>
+<text x="166" y="119" class="label">HTTP :7700</text>
+<path class="wire" d="M484 202 V83"/>
+<text x="406" y="119" class="label">HTTPS :443</text>
+<rect x="27" y="202" width="245" height="151" rx="9" class="pool"/>
+<text x="149" y="231" class="title">Gateways × 2</text>
+<text x="149" y="255">Deployment</text>
+<rect x="38" y="271" width="108" height="46" rx="9"/>
+<text x="92" y="300" class="title">API 1</text>
+<rect x="152" y="271" width="108" height="46" rx="9"/>
+<text x="206" y="300" class="title">API 2</text>
+<text x="149" y="342">Scale HTTP + SSE</text>
+<rect x="288" y="202" width="245" height="151" rx="9" class="pool"/>
+<text x="410" y="231" class="title">Executors × 2</text>
+<text x="410" y="255">StatefulSet</text>
+<rect x="299" y="271" width="108" height="46" rx="9"/>
+<text x="353" y="300" class="title">64 slots</text>
+<rect x="413" y="271" width="108" height="46" rx="9"/>
+<text x="467" y="300" class="title">64 slots</text>
+<text x="410" y="342">Scale concurrent turns</text>
+<path class="wire" d="M50 353 V436"/>
+<path class="wire" d="M495 353 V436"/>
+<text x="147" y="386" class="label">HTTP :7000</text>
+<text x="147" y="409">Route requests</text>
+<text x="400" y="386" class="label">HTTP :7000</text>
+<text x="400" y="409">Pull turns</text>
+<rect x="27" y="437" width="506" height="221" rx="9"/>
+<text x="280" y="466" class="title">Shard 0   ·   StatefulSet   ·   2 of 3 votes</text>
+<text x="280" y="492">Raft replication over HTTP :7001</text>
+<rect x="41" y="510" width="136" height="52" rx="9" class="pool"/>
+<text x="109" y="542" class="title">Follower</text>
+<path class="wire" d="M109 562 v24"/>
+<rect x="41" y="587" width="136" height="48" rx="9" class="disk"/>
+<text x="109" y="617" class="title">PVC 1</text>
+<rect x="212" y="510" width="136" height="52" rx="9" class="pool"/>
+<text x="280" y="542" class="title">Leader</text>
+<path class="wire" d="M280 562 v24"/>
+<rect x="212" y="587" width="136" height="48" rx="9" class="disk"/>
+<text x="280" y="617" class="title">PVC 2</text>
+<rect x="383" y="510" width="136" height="52" rx="9" class="pool"/>
+<text x="451" y="542" class="title">Follower</text>
+<path class="wire" d="M451 562 v24"/>
+<rect x="383" y="587" width="136" height="48" rx="9" class="disk"/>
+<text x="451" y="617" class="title">PVC 3</text>
+<path class="wire" d="M209 536 H180"/>
+<path class="wire" d="M351 536 H380"/>
+<path class="wire" d="M280 658 V720"/>
+<text x="384" y="707" class="label">S3 over HTTPS</text>
+<rect x="45" y="721" width="470" height="68" rx="9" class="disk"/>
+<text x="280" y="752" class="title">Shared object store</text>
+<text x="280" y="775">History, blobs and recovery points</text>
+<path class="wire" d="M27 309 H19 V755 H44"/>
+<path class="wire" d="M533 309 H541 V755 H516"/>
+</svg>

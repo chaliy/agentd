@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 456" width="560" height="456" role="img" aria-labelledby="title desc">
+<title id="title">Two independent shards across three failure zones</title>
+<desc id="desc">Zone B is offline. A1 and C1 retain quorum for shard 0. A2 and C2 separately retain quorum for shard 1. Each voter has its own persistent volume.</desc>
+<style>
+  svg { --ink:#162944; --muted:#455c75; --line:#536d8a; --border:#9bacc0; --bg:#fff; --panel:#f3f7fc; --blue:#1c528d; --blueFill:#e0eeff; --green:#116a57; --greenFill:#dcf5ed; --red:#a63d37; --redFill:#fff0ee }
+  @media(prefers-color-scheme:dark){svg { --ink:#eef5ff; --muted:#c2d1e1; --line:#a4bed7; --border:#637991; --bg:#0e1827; --panel:#14243a; --blue:#96c9ff; --blueFill:#19385b; --green:#83e2cb; --greenFill:#103c37; --red:#ffafa8; --redFill:#482527 }}
+  text { font:17px Arial,sans-serif; text-anchor:middle; fill:var(--muted) }
+  .title { font-size:20px; font-weight:700; fill:var(--ink) }
+  .head { font-size:16px; font-weight:700; letter-spacing:1px; text-anchor:start; fill:var(--muted) }
+  .label { font-weight:600; fill:var(--ink) }
+  rect { fill:var(--bg); stroke:var(--border); stroke-width:1.5 }
+  .boundary { fill:var(--panel); stroke:var(--border); stroke-dasharray:7 5 }
+  .pool { fill:var(--blueFill); stroke:var(--blue) }
+  .disk { fill:var(--greenFill); stroke:var(--green) }
+  .lost { fill:var(--redFill); stroke:var(--red); stroke-dasharray:5 4 }
+  .ok { fill:var(--green); font-weight:bold }
+  .fail { fill:var(--red); font-weight:bold }
+  .wire { fill:none; stroke:var(--line); stroke-width:2; stroke-linejoin:round; marker-end:url(#tip) }
+</style>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="var(--line)"/></marker></defs>
+<rect x="1" y="1" width="558" height="454" rx="14"/>
+<text x="21" y="34" class="head">EXAMPLE PLACEMENT  /  TWO SHARDS</text>
+<rect x="14" y="54" width="172" height="344" rx="9" class="boundary"/>
+<text x="100" y="85" class="title">Zone A</text>
+<text x="100" y="109" class="ok">Available</text>
+<rect x="28" y="126" width="144" height="66" rx="9" class="pool"/>
+<text x="100" y="156" class="title">A1</text>
+<text x="100" y="179">Shard 0</text>
+<rect x="28" y="200" width="144" height="40" rx="9" class="disk"/>
+<text x="100" y="226" class="title">Disk A1</text>
+<rect x="28" y="267" width="144" height="66" rx="9" class="pool"/>
+<text x="100" y="297" class="title">A2</text>
+<text x="100" y="320">Shard 1</text>
+<rect x="28" y="341" width="144" height="40" rx="9" class="disk"/>
+<text x="100" y="367" class="title">Disk A2</text>
+<rect x="194" y="54" width="172" height="344" rx="9" class="lost"/>
+<text x="280" y="85" class="title">Zone B</text>
+<text x="280" y="109" class="fail">Offline</text>
+<rect x="208" y="126" width="144" height="66" rx="9" class="lost"/>
+<text x="280" y="156" class="title">B1</text>
+<text x="280" y="179">Shard 0</text>
+<rect x="208" y="200" width="144" height="40" rx="9" class="lost"/>
+<text x="280" y="226" class="title">Disk B1</text>
+<rect x="208" y="267" width="144" height="66" rx="9" class="lost"/>
+<text x="280" y="297" class="title">B2</text>
+<text x="280" y="320">Shard 1</text>
+<rect x="208" y="341" width="144" height="40" rx="9" class="lost"/>
+<text x="280" y="367" class="title">Disk B2</text>
+<rect x="374" y="54" width="172" height="344" rx="9" class="boundary"/>
+<text x="460" y="85" class="title">Zone C</text>
+<text x="460" y="109" class="ok">Available</text>
+<rect x="388" y="126" width="144" height="66" rx="9" class="pool"/>
+<text x="460" y="156" class="title">C1</text>
+<text x="460" y="179">Shard 0</text>
+<rect x="388" y="200" width="144" height="40" rx="9" class="disk"/>
+<text x="460" y="226" class="title">Disk C1</text>
+<rect x="388" y="267" width="144" height="66" rx="9" class="pool"/>
+<text x="460" y="297" class="title">C2</text>
+<text x="460" y="320">Shard 1</text>
+<rect x="388" y="341" width="144" height="40" rx="9" class="disk"/>
+<text x="460" y="367" class="title">Disk C2</text>
+<text x="280" y="432" class="label">A1 + C1 commit shard 0     ·     A2 + C2 commit shard 1</text>
+</svg>
