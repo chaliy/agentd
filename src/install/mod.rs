@@ -77,7 +77,9 @@ use crate::group::{GroupOp, GroupView};
 use crate::state::{Command, Response};
 
 mod namespaces;
+pub(crate) mod problem;
 use namespaces::*;
+use problem::Problem;
 
 type ApiError = (StatusCode, String);
 
@@ -126,9 +128,24 @@ pub struct Install {
     pub store: Option<crate::store::Store>,
     /// Who may call the API (`install_auth.rs`).
     pub auth: crate::install_auth::Auth,
+    /// Builds a pushed definition as this process would run it, where the
+    /// install and its executor are one process ([`Self::set_agent_check`]).
+    agent_check: std::sync::OnceLock<AgentCheck>,
 }
 
+/// Whether a definition builds into an agent here, or why not.
+pub(crate) type AgentCheck = Box<dyn Fn(&Value) -> Result<(), String> + Send + Sync>;
+
 impl Install {
+    /// Refuse at push what no turn could run, such as an unknown capability.
+    ///
+    /// Decision: only `serve` sets it. An HA gateway may be a release ahead
+    /// of or behind its nodes and does not know their services, so there the
+    /// node that creates the session stays the judge.
+    pub(crate) fn set_agent_check(&self, check: AgentCheck) {
+        let _ = self.agent_check.set(check);
+    }
+
     pub fn new(
         id: &str,
         dp_key: seal::Key,
@@ -141,6 +158,7 @@ impl Install {
             enabled: Mutex::default(),
             store,
             auth,
+            agent_check: Default::default(),
         })
     }
 
@@ -512,22 +530,32 @@ async fn push_agent(
     ns: &str,
     agent: &str,
     body: Value,
-) -> Result<Json<Value>, ApiError> {
-    if !valid_name(agent) {
-        return Err((
+) -> Result<Json<Value>, Problem> {
+    let invalid = |detail: String| {
+        Problem::new(
             StatusCode::BAD_REQUEST,
-            format!("{agent:?} is not an agent id"),
-        ));
+            "invalid_agent",
+            detail,
+            "Fix the definition and push it again. Fields: https://everruns.com/docs/reference/agent-package/",
+        )
+    };
+    if !valid_name(agent) {
+        return Err(invalid(format!(
+            "{agent:?} is not an agent id: letters, digits, `-`, `_`, `.`, at most 128"
+        )));
     }
     let org = namespace_id(ns)?;
     let (package, catalog) = agent_body(body)?;
     // A malformed definition is refused at push, not at its first turn.
-    crate::host::package(&package).map_err(|e| (StatusCode::BAD_REQUEST, format!("agent: {e}")))?;
+    crate::host::package(&package).map_err(|e| invalid(format!("agent: {e}")))?;
     let card: Option<crate::dp::AgentCard> = catalog
         .map(serde_json::from_value)
         .transpose()
-        .map_err(|e| (StatusCode::BAD_REQUEST, format!("catalog: {e}")))?;
+        .map_err(|e| invalid(format!("catalog: {e}")))?;
     let install = pushing(gateway, caller).await?;
+    if let Some(check) = install.agent_check.get() {
+        check(&package).map_err(|e| invalid(format!("agent: {e}")))?;
+    }
     let current = gateway.agent_revision(&org, agent).await.ok();
     if current
         .as_ref()
@@ -605,7 +633,7 @@ async fn put_agent(
     caller: Option<axum::Extension<Caller>>,
     Path((ns, agent)): Path<(String, String)>,
     Json(body): Json<Value>,
-) -> Result<Json<Value>, ApiError> {
+) -> Result<Json<Value>, Problem> {
     push_agent(&gateway, &caller, &ns, &agent, body).await
 }
 
@@ -636,7 +664,7 @@ async fn default_put_agent(
     caller: Option<axum::Extension<Caller>>,
     Path(agent): Path<String>,
     Json(body): Json<Value>,
-) -> Result<Json<Value>, ApiError> {
+) -> Result<Json<Value>, Problem> {
     push_agent(&gateway, &caller, INSTALL, &agent, body).await
 }
 

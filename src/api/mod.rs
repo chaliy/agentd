@@ -1099,6 +1099,17 @@ pub enum ShardReply {
     },
 }
 
+impl ShardReply {
+    /// Why the shard refused, in words a caller can act on
+    /// ([`Response::refusal`]).
+    pub(crate) fn refusal(&self) -> String {
+        match self {
+            Self::Refused { reason } => reason.clone(),
+            other => format!("the shard answered {other:?}"),
+        }
+    }
+}
+
 pub(crate) fn reply_of(error: impl std::fmt::Display) -> ShardReply {
     let text = error.to_string();
     if let Some(at) = text.find(crate::hosting::MOVED) {

@@ -89,8 +89,7 @@ pub(crate) async fn apply(
                 gateway.forget(session);
             }
             Some(Response::Frozen) if Instant::now() < deadline => {}
-            Some(Response::Rejected { reason }) => return Err((StatusCode::CONFLICT, reason)),
-            Some(other) => return Err((StatusCode::CONFLICT, format!("{other:?}"))),
+            Some(other) => return Err((StatusCode::CONFLICT, other.refusal())),
         }
         tokio::time::sleep(Duration::from_millis(100)).await;
     }

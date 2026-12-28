@@ -1,5 +1,9 @@
 # agentd knowledge history
 
+## 2026-12-28
+
+- Gave public API refusals [stable codes and actionable reasons](protocols/http.md).
+
 ## 2026-12-27
 
 - Widened the [agentd skill](foundations/upstream.md) from setup to task guides and linked it from the CLI help.

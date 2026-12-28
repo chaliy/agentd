@@ -1,5 +1,7 @@
 """Synchronous agentd SDK for default-namespace sessions."""
+import io
 import json
+from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -9,6 +11,27 @@ class _NoRedirect(HTTPRedirectHandler):
 
     def redirect_request(self, *args):
         return None
+
+
+class AgentdError(HTTPError):
+    """A refused request, with the server's stable `problem_code`, `detail` and `hint`.
+
+    `code` stays the HTTP status, as in `HTTPError`.
+    """
+
+    def __init__(self, error):
+        text = error.read().decode(errors="replace")
+        try:
+            problem = json.loads(text)
+        except ValueError:
+            problem = {}
+        if not isinstance(problem, dict):
+            problem = {}
+        self.detail = problem.get("detail") or text.strip() or error.reason
+        self.problem_code = problem.get("code")
+        self.hint = problem.get("hint")
+        message = f"{self.detail} ({self.hint})" if self.hint else self.detail
+        super().__init__(error.url, error.code, message, error.headers, io.BytesIO(text.encode()))
 
 
 def segment(value):
@@ -34,9 +57,12 @@ class Client:
         )
         if self.key:
             request.add_header("authorization", f"Bearer {self.key}")
-        with self._http.open(request, timeout=timeout) as response:
-            text = response.read().decode()
-            return response.status, json.loads(text) if text else None
+        try:
+            with self._http.open(request, timeout=timeout) as response:
+                text = response.read().decode()
+                return response.status, json.loads(text) if text else None
+        except HTTPError as error:
+            raise AgentdError(error) from None
 
     def push(self, definition):
         return self.call("PUT", "/v1/agents/" + segment(definition["name"]), definition)

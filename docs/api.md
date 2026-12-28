@@ -12,8 +12,25 @@ The HTTP API served by `agentd serve` (or `agentd gateway --install`). See the
 [Production & HA](production.md) for auth, TLS, and namespaces.
 
 Outside local `serve --dev`, every route except `/health` requires credentials: an API key or JWKS bearer
-token in `Authorization: Bearer <...>`, or an mTLS client certificate. Errors
-return an HTTP status code with a plain-text reason.
+token in `Authorization: Bearer <...>`, or an mTLS client certificate.
+
+A refused request returns an HTTP status and a problem document
+(`application/problem+json`):
+
+```json
+{
+  "title": "Bad Request",
+  "status": 400,
+  "code": "invalid_agent",
+  "detail": "unknown capability `web_fetchh`; `agentd capabilities` lists the ones this version has",
+  "hint": "..."
+}
+```
+
+Branch on `code` and show `detail` to people. `hint` says what to do next, when
+`agentd` knows. Most codes follow the status: `invalid_request`, `unauthorized`,
+`forbidden`, `not_found`, `conflict`, `too_large`, `overloaded`, `unavailable`,
+`internal`. New codes may be added.
 
 A JWKS token with the `admin` scope is a controller and may call everything. A
 token without it is a **namespace token**: its `org` claim names one namespace
@@ -119,7 +136,7 @@ helper models, web search).
 | `POST /v1/sessions` | The same; in the default namespace unless the body names `"namespace"`. |
 | `GET /v1/sessions?label=k=v&limit=n` | List sessions of every namespace. Each carries its `namespace`. |
 | `GET /v1/sessions/{session}` | Get session details. |
-| `POST /v1/sessions/{session}/messages` | Send `{"text": "..."}`. `?wait=true` blocks until the turn finishes and returns its status and output. A turn blocked by policy returns `status: "failed"` with its reason. In a closed namespace the message is kept and its turn starts when the namespace opens again. |
+| `POST /v1/sessions/{session}/messages` | Send `{"text": "..."}`. `?wait=true` blocks until the turn finishes and returns its status and output. A failed turn has `error` and, when known, a stable `error_code` such as `provider_misconfigured`. A turn blocked by policy returns `status: "failed"` with its reason. In a closed namespace the message is kept and its turn starts when the namespace opens again. |
 | `GET /v1/sessions/{session}/messages` | List messages in the session. |
 | `GET /v1/sessions/{session}/events` | List session events (`?since_id=` to resume). |
 | `GET /v1/sessions/{session}/sse` | Stream session events as Server-Sent Events. |

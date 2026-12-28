@@ -484,7 +484,7 @@ async fn retire_shard(
             gateway.refresh_registry().await;
             Ok(Json(json!({ "shard": shard, "retired": true })))
         }
-        other => Err((StatusCode::CONFLICT, format!("{other:?}"))),
+        other => Err((StatusCode::CONFLICT, other.refusal())),
     }
 }
 

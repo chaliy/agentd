@@ -53,7 +53,7 @@ pub(crate) fn requested(raw: Option<&str>) -> Option<Duration> {
 #[derive(Debug, PartialEq)]
 enum Ended {
     Completed,
-    Failed(String),
+    Failed { error: String, code: Option<String> },
 }
 
 /// What the events read so far say about the message's turn.
@@ -96,28 +96,26 @@ impl Follow {
             }
             self.ended = match event.event_type.as_str() {
                 everruns_core::TURN_COMPLETED => Some(Ended::Completed),
-                everruns_core::TURN_FAILED => Some(Ended::Failed(error(event, "turn failed"))),
-                everruns_core::TURN_CANCELLED => {
-                    Some(Ended::Failed(error(event, "turn cancelled")))
-                }
-                everruns_core::TURN_SEALED => Some(Ended::Failed(error(event, "turn sealed"))),
+                everruns_core::TURN_FAILED => Some(failed(event, "turn failed")),
+                everruns_core::TURN_CANCELLED => Some(failed(event, "turn cancelled")),
+                everruns_core::TURN_SEALED => Some(failed(event, "turn sealed")),
                 _ => None,
             };
         }
     }
 }
 
-/// A failed turn's detail, as the control plane reads it.
-fn error(event: &Event, otherwise: &str) -> String {
-    serde_json::to_value(&event.data)
-        .ok()
-        .and_then(|data| {
-            data["error"]
-                .as_str()
-                .or_else(|| data["reason"].as_str())
-                .map(str::to_owned)
-        })
-        .unwrap_or_else(|| otherwise.to_owned())
+/// A failed turn's detail, as the control plane reads it, with the code a
+/// client branches on. Both are what the event already discloses.
+fn failed(event: &Event, otherwise: &str) -> Ended {
+    let data = serde_json::to_value(&event.data).unwrap_or_default();
+    let text = |field: &str| data[field].as_str().map(str::to_owned);
+    Ended::Failed {
+        error: text("error")
+            .or_else(|| text("reason"))
+            .unwrap_or_else(|| otherwise.to_owned()),
+        code: text("error_code"),
+    }
 }
 
 /// Follow `session` until the turn that carries `message` ends or the
@@ -155,22 +153,27 @@ pub(crate) async fn answer(
         }
         tokio::time::sleep(POLL.min(deadline.saturating_duration_since(Instant::now()))).await;
     }
-    let (code, status, error) = match follow.ended {
-        Some(Ended::Completed) => (StatusCode::OK, "completed", None),
+    let mut failure = None;
+    let (code, status) = match follow.ended {
+        Some(Ended::Completed) => (StatusCode::OK, "completed"),
         // The control plane answers a failed turn with no messages.
-        Some(Ended::Failed(error)) => {
+        Some(Ended::Failed { error, code }) => {
             follow.after.clear();
-            (StatusCode::OK, "failed", Some(error))
+            failure = Some((error, code));
+            (StatusCode::OK, "failed")
         }
-        None => (StatusCode::ACCEPTED, "timeout", None),
+        None => (StatusCode::ACCEPTED, "timeout"),
     };
     let mut body = json!({
         "status": status,
         "message": follow.sent.unwrap_or(accepted),
         "messages": follow.after,
     });
-    if let Some(error) = error {
+    if let Some((error, code)) = failure {
         body["error"] = json!(error);
+        if let Some(code) = code {
+            body["error_code"] = json!(code);
+        }
     }
     (code, Json(body)).into_response()
 }
@@ -201,7 +204,13 @@ mod tests {
             ..Default::default()
         };
         follow.read(message, &[event]);
-        assert_eq!(follow.ended, Some(Ended::Failed("budget".into())));
+        assert_eq!(
+            follow.ended,
+            Some(Ended::Failed {
+                error: "budget".into(),
+                code: None
+            })
+        );
     }
 
     #[test]

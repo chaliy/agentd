@@ -19,6 +19,12 @@ the [OpenAPI document](../../openapi.json) aligned with the standalone routes
 it describes. The [upstream session fixture](../../tests/fixtures/session-routes.json)
 tracks a different surface and cannot substitute for that contract.
 
+A refusal is a [problem document](../../src/install/problem.rs) with a stable
+`code` and a `detail` people can act on. Only the public listeners shape it.
+Fleet links and hosted controllers keep reading the plain reason, so handlers
+answer plain text and one layer wraps it. A reason must never disclose more
+than the [disclosure rules](../security/threat-model.md) allow.
+
 A successful HTTP exchange can carry a failed turn. Check the terminal status
 and retain the session ID across application restarts. A timeout leaves the
 outcome unknown. Read history before issuing another request. For turns that

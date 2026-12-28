@@ -237,7 +237,7 @@ async fn config(
         Response::Value { value } => serde_json::from_value(value)
             .map(Json)
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string())),
-        other => Err((StatusCode::CONFLICT, format!("{other:?}"))),
+        other => Err((StatusCode::CONFLICT, other.refusal())),
     }
 }
 
@@ -687,7 +687,7 @@ async fn admin(node: &Node, org: String, command: AdminCommand) -> Result<Comman
     match gateway.propose(directory, &command).await? {
         Response::Value { value } => serde_json::from_value(value)
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string())),
-        other => Err((StatusCode::CONFLICT, format!("{other:?}"))),
+        other => Err((StatusCode::CONFLICT, other.refusal())),
     }
 }
 

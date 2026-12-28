@@ -39,6 +39,7 @@ for provider setup. `call(method, path, body=None, timeout=60)` supports other
 JSON endpoints. Use HTTPS outside loopback. Keep the key on the server.
 
 A failed turn can return HTTP 200. Inspect the status. HTTP errors raise
-`urllib.error.HTTPError`. A timeout does not cancel a turn. Check history
+`AgentdError`, a `urllib.error.HTTPError` with the server's `detail`,
+`problem_code` and `hint`. A timeout does not cancel a turn. Check history
 before retrying. For client tools use the asynchronous message/event exchange
 in [examples/client.py](../../examples/client.py) instead of waiting on send.
