@@ -3,6 +3,10 @@
 Your app creates a session for each conversation, stores its ID and sends
 messages to it over HTTP. This page uses curl 7.82 or later, jq and Python.
 
+Use a [source build](install.md) for this guide. Provider management and
+the answer's top-level `text` field are newer than 0.1.2. For the released
+binary or image, see the [matching API contract](api.md).
+
 ## 1. Connect
 
 ```bash
