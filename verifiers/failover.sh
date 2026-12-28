@@ -10,6 +10,7 @@ cleanup() {
   if [[ -n ${forward:-} ]]; then kill "$forward" 2>/dev/null || true; fi
   if $owned; then
     kubectl get pods -o wide || true
+    kubectl get events --field-selector type=Warning | tail -15 || true
     kind delete cluster --name "$cluster"
   fi
   rm -rf "$tmp"
@@ -27,11 +28,15 @@ password=$(openssl rand -hex 24)
 kubectl create secret generic storage --from-literal=AWS_ACCESS_KEY_ID=agentdtest \
   --from-literal=AWS_SECRET_ACCESS_KEY="$password" --from-literal=AWS_REGION=us-east-1 \
   --from-literal=AWS_ENDPOINT=http://store:9000 --from-literal=AWS_ALLOW_HTTP=true
-kubectl run store --image=minio/minio:RELEASE.2025-09-07T16-13-09Z \
-  --env=MINIO_ROOT_USER=agentdtest --env=MINIO_ROOT_PASSWORD="$password" \
-  --command -- sh -ec 'mkdir -p /data/testbucket && exec minio server /data'
+kubectl run store --image=rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620 \
+  --env=RUSTFS_ACCESS_KEY=agentdtest --env=RUSTFS_SECRET_KEY="$password"
 kubectl expose pod store --port=9000
 kubectl wait --for=condition=Ready pod/store --timeout=180s
+kubectl exec store -- sh -ec '
+  curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://localhost:9000/health/ready
+  curl -fsS --aws-sigv4 aws:amz:us-east-1:s3 -u "$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY" \
+    -X PUT http://localhost:9000/testbucket
+'
 kubectl create secret generic seal --from-literal=dp-key="$(openssl rand -base64 32)" \
   --from-literal=link-token="$(openssl rand -hex 32)"
 key=$(openssl rand -hex 24)
