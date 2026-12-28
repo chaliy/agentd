@@ -133,7 +133,7 @@ async function renderDiagrams(): Promise<void> {
     securityLevel: "strict",
     suppressErrorRendering: true,
     theme: "base",
-    look: "neo",
+    look: "classic",
     themeVariables: themeVariables(theme),
     themeCSS: semanticThemeCss(theme),
     fontFamily: getComputedStyle(document.documentElement)
@@ -142,8 +142,9 @@ async function renderDiagrams(): Promise<void> {
     flowchart: {
       curve: "rounded",
       diagramPadding: 12,
-      nodeSpacing: 28,
-      rankSpacing: 44,
+      padding: 9,
+      nodeSpacing: 16,
+      rankSpacing: 32,
     },
     sequence: {
       actorMargin: 24,

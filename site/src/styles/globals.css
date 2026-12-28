@@ -458,14 +458,18 @@ pre.astro-code .line:first-child {
 .nb-mermaid-canvas .actor {
 	font-weight: 500;
 }
+.nb-mermaid-canvas .edgeLabel p,
 .nb-mermaid-canvas .nodeLabel p {
 	margin: 0;
 	white-space: inherit;
 }
 
+.nb-mermaid-canvas .edgeLabel p {
+	white-space: nowrap;
+}
 @media (max-width: 640px) {
 	.nb-mermaid-canvas {
-		padding: 1rem;
+		padding: 1rem 0;
 	}
 }
 

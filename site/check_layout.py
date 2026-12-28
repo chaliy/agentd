@@ -27,6 +27,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
         page = browser.new_page(permissions=["clipboard-read", "clipboard-write"])
         page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/") else r.abort())
         for width in (320, 375, 1280):
+            page.emulate_media(color_scheme="dark" if width == 375 else "light")
             page.set_viewport_size({"width": width, "height": 820})
             for path in pages:
                 route = "/" + path.relative_to(root).as_posix().removesuffix("index.html")
@@ -34,8 +35,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
                 page.evaluate("document.fonts.ready")
                 title = page.locator("h1")
                 assert title.count() == 1 and title.is_visible() and title.inner_text().strip(), route
+                if route == "/physical/":
+                    diagrams = page.locator("[data-mermaid-diagram]")
+                    assert diagrams.count() == 3
+                    for diagram in diagrams.all():
+                        svg = diagram.locator("[data-mermaid-canvas] svg")
+                        svg.wait_for(state="visible")
+                        assert svg.locator("title").first.text_content()
+                        assert diagram.locator("pre").is_hidden()
                 overflow = page.evaluate("""() => [
-                    document.documentElement, ...document.querySelectorAll('pre, pre code, pre .line, .nb-table-scroll')
+                    document.documentElement, ...document.querySelectorAll('pre, pre code, pre .line, .nb-table-scroll, .nb-mermaid-canvas')
                 ].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1)
                   .map(el => [el.tagName, el.clientWidth, el.scrollWidth, el.innerText.slice(0, 60)])""")
                 if overflow:

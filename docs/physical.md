@@ -7,14 +7,18 @@ capacity and which failures a deployment can tolerate.
 
 ## One machine
 
-```text
-Application ── HTTP / SSE ──▶ 127.0.0.1:7700
-                              agentd serve
-                              ├─ gateway and file API
-                              ├─ executor ───────────▶ provider / MCP service
-                              └─ one cell
-                                 ├─ local log and snapshots
-                                 └─ file store or remote object storage
+One `agentd serve` process handles requests, runs turns and stores session
+state. In development, the application connects to `127.0.0.1:7700`.
+
+```mermaid
+flowchart TB
+    accTitle: Standalone agentd on one machine
+    accDescr: The application connects to the gateway. A single shard holds the session and the executor calls models and tools. The shard keeps a local log and archives history in a file or object store.
+    app([Application]):::external -->|HTTP / SSE| api
+    api["Gateway<br/>+ file API"]:::process --> shard[Single shard]:::runtime
+    shard <-->|Turns| worker[Executor]:::runtime
+    shard --> store[("Local log<br/>+ archive")]:::state
+    worker --> model([Models + tools]):::external
 ```
 
 With `agentd serve --dev --data ./agentd-data`, the gateway is the public
@@ -33,20 +37,22 @@ The [single-node startup code](../src/install/single_node.rs) and
 
 ## A replicated deployment
 
-```text
-                        application
-                             │ HTTPS
-                       load balancer
-                         │       │
-                      gateway  gateway
-                         │       │
-      private network ───┴───────┴───────────────┐
-          │                    │                  │
-    cell 0 + directory       cell 1          executor pool
-    A1    B1    C1         A2   B2   C2           │
-    │     │     │          │    │    │            └─▶ models and tools
-    └─────┴─────┴──────────┴────┴────┘
-                  shared object store
+This deployment has two cells. Each spans three zones and can lose one
+replica. Adding executors lets more turns run at once without changing
+which cell owns a session.
+
+```mermaid
+flowchart TB
+    accTitle: Two replicated cells behind a pair of gateways
+    accDescr: A load balancer distributes HTTPS requests to two gateways. On the private network each cell has one voter in each of three zones. The cells share object storage. Executors pull turns and call models and tools.
+    app([Application]):::external -->|HTTPS| lb[Load balancer]:::runtime
+    lb --> g1[Gateway 1]:::process
+    lb --> g2[Gateway 2]:::process
+    g1 & g2 --- net[Private network]:::artifact
+    net --- cells["Cell 0 + directory<br/>A1 · B1 · C1<br/><br/>Cell 1<br/>A2 · B2 · C2"]:::runtime
+    net --- pool[Executors]:::runtime
+    cells --> store[(Shared object store)]:::state
+    pool --> tools([Models + tools]):::external
 ```
 
 Here A, B and C are independent failure zones. Each node has its own persistent
@@ -67,10 +73,25 @@ It cannot cast a Raft vote.
 
 ## Walk through a failure
 
-If zone B disappears, each cell still has two voters. A cell that lost its
-leader must elect another, so clients can see a brief interruption. If both
-B and C disappear, the remaining node cannot commit alone. Preserve its disk
-and consult the [recovery procedure](operations.md) before attempting a restore.
+Suppose B1 leads cell 0 when zone B goes offline. A1 and C1 can still
+reach each other. Together they have the two votes needed to elect a leader
+and commit new writes. In this example A1 wins the election.
+
+```mermaid
+flowchart TB
+    accTitle: How cell 0 recovers after losing its leader
+    accDescr: B1 fails. A1 and C1 elect A1. Writes resume with two voters. When B1 returns it catches up as a follower.
+    loss["Zone B offline<br/>Leader B1 lost"]:::external
+    loss -->|Timeout| vote["A1 and C1 vote for A1"]:::runtime
+    vote -->|2 of 3 votes| leader["A1 becomes leader"]:::process
+    leader --> writes["Writes resume"]:::state
+    writes -.->|B1 returns| rejoin["B1 rejoins as a follower"]:::runtime
+```
+
+Clients may see a brief interruption during the election. Cell 1 elects a new
+leader only if it lost its own leader. If zones B and C both disappear, the
+remaining replica in each cell cannot commit alone. Preserve the surviving
+disks and consult the [recovery procedure](operations.md) before attempting a restore.
 
 The recovery point depends on the last shipped data and any surviving replica.
 A model or tool may have performed an external action immediately before the
