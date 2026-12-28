@@ -193,13 +193,13 @@ The routes, all under `/v1/fsd/` and all except the client download requiring
 
 ## Running fsd
 
-`agentd serve` and install gateways (`agentd gateway --install`) serve
+`agentd serve` and install gateways (`agentd service gateway --install`) serve
 `/v1/fsd/` in process, which suits one-pod installs. A larger install can run
 it on its own, so a burst of file traffic can use up fsd's memory without
 taking session routing down with it:
 
 ```bash
-agentd fsd --topology /etc/agentd/topology.json \
+agentd service fsd --topology /etc/agentd/topology.json \
   --store s3://my-bucket/agentd --listen 0.0.0.0:7200
 ```
 

@@ -125,6 +125,6 @@ revision they already use.
 For a checked-in example on current builds clone `chaliy/agentd` and run
 `agentd validate examples/bike-shop` followed by `agentd push examples/bike-shop`.
 It uses OpenRouter. The collection under `examples/packages` includes
-bundled files and skills. Check access with `agentd client doctor --json`.
+bundled files and skills. Check access with `agentd doctor --json`.
 Select an existing environment profile with `--profile NAME` and a tenant
 with `--namespace NAME`. Do not start a new local server for a remote profile.

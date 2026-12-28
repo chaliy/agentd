@@ -26,37 +26,58 @@ const SKILL_HELP: &str =
   https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md";
 
 /// The root help's commands, in the order a new user needs them.
-pub(super) const GROUPS: [(&str, &[&str]); 6] = [
+pub(super) const GROUPS: [(&str, &[&str]); 5] = [
+    ("Getting started", &["serve", "init", "push", "run", "chat"]),
     (
-        "Client",
-        &["status", "doctor", "init", "push", "run", "chat"],
-    ),
-    ("Agents", &["agents", "validate", "diff", "capabilities"]),
-    ("Sessions", &["sessions", "watch", "history", "spending"]),
-    ("Models", &["providers", "secrets", "models"]),
-    ("Help", &["guide"]),
-    (
-        "Server",
+        "Resources",
         &[
-            "serve",
-            "inspect",
-            "controller",
-            "k8s",
-            "node",
-            "executor",
-            "gateway",
-            "fsd",
-            "restore",
-            "restore-org",
-            "store-check",
-            "backup",
-            "rotate-key",
-            "restore-local",
-            "repack",
-            "usage",
+            "agents",
+            "sessions",
+            "providers",
+            "models",
+            "secrets",
+            "validate",
+            "diff",
+            "capabilities",
         ],
     ),
+    (
+        "Observability",
+        &["status", "doctor", "logs", "watch", "usage", "inspect"],
+    ),
+    ("Operations", &["service", "admin", "k8s"]),
+    ("Help", &["guide"]),
 ];
+
+const SERVICES: &[&str] = &["gateway", "shard", "executor", "fsd"];
+const ADMIN: &[&str] = &[
+    "backup",
+    "restore-local",
+    "restore",
+    "restore-org",
+    "controller",
+    "store-check",
+    "repack",
+    "resources",
+];
+
+/// Reuse the derived definitions so old charts and scripts parse the same
+/// flags as the new commands. Only the grouped spellings appear in help.
+fn group(
+    root: &clap::Command,
+    name: &'static str,
+    about: &'static str,
+    actions: &[&str],
+) -> clap::Command {
+    let mut group = clap::Command::new(name)
+        .about(about)
+        .subcommand_required(true)
+        .arg_required_else_help(true);
+    for sub in actions.iter().filter_map(|name| root.find_subcommand(name)) {
+        group = group.subcommand(sub.clone().hide(false));
+    }
+    group
+}
 
 #[derive(Parser)]
 #[command(name = "agentd", version, after_help = SKILL_HELP)]
@@ -105,46 +126,17 @@ pub(super) struct Cli {
 
 impl Cli {
     /// The command line with its grouped help. Clap lists subcommands in one
-    /// flat block, which buries the five that matter most users.
+    /// flat block, which buries the commands most people use first.
     pub fn grouped() -> clap::Command {
-        let mut command = Self::command();
-        // Both explicit surfaces reuse the same argument definitions. Existing
-        // direct invocations (including Helm entry points) stay compatible.
-        for (name, about) in [
-            ("client", "Work with agents on a running server"),
-            ("server", "Start or administer a server"),
-        ] {
-            let mut group = clap::Command::new(name)
-                .about(about)
-                .subcommand_required(true)
-                .arg_required_else_help(true);
-            for (title, names) in GROUPS {
-                if (title == "Server") == (name == "server") {
-                    for mut action in names
-                        .iter()
-                        .filter_map(|sub| command.find_subcommand(sub))
-                        .cloned()
-                    {
-                        if action.get_name() == "serve" {
-                            action = action.visible_alias("start");
-                        }
-                        if action.get_name() == "spending" {
-                            action = action.visible_alias("usage");
-                        }
-                        group = group.subcommand(action);
-                    }
-                }
-            }
-            command = command.subcommand(group);
-        }
+        let root = Self::command();
+        let service = group(&root, "service", "Run one distributed service", SERVICES);
+        let keys = group(&root, "keys", "Manage server API keys", &["rotate"]);
+        let admin = group(&root, "admin", "Administer an installation", ADMIN).subcommand(keys);
+        let command = root.subcommand(service).subcommand(admin);
         let header = *command.get_styles().get_header();
         let literal = *command.get_styles().get_literal();
-        let mut list = String::from("Use agentd client --help for client commands only.\n\n");
+        let mut list = String::new();
         for (title, names) in GROUPS {
-            if title == "Server" {
-                list.push_str(&format!("{header}Server:{header:#}\n  {literal}serve{literal:#}         Start a server\n  {literal}server{literal:#}        Server and cluster administration (agentd server --help)\n"));
-                continue;
-            }
             list.push_str(&format!("{header}{title}:{header:#}\n"));
             for name in names {
                 let about = command
@@ -168,10 +160,11 @@ impl Cli {
         T: Into<std::ffi::OsString> + Clone,
     {
         let matches = Self::grouped().get_matches_from(args);
-        let selected = matches
-            .subcommand_matches("server")
-            .or_else(|| matches.subcommand_matches("client"))
-            .unwrap_or(&matches);
+        let selected = match matches.subcommand() {
+            Some(("admin", admin)) => admin.subcommand_matches("keys").unwrap_or(admin),
+            Some(("service", service)) => service,
+            _ => &matches,
+        };
         let mut cli = Self::from_arg_matches(selected).unwrap_or_else(|error| error.exit());
         if cli.json {
             cli.output = Output::Json;
@@ -183,7 +176,8 @@ impl Cli {
 #[derive(Subcommand)]
 pub(super) enum Mode {
     /// Read one page of model usage, with a cursor for the next page
-    Spending {
+    #[command(name = "usage", alias = "spending")]
+    UsageRecords {
         /// Cursor from the previous page
         #[arg(long)]
         after: Option<String>,
@@ -207,7 +201,8 @@ pub(super) enum Mode {
         #[command(subcommand)]
         command: Models,
     },
-    /// Run one node of a cluster's shard
+    /// Run one replica of a shard
+    #[command(name = "shard", alias = "node", hide = true)]
     Node {
         /// The cluster's topology file
         #[arg(long, env = "AGENTD_TOPOLOGY", value_name = "FILE")]
@@ -322,6 +317,7 @@ pub(super) enum Mode {
         install: bool,
     },
     /// Run turns for every shard of a cluster
+    #[command(hide = true)]
     Executor {
         /// The cluster's topology file
         #[arg(long, env = "AGENTD_TOPOLOGY", value_name = "FILE")]
@@ -376,6 +372,7 @@ pub(super) enum Mode {
     },
     // `serve` and install gateways run it in process.
     /// Serve session files to sandboxes that mount them
+    #[command(hide = true)]
     Fsd {
         /// The cluster's topology file
         #[arg(long, env = "AGENTD_TOPOLOGY", value_name = "FILE")]
@@ -391,6 +388,7 @@ pub(super) enum Mode {
     ///
     /// Use it after a shard lost most of its nodes, or to go back to a moment
     /// before a bad release. Stop the shard's nodes first.
+    #[command(hide = true)]
     Restore {
         /// Recover a stopped single-node install: its agentd data directory
         /// (the `agentd` directory inside `--data` for an all-in-one server)
@@ -431,6 +429,7 @@ pub(super) enum Mode {
         dry_run: bool,
     },
     /// Take one organization's sessions back to a moment, on a running cluster
+    #[command(hide = true)]
     RestoreOrg {
         /// The cluster's topology file
         #[arg(long, env = "AGENTD_TOPOLOGY", value_name = "FILE")]
@@ -466,6 +465,7 @@ pub(super) enum Mode {
         what: Inspect,
     },
     /// Stage a new secret from stdin under an existing API key ID. Restart after changes
+    #[command(name = "rotate", alias = "rotate-key", hide = true)]
     RotateKey {
         /// Private file passed to serve --api-keys-file
         #[arg(long)]
@@ -477,6 +477,7 @@ pub(super) enum Mode {
         retire_old: bool,
     },
     /// Copy stopped local data to a new directory, including the local encryption key
+    #[command(hide = true)]
     Backup {
         /// Stopped server's data directory
         #[arg(long)]
@@ -485,6 +486,7 @@ pub(super) enum Mode {
         destination: PathBuf,
     },
     /// Restore an offline backup to a new local data directory
+    #[command(hide = true)]
     RestoreLocal {
         /// Directory created by backup
         source: PathBuf,
@@ -493,11 +495,13 @@ pub(super) enum Mode {
         data: PathBuf,
     },
     /// Print this container's CPU and memory as JSON
-    Usage,
+    #[command(name = "resources", hide = true)]
+    Resources,
     /// Check that an object store behaves the way a cluster needs
     ///
     /// Works under a scratch prefix and deletes it after. Prints JSON, and
     /// fails when any check does.
+    #[command(hide = true)]
     StoreCheck {
         /// The object store to check
         #[arg(long, env = "AGENTD_STORE", value_name = "URL")]
@@ -506,6 +510,7 @@ pub(super) enum Mode {
     /// Join small old objects in the object store into larger ones
     ///
     /// Safe beside a running cluster and safe to run again. Prints JSON.
+    #[command(hide = true)]
     Repack {
         /// Object store shared by the whole cluster
         #[arg(long, env = "AGENTD_STORE", value_name = "URL")]
@@ -519,6 +524,7 @@ pub(super) enum Mode {
         delete_originals: bool,
     },
     /// Run a stateless API gateway in front of a cluster
+    #[command(hide = true)]
     Gateway {
         /// The cluster's topology file
         #[arg(long, env = "AGENTD_TOPOLOGY", value_name = "FILE")]
@@ -588,6 +594,7 @@ pub(super) enum Mode {
     },
     /// Hand the server over to another controller, or recover it
     #[command(subcommand)]
+    #[command(hide = true)]
     Controller(super::controller::Controller),
     /// Create or update agents on a server
     ///
@@ -727,7 +734,8 @@ pub(super) enum Mode {
         connection: Connection,
     },
     /// Print a session's messages, without calling a model
-    History {
+    #[command(name = "logs", alias = "history")]
+    Logs {
         /// Session ID
         session: String,
         #[command(flatten)]

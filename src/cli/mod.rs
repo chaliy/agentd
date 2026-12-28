@@ -464,7 +464,7 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
         } => rotation::rotate(&file, &id, retire_old, output),
         Mode::Backup { data, destination } => snapshot::snapshot(&data, &destination, output),
         Mode::RestoreLocal { source, data } => snapshot::snapshot(&source, &data, output),
-        Mode::Usage => {
+        Mode::Resources => {
             println!("{}", serde_json::to_string(&crate::container::read())?);
             Ok(())
         }
@@ -605,7 +605,7 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
             connection,
             command,
         } => manage::agents(command, &connection, output).await,
-        Mode::Spending { connection, after } => {
+        Mode::UsageRecords { connection, after } => {
             let mut query = url::form_urlencoded::Serializer::new(String::new());
             query.append_pair("type", "Usage").append_pair("wait", "0");
             if let Some(cursor) = after {
@@ -681,7 +681,7 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
             };
             watch::watch(&session, options, &connection, output).await
         }
-        Mode::History {
+        Mode::Logs {
             session,
             connection,
         } => run_chat::history(&session, &connection, output).await,

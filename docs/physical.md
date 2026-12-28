@@ -56,10 +56,10 @@ continues using the same session ID after a move.
 
 | Process | Placement | Scale when |
 | --- | --- | --- |
-| `agentd gateway --install` | Behind TLS termination or with its own TLS listener | HTTP requests or open SSE connections saturate the gateway |
-| `agentd node` | Stable identity and a dedicated disk per replica | Add a cell when session memory or write traffic exceeds a cell's capacity |
-| `agentd executor` | Private workers with approved outbound access | Ready turns queue while slots are busy |
-| `agentd fsd` | Optional separate file service reachable from authorized sandboxes | File transfer traffic competes with session requests |
+| `agentd service gateway --install` | Behind TLS termination or with its own TLS listener | HTTP requests or open SSE connections saturate the gateway |
+| `agentd service shard` | Stable identity and a dedicated disk per replica | Add a cell when session memory or write traffic exceeds a cell's capacity |
+| `agentd service executor` | Private workers with approved outbound access | Ready turns queue while slots are busy |
+| `agentd service fsd` | Optional separate file service reachable from authorized sandboxes | File transfer traffic competes with session requests |
 
 Keep inter-node traffic private. Only expose the gateway and explicitly
 authorized file access. An object store carries history and restore points.

@@ -104,7 +104,7 @@ What `agentd` does **not** promise:
 - **Verify a new object store before relying on it:**
 
   ```bash
-  docker compose run --rm --no-deps agentd store-check
+  docker compose run --rm --no-deps agentd admin store-check
   ```
 
   `store-check` exercises the exact object-store semantics restores rely on
@@ -270,7 +270,7 @@ keys and object store first. Here the data directory is `/data` and the
 backups are in S3.
 
 ```sh
-agentd restore --single-node-data /data \
+agentd admin restore --single-node-data /data \
   --store s3://my-bucket/agentd --dry-run
 ```
 
@@ -284,7 +284,7 @@ directory so nothing it received is lost, alongside empty directories for all
 three nodes:
 
 ```bash
-agentd restore --shard 0 --survivor /mnt/survivor-data \
+agentd admin restore --shard 0 --survivor /mnt/survivor-data \
   --node 1=/data/1 --node 2=/data/2 --node 3=/data/3 --dry-run
 ```
 
@@ -297,14 +297,14 @@ use another survivor or restore from the object store alone.
 RFC 3339 timestamp. Everything after that moment is discarded from the shard:
 
 ```bash
-agentd restore --shard 0 --at 2026-11-22T14:00:00Z --node 1=/data --dry-run
+agentd admin restore --shard 0 --at 2026-11-22T14:00:00Z --node 1=/data --dry-run
 ```
 
 **One namespace only**, on a running data plane, leaving all other
 namespaces untouched:
 
 ```bash
-agentd restore-org --org NAMESPACE --at 2026-11-22T14:00:00Z
+agentd admin restore-org --org NAMESPACE --at 2026-11-22T14:00:00Z
 ```
 
 In the standalone image the binary is `/usr/local/bin/agentd`. The HA chart sets `AGENTD_TOPOLOGY` and `AGENTD_STORE`, which restore commands also read.
@@ -325,8 +325,8 @@ on a trusted backup volume. The command holds the same exclusive lock as
 copy as production data. Back up external stores and keys separately.
 
 ```sh
-agentd server backup --data ./agentd-data /mnt/backups/agentd-before
-agentd server restore-local /mnt/backups/agentd-before --data ./rehearsal
+agentd admin backup --data ./agentd-data /mnt/backups/agentd-before
+agentd admin restore-local /mnt/backups/agentd-before --data ./rehearsal
 ```
 
 Use an isolated environment to check history before switching to restored
@@ -340,7 +340,7 @@ from your secret manager. Keep the existing caller ID so controller ownership
 stays unchanged. Here the caller ID is `app`.
 
 ```sh
-printf '%s' "$NEW_SECRET" | agentd server rotate-key --file keys/api-keys app
+printf '%s' "$NEW_SECRET" | agentd admin keys rotate --file keys/api-keys app
 ```
 
 Restart the server with that file. Switch clients to the new secret and
@@ -348,7 +348,7 @@ verify access. Keep the old key until every client has switched.
 
 ```sh
 AGENTD_API_KEY="$NEW_SECRET" agentd doctor
-printf '%s' "$NEW_SECRET" | agentd server rotate-key --file keys/api-keys app --retire-old
+printf '%s' "$NEW_SECRET" | agentd admin keys rotate --file keys/api-keys app --retire-old
 ```
 
 Restart again and confirm the old credential is refused. Remove any copies

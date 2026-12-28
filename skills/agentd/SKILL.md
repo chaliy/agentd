@@ -32,6 +32,16 @@ Read the guide for the task before acting. Skip the others.
 To compile a provider or a native Rust tool into the server, follow
 [the assistant example](https://github.com/chaliy/agentd/blob/main/examples/agentd-assistant/README.md).
 
+## Choose a command
+
+Use `agentd --help` to check the installed version’s commands. Run `agentd serve`
+for a standalone server. Call `agentd push`, `run`, `chat` and `doctor` directly.
+On current builds, `agentd service` starts individual roles (gateway, shard,
+executor or fsd). `agentd admin` handles maintenance. Check `agentd usage --help`
+before scripting it. Current builds report model usage and put CPU and
+memory under `agentd admin resources`. On 0.1.2 use `node` for a shard
+replica and omit the group prefix on existing operations.
+
 ## Concepts
 
 - **Agent**: a named definition with instructions, a model and tools.

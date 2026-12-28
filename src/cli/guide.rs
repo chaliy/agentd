@@ -121,6 +121,9 @@ mod tests {
             "references/agents.md",
             "## agentd push",
             "## agentd sessions send",
+            "## agentd service shard",
+            "## agentd admin keys rotate",
+            "## agentd logs",
             "--until-idle",
         ] {
             assert!(guide.contains(part), "{part} is missing");

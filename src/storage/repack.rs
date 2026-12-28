@@ -1,5 +1,5 @@
 //! `repack`: join small objects written before batching into larger ones
-//! (`agentd repack --store s3://... [--dry-run]`).
+//! (`agentd admin repack --store s3://... [--dry-run]`).
 //!
 //! Decisions (2026-12-22):
 //! - Two kinds, which were nearly all of the production store's objects: a

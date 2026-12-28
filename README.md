@@ -64,8 +64,9 @@ Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/ag
 ```
 
 For a checked-in agent, [run a package from Git](docs/quickstart.md#run-a-package-from-git).
-Use `agentd client --help` for application commands and `agentd server --help`
-for operations. `agentd doctor` checks access without generating a reply.
+On [current source builds](docs/cli.md), `agentd doctor` checks access without
+generating a reply. Use `agentd serve` for a standalone server, `agentd service`
+for distributed services and `agentd admin` for maintenance.
 
 ## Call it from your app
 

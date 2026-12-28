@@ -129,7 +129,7 @@ def verify_quickstart():
             chat = re.sub(r"session_[a-z0-9]+", session[0], CHAT)
             answer, _ = shell(f"echo {shlex.quote(FOLLOW_UP)} | {chat}", env, directory)
             require(SIMULATED in answer, answer)
-            history, _ = shell(f"agentd history {session[0]}", env, directory)
+            history, _ = shell(f"agentd logs {session[0]}", env, directory)
             require(QUESTION in history and FOLLOW_UP in history and history.count(SIMULATED) == 2, history)
     print("PASS quickstart, continued after a restart")
 

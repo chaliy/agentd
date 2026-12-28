@@ -54,7 +54,7 @@ the same reason.
 | Response | Meaning |
 | --- | --- |
 | `401` | The key is missing or wrong. Send only the secret, without the `app:` prefix |
-| `403` on a push | Another key pushed first and owns this install. Use that key, or see `agentd controller --help` |
+| `403` on a push | Another key pushed first and owns this install. Use that key, or see `agentd admin controller --help` |
 | `404` with `has no agent` | The agent is not in this namespace. Check `agentd agents list` and `AGENTD_URL` |
 | `400` with `invalid_agent` | The definition is invalid. `detail` says why. `agentd validate PATH` finds the same problems without a server |
 | `409` with `not waiting for an answer` | The turn already moved on. Read the events again |

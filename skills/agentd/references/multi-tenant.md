@@ -46,7 +46,7 @@ either path goes back to the wider key.
   the identity provider set in `AGENTD_JWKS_URL`, with an `org` claim naming the
   namespace and the `sessions:write` scope.
 - Only one identity may push. The first caller that pushes owns the install and
-  others get `403`. To hand it over, see `agentd controller --help`.
+  others get `403`. To hand it over, see `agentd admin controller --help`.
 
 ## Track usage and stop spending
 

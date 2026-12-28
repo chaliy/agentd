@@ -73,7 +73,12 @@ agent's exchange with a running daemon. Extend its coverage when changing
 that flow. Authenticate users and enforce [membership](../security/threat-model.md)
 before forwarding calls.
 
-The CLI separates [client and server commands](../../docs/cli.md). Profiles
+The [CLI](../../docs/cli.md) keeps daily commands at the root alongside
+`serve`. Group independently deployed processes under `service` and installation
+maintenance under `admin`. These groups organize help and confer no privileges.
+`usage` reads model records over HTTP. Local container statistics belong to
+`admin resources`. Older Helm charts still invoke the original role names,
+so retain those entry points and test them alongside the grouped names. Profiles
 supply their own credentials. A namespace selects agent, secret, provider
 and session collections. Check an existing session's tenant before using a
 controller key on an explicitly scoped command. This client check is only

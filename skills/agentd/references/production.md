@@ -35,7 +35,7 @@ every saved secret unreadable.
 | Needs | A persistent disk, S3 for backups | Three nodes, executors, gateways, S3 |
 
 Without object storage on another machine, a lost disk loses everything. Test a
-new bucket with `agentd store-check --store s3://my-bucket/agentd`. It writes
+new bucket with `agentd admin store-check --store s3://my-bucket/agentd`. It writes
 under a temporary prefix and cleans up.
 
 ## Kubernetes
@@ -78,7 +78,7 @@ with `--dry-run` first. The new data directory must not contain a `node/`
 folder, and it needs the original encryption key.
 
 ```sh
-agentd restore --single-node-data /data --store s3://my-bucket/agentd --dry-run
+agentd admin restore --single-node-data /data --store s3://my-bucket/agentd --dry-run
 ```
 
 Show the user the proposed recovery point before running it for real. Cluster,
@@ -96,10 +96,10 @@ at the vendor before revoking the old one. See the
 
 ## Local operator commands
 
-Check `agentd server --help` first. On current builds, stop a local-store
-server and use `agentd server backup --data DATA BACKUP` followed by
-`agentd server restore-local BACKUP --data NEW`. Keep both copies private
+Check `agentd admin --help` first. On current builds, stop a local-store
+server and use `agentd admin backup --data DATA BACKUP` followed by
+`agentd admin restore-local BACKUP --data NEW`. Keep both copies private
 and supply the same external key if configured. For key rotation pipe a new
-secret from a secret manager to `agentd server rotate-key --file FILE ID`.
+secret from a secret manager to `agentd admin keys rotate --file FILE ID`.
 Restart, verify the new credential with `agentd doctor`, then repeat with
 `--retire-old` and restart again. Never print a secret or pass it as a flag.

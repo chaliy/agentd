@@ -42,7 +42,7 @@ scope `sessions:write`. It can use that namespace's sessions and nothing else.
 Set `AGENTD_JWKS_URL` so agentd can check it.
 
 Only one identity may push agents and keys. The first that pushes owns the
-server, and others get 403. `agentd controller --help` explains how to hand it
+server, and others get 403. `agentd admin controller --help` explains how to hand it
 over.
 
 ## Track spending

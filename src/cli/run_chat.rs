@@ -460,7 +460,7 @@ pub async fn chat(
     }
 }
 
-/// `agentd history`: the saved conversation, without calling a model.
+/// `agentd logs`: the saved conversation, without calling a model.
 pub async fn history(session: &str, connection: &Connection, output: Output) -> Result<()> {
     let session = session_id(session)?;
     let client = Client::new(connection)?;

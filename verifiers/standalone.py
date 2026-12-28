@@ -179,7 +179,7 @@ def verify_rotation(binary):
         old, new = secrets.token_hex(24), secrets.token_hex(24)
         file.touch(mode=0o600)
         file.write_text("controller:" + old + "\n")
-        command = [binary, "server", "rotate-key", "--file", file, "controller"]
+        command = [binary, "admin", "keys", "rotate", "--file", file, "controller"]
         for retire in (False, True):
             result = subprocess.run(command + (["--retire-old"] if retire else []),
                                     input=new, text=True, capture_output=True, check=True)
@@ -239,7 +239,7 @@ def verify(directory, binary=BINARY):
             raise RuntimeError("no usage record on filtered stream")
         print("PASS usage stream")
         with tempfile.TemporaryDirectory() as temp:
-            refused = subprocess.run([binary, "server", "backup", "--data", directory,
+            refused = subprocess.run([binary, "admin", "backup", "--data", directory,
                                       Path(temp) / "copy"], capture_output=True)
             require(refused.returncode != 0 and b"already in use" in refused.stderr,
                     "live backup must respect the server lock")
@@ -247,9 +247,9 @@ def verify(directory, binary=BINARY):
     with tempfile.TemporaryDirectory() as destination:
         backup = Path(destination) / "backup"
         copy = Path(destination) / "restored"
-        subprocess.run([binary, "server", "backup", "--data", directory, backup], check=True)
-        subprocess.run([binary, "server", "restore-local", backup, "--data", copy], check=True)
-        require(subprocess.run([binary, "server", "restore-local", backup, "--data", copy],
+        subprocess.run([binary, "admin", "backup", "--data", directory, backup], check=True)
+        subprocess.run([binary, "admin", "restore-local", backup, "--data", copy], check=True)
+        require(subprocess.run([binary, "admin", "restore-local", backup, "--data", copy],
                                capture_output=True).returncode != 0, "restore overwrote data")
         with server(copy, binary) as restored:
             require("simulated LLM response" in json.dumps(restored(path + "/messages")),

@@ -12,27 +12,48 @@ export AGENTD_API_KEY=...
 
 `--url` and `--api-key` do the same for one command.
 
-## Choose a command group
+## Everyday commands
 
-In current source builds, `agentd server --help` lists server and cluster
-operations. `agentd client --help` lists the commands for an application
-developer. Short commands such as `agentd serve` and `agentd run` still work.
+Start a standalone server with `agentd serve --dev`. In a second terminal
+use the commands directly. These examples use a [current source build](install.md).
 
 ```bash
-agentd server start --dev
-# In another terminal
-agentd client status
-agentd client doctor --json
-agentd client sessions list
-agentd client sessions logs "$SESSION_ID"
-agentd client models list openai
-agentd client usage --json
+agentd status
+agentd doctor --json
+agentd sessions list
+agentd logs "$SESSION_ID"
+agentd models list openai
+agentd usage --json
 ```
 
-Status calls the public health endpoint. Doctor also checks access to agents
-and providers without sending a prompt. Client usage returns a page of model
-usage records and a cursor for `--after`. Server usage reports local container
-CPU and memory. `--json` is shorthand for `-o json`.
+`status` checks public health. `doctor` checks access to agents and providers
+without sending a prompt. Use a session ID from the list with `logs` to
+read saved messages or `watch` to follow events. `usage` returns a page of
+model usage records and a cursor for `--after`. `--json` means `-o json`.
+
+## Operations
+
+Use `agentd serve` on a single machine. For a [distributed installation](physical.md),
+each process runs one service. See its help for topology and storage flags.
+
+```bash
+agentd service gateway --help
+agentd service shard --help
+agentd service executor --help
+agentd service fsd --help
+```
+
+The gateway accepts HTTP requests. Each shard process runs one replica.
+Executors run turns. A separate file service is optional.
+
+Use `agentd admin --help` for backups, recovery, key rotation and controller
+ownership. `agentd admin resources` reports local CPU and memory.
+`agentd k8s` manages a Kubernetes installation.
+
+On 0.1.2, omit `service` and `admin` for existing operations, use `node`
+for a shard replica and `history` for saved messages. In that release
+`usage` reports container resources. Update monitoring scripts to call
+`admin resources` when upgrading.
 
 ## Named connections
 
@@ -61,14 +82,14 @@ ID. Enforce permissions with [scoped credentials](customers.md).
 | `agents list`, `show`, `delete` | Manage the agents on a server |
 | `run AGENT PROMPT` | Ask one thing in a new session |
 | `chat AGENT`, `chat --session ID` | Start or continue a conversation |
-| `history ID` | Print the saved messages |
+| `logs ID` | Print the saved messages |
 | `watch ID` | [Follow a session](#follow-a-session) |
 | `sessions list`, `send`, `cancel`, `delete` | [Manage sessions](sessions.md) |
 | `providers`, `secrets` | [Connect models](models.md) |
 | `capabilities` | List the built-in tools an agent can name |
 | `inspect shards`, `inspect session ID` | Look inside a running server |
 | `k8s` | [Run agentd on Kubernetes](kubernetes.md) |
-| `store-check`, `restore` | [Back up and restore](operations.md) |
+| `admin store-check`, `admin restore` | [Back up and restore](operations.md) |
 | `guide` | Print a complete guide for coding agents |
 
 ## Follow a session

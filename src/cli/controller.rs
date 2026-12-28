@@ -1,4 +1,4 @@
-//! `agentd controller`: who owns a server's agents. The rules are in
+//! `agentd admin controller`: who owns a server's agents. The rules are in
 //! `cluster/controller.rs`.
 
 use std::path::PathBuf;
@@ -52,7 +52,7 @@ pub enum Controller {
         /// The recorded owner. Anything else refuses the reset
         #[arg(long, value_name = "IDENTITY")]
         expected: String,
-        /// The current `revision`, from `agentd controller show`
+        /// The current `revision`, from `agentd admin controller show`
         #[arg(long, value_name = "N")]
         expected_revision: u64,
     },

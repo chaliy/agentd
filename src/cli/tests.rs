@@ -209,12 +209,12 @@ fn local_workflow_leads_command_help() {
     let help = Cli::grouped().render_help().to_string();
     let commands: Vec<_> = help
         .lines()
-        .skip_while(|line| *line != "Client:")
+        .skip_while(|line| *line != "Getting started:")
         .skip(1)
         .take(5)
         .filter_map(|line| line.split_whitespace().next())
         .collect();
-    assert_eq!(commands, ["status", "doctor", "init", "push", "run"]);
+    assert_eq!(commands, ["serve", "init", "push", "run", "chat"]);
 }
 
 #[test]
@@ -227,9 +227,9 @@ fn every_command_is_in_one_help_group() {
     let command = Cli::grouped();
     let mut commands: Vec<_> = command
         .get_subcommands()
+        .filter(|sub| !sub.is_hide_set())
         .map(|sub| sub.get_name())
         .collect();
-    grouped.extend(["client", "server"]);
     grouped.sort_unstable();
     commands.sort_unstable();
     assert_eq!(grouped, commands);
@@ -293,20 +293,82 @@ fn help_links_to_a_skill_that_exists() {
 }
 
 #[test]
-fn client_and_server_have_distinct_surfaces() {
-    for args in [["agentd", "server", "run"], ["agentd", "client", "serve"]] {
-        assert!(Cli::grouped().try_get_matches_from(args).is_err());
+fn everyday_commands_are_flat_and_operations_are_discoverable() {
+    let cli = Cli::grouped();
+    for name in ["client", "server", "internal"] {
+        assert!(cli.find_subcommand(name).is_none());
     }
-    let parsed = Cli::read([
-        "agentd",
-        "client",
-        "doctor",
-        "--json",
-        "--namespace",
-        "acme",
-    ]);
+    for (name, expected) in [
+        ("service", &["gateway", "shard", "executor", "fsd"][..]),
+        (
+            "admin",
+            &[
+                "backup",
+                "restore-local",
+                "restore",
+                "restore-org",
+                "controller",
+                "store-check",
+                "repack",
+                "resources",
+                "keys",
+            ][..],
+        ),
+    ] {
+        let group = cli.find_subcommand(name).unwrap();
+        let visible: Vec<_> = group
+            .get_subcommands()
+            .filter(|s| !s.is_hide_set())
+            .map(|s| s.get_name())
+            .collect();
+        assert_eq!(visible, expected);
+        assert!(
+            cli.clone()
+                .try_get_matches_from(["agentd", name, "run"])
+                .is_err()
+        );
+    }
+    let parsed = Cli::read(["agentd", "doctor", "--json", "--namespace", "acme"]);
     assert_eq!(parsed.output, super::output::Output::Json);
     assert!(
         matches!(parsed.command,Mode::Doctor{connection} if connection.namespace.as_deref()==Some("acme"))
     );
+    assert!(matches!(
+        Cli::read(["agentd", "usage"]).command,
+        Mode::UsageRecords { .. }
+    ));
+    assert!(matches!(
+        Cli::read(["agentd", "admin", "resources"]).command,
+        Mode::Resources
+    ));
+    let rotation = Cli::read([
+        "agentd", "--json", "admin", "keys", "rotate", "--file", "keys", "app",
+    ]);
+    assert_eq!(rotation.output, super::output::Output::Json);
+    assert!(matches!(rotation.command, Mode::RotateKey { .. }));
+}
+
+#[test]
+fn service_commands_and_old_chart_arguments_select_the_same_roles() {
+    for prefix in [vec!["service", "shard"], vec!["node"]] {
+        let args = ["agentd"].into_iter().chain(prefix).chain([
+            "--topology",
+            "cluster.json",
+            "--store",
+            "memory://",
+            "--shard",
+            "0",
+            "--data",
+            "/data",
+        ]);
+        assert!(matches!(Cli::read(args).command, Mode::Node { .. }));
+    }
+    for role in ["gateway", "executor", "fsd"] {
+        for path in [vec![role], vec!["service", role]] {
+            let help = Cli::grouped()
+                .try_get_matches_from(["agentd"].into_iter().chain(path).chain(["--help"]))
+                .unwrap_err();
+            assert_eq!(help.kind(), clap::error::ErrorKind::DisplayHelp);
+        }
+    }
 }
