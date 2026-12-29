@@ -30,6 +30,28 @@ Stop every member of the lost shard first: a [feed acknowledgement](../../src/st
 names no incarnation, so a late one could drop records the rebuilt shard never sent.
 Follow the [operator procedure](../../docs/operations.md).
 
+## Archive recovery
+
+The [restore reader](../../src/storage/restore_points.rs) streams the selected
+snapshot into shard state. The [transport](../../src/storage/archive_codec.rs)
+accepts plain copies and a single checksummed zstd frame with a bounded
+decoded length. Enforce both the frame checks and the inner snapshot
+protocol and seal. A failed or cancelled read must never return usable state.
+The compatibility byte API still buffers its result. Seeding stages the raw
+verified body on disk to preserve unknown fields and membership information.
+
+A listing cannot distinguish an absent final log range from an idle shard.
+Use [state_at_known_tip](../../src/storage/restore.rs) with the incarnation and
+last index of an independently confirmed shipment. Neither a prepared write
+nor the recovered listing can supply this evidence. A mismatched incarnation
+or shorter recovered log fails the check.
+
+The [local writer](../../src/storage/archive_write.rs) defaults to plain copies.
+For a Unix file store an embedder may select zstd per instance. Verify the
+staged bytes with the restore reader and publish the pack reference sidecar
+before linking the archive into place. Conflicts require matching readback.
+Keep checkpoint and rebuild formats, archive cadence and retention unchanged.
+
 ## Restored branches and feed history
 
 A restored session writes on a new history branch. Revisions from different

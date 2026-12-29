@@ -15,6 +15,7 @@ Use the [verifier commands](../../verifiers/README.md) to collect fresh evidence
 | Session commands or gateway | Route coverage and standalone run through restart |
 | Move, epoch or spend rules | [Seeded simulation](../../tests/protocol_simulation.rs) and bounded model with mutations |
 | Restore or feed custody rules | [Design models](../../verifiers/tla.sh) with negative controls and state tests |
+| Archive transport and retention | [Streaming faults](../../src/storage/restore_points/streaming_tests/faults.rs), [rebuild and seed](../../src/raft/sm/archive_transport_tests.rs), [tail loss](../../src/storage/restore/tail_tests.rs), [manifest paging](../../src/storage/replay_manifest/tests.rs) and [pack sweep](../../src/storage/packs/tests.rs) |
 | Raft persistence | [Raft simulation](../../tests/raft_simulation.rs) and read compatibility with [older data](../../tests/fixtures/protocol-v1/README.md) |
 
 The [75k verifier](../../verifiers/agents-75k/README.md) uses the pinned upstream

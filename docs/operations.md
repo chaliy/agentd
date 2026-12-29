@@ -264,6 +264,26 @@ before the rebuild are rejected.
 Stop the shard's nodes and executors first. Always inspect with `--dry-run`
 before writing.
 
+### Archive compatibility
+
+Current source builds stream archived snapshots into memory as shard state.
+During recovery, leave temporary disk space for the decoded snapshot and
+the new checkpoint. A small compressed file can expand substantially.
+
+The daemon continues to write plain snapshots. Rust embedders can opt into
+zstd archive copies on a local Unix file store with
+[`Store::with_archive_encoding(ArchiveEncoding::Zstd)`](../src/storage/archive_write.rs).
+Upgrade every reader before enabling this. Older binaries cannot read these
+copies, and disabling compression only changes future writes. Keep a
+compatible recovery binary. Local Raft checkpoints and retention stay unchanged.
+
+A listing alone cannot reveal a lost final log segment. If your application
+records successful shipments independently, use
+[`state_at_known_tip`](../src/storage/restore.rs) to check the recovered
+incarnation and minimum log index against that record.
+
+### Restore a server or shard
+
 **Single server.** Use the same data directory and store URL as the
 original `agentd serve` installation. Restore the original encryption
 keys and object store first. Here the data directory is `/data` and the

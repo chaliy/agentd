@@ -1,5 +1,9 @@
 # agentd knowledge history
 
+## 2026-12-29
+
+- Ported [verified archive recovery](execution/recovery.md), [typed replay manifests](execution/stored-objects.md) and [pack cleanup safeguards](security/threat-model.md) from Everruns through 697b30f3f. Kept compressed writes opt-in for embedders.
+
 ## 2026-12-28
 
 - Modeled [restored branches and feed history custody](execution/recovery.md) in TLA+ and recorded that a rebuild relies on stopped members.

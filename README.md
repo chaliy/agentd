@@ -106,6 +106,9 @@ tool calls may still have unknown outcomes after a failure. Read the
 [guarantees](docs/operations.md) and
 [production guide](docs/production.md) before deploying.
 
+Current source builds [stream archived snapshots during recovery](docs/operations.md#archive-compatibility).
+Existing installations keep writing plain archives without a migration.
+
 ## Resources
 
 - [75k verifier and results](verifiers/agents-75k/RESULTS.md) and the limits of

@@ -52,3 +52,13 @@ links and publish a private directory. Use trusted volumes and keep external
 sealing keys separately. [Key rotation](../../src/cli/rotation.rs) keeps the
 caller ID stable and reads a replacement from stdin. Retire older keys only
 after verifying the staged key. Both phases require a restart.
+
+## Archive boundaries
+
+[Pack cleanup](../../src/storage/packs.rs) compares the entire object key to
+the canonical key for its parsed identity before computing the first pack
+timestamp or deleting anything. Staging paths, nested keys and alternative
+numeric spellings cannot establish ownership. The [regression tests](../../src/storage/packs/tests.rs)
+exercise deletion and the legacy snapshot cutoff on both memory and file stores.
+Keep local archive directories private. Size temporary space for decoded copies
+and never rely on compression as an integrity check.

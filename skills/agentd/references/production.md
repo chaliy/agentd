@@ -71,6 +71,14 @@ Nodes and executors serve Prometheus metrics at `/metrics`. Start with these.
 | `agentd_shard_commit_stalled` | 1 for minutes |
 | `agentd_memory_oom_kills_total` | Any increase |
 
+## Archive checks
+
+The daemon writes plain copies. For a store populated by an embedder, check
+whether it wrote zstd archives. Use a reader with support for that format and
+allow temporary disk space for the decoded copy and target checkpoint.
+Do not promise a downgrade can read compressed archives or infer that the
+latest log is complete from the bucket listing alone.
+
 ## Restore
 
 Stop the nodes and executors, keep the damaged data directory, and always run

@@ -13,6 +13,21 @@ individual segments. Restoration and collection must respect surviving
 references even when another record in a pack expires. Apply the same
 [recovery rules](recovery.md) when reviewing [workspace files](../../src/session/files.rs).
 
+## Replay dependencies
+
+[Replay manifests](../../src/storage/replay_manifest.rs) collect typed pack IDs
+during command, shard state or log serialization. Reject opaque multipart
+data and exhausted budgets rather than returning an incomplete set. Pages
+are immutable and individually verified. The manifest binds the source bytes.
+A cursor reads one page per call and duplicates can occur across pages.
+
+The API does not register a garbage collection root or prove that a referenced
+object exists. Ordinary writers and cleanup do not depend on it. A change to
+retention would require complete coverage of all writers, including old
+formats, in-flight writes, restore pins and pending feed references.
+
+## Prompt tracing
+
 [Prompt parts](../../src/storage/prompt_parts.rs) support tracing a model
 request without repeating its full input in replicated events. The writer
 stores new parts in a [pack](../../src/storage/prompt_packs.rs) before
