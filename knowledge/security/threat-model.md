@@ -62,3 +62,10 @@ numeric spellings cannot establish ownership. The [regression tests](../../src/s
 exercise deletion and the legacy snapshot cutoff on both memory and file stores.
 Keep local archive directories private. Size temporary space for decoded copies
 and never rely on compression as an integrity check.
+
+[Legacy segment retirement](../../src/storage/restore_points.rs) uses the same
+complete-key rule. Both expiry and restore cleanup reconstruct the exact mark
+from the store prefix, hour, session and segment before acting on it. An
+unrecognized mark must leave live events and context intact without blocking
+expiry of unrelated canonical marks. [Retirement tests](../../src/storage/restore_points/retirement_tests.rs)
+exercise both paths with prefixed and unprefixed stores.
