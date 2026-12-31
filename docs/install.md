@@ -7,10 +7,15 @@ agentd is one binary. It is both the server and the command line client.
 For Apple Silicon and Linux (x86-64 or ARM64).
 
 ```sh
-brew tap everruns/agentd https://github.com/everruns/agentd.git
-brew install everruns/agentd/agentd
+brew tap everruns/tap
+brew install everruns/tap/agentd
 agentd --version
 ```
+
+If you installed from the old tap, run `brew update` first. Check
+`brew info agentd` for the source tap. If it still lists the old one, stop the
+server, back up the data directory, then run `brew uninstall agentd` and
+install from `everruns/tap` above. Start the server with the same data directory.
 
 Now run the [quickstart](quickstart.md).
 
@@ -65,7 +70,7 @@ Stop the server and copy its data directory, including `dp.key`. Then upgrade
 and start it again from the same folder.
 
 ```sh
-brew update && brew upgrade everruns/agentd/agentd
+brew update && brew upgrade everruns/tap/agentd
 ```
 
 With Docker, pull the new image, remove the container and run the command above

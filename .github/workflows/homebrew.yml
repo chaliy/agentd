@@ -3,7 +3,8 @@ on:
   push:
     branches: [main]
     paths:
-      - Formula/agentd.rb
+      - tap_migrations.json
+      - scripts/update-homebrew.py
       - .github/workflows/homebrew.yml
   workflow_dispatch:
 
@@ -17,7 +18,7 @@ jobs:
     steps:
       - name: Install from the public tap
         run: |
-          brew tap everruns/agentd https://github.com/everruns/agentd.git
-          brew install everruns/agentd/agentd
-          brew test everruns/agentd/agentd
+          brew tap everruns/tap
+          brew install everruns/tap/agentd
+          brew test everruns/tap/agentd
           agentd --version

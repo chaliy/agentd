@@ -27,7 +27,7 @@ to avoid replacing platform tags. Versions through 0.1.2 use the original
 `chaliy` registry paths. Keep SDK package names stable across the transfer.
 
 The [release workflow](../../.github/workflows/release.yml) builds the CLI from
-the locked workspace. Homebrew uses the native release archives. The Linux
+the locked workspace. The [Everruns tap](https://github.com/everruns/homebrew-tap) owns the Homebrew formula for the native archives. The Linux
 images package the same executables and store state in `/data`. The
 [image verifier](../../verifiers/image.sh) replaces the container and reads
 the original session from its volume. The [chart](../../charts/agentd/Chart.yaml) was extracted

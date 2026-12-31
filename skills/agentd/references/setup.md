@@ -25,8 +25,8 @@ Homebrew, then Docker.
 **Homebrew**, on Apple Silicon or Linux (x86-64 or ARM64)
 
 ```sh
-brew tap everruns/agentd https://github.com/everruns/agentd.git
-brew install everruns/agentd/agentd
+brew tap everruns/tap
+brew install everruns/tap/agentd
 ```
 
 **Docker, Compose, a release binary or a source build**: follow the
@@ -73,7 +73,7 @@ Then [verify the install](verify.md) and [push an agent](agents.md).
   seconds to finish. Start again with the same data directory or volume.
 - **Upgrade**: stop the server and back up the whole data directory, including
   `dp.key`. Without that key the saved secrets cannot be read. Then run
-  `brew update && brew upgrade everruns/agentd/agentd`, or replace the container
+  `brew update && brew upgrade everruns/tap/agentd`, or replace the container
   and keep its volume.
-- **Remove** the binary with `brew uninstall everruns/agentd/agentd`. Deleting
+- **Remove** the binary with `brew uninstall everruns/tap/agentd`. Deleting
   the data directory or volume erases every session, so ask first.

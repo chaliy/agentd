@@ -32,8 +32,8 @@ key. `--dev` is for your own machine: it accepts only local connections and asks
 for no password.
 
 ```sh
-brew tap everruns/agentd https://github.com/everruns/agentd.git
-brew install everruns/agentd/agentd
+brew tap everruns/tap
+brew install everruns/tap/agentd
 export OPENAI_API_KEY=sk-...
 agentd serve --dev
 ```
