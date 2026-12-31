@@ -36,6 +36,10 @@ use the same version without the Git tag's leading `v`. Check all roles with
 the [chart verifier](../../verifiers/chart.py) before publishing through
 the [chart workflow](../../.github/workflows/chart.yml).
 
+The [docs Worker](../../site/wrangler.jsonc) serves the guides, OpenAPI and SDK
+downloads at `agentd.everruns.com`. Preserve old deep links on the original
+hostname when changing [redirects](../../site/public/_redirects).
+
 ## When updating Everruns
 
 Use a single commit for every framework dependency in [Cargo.toml](../../Cargo.toml).

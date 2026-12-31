@@ -19,7 +19,7 @@ const mermaidCodeBlocks: HastPluginInput = {
 };
 
 const nimbusConfig = defineNimbusConfig({
-  site: "https://agentd.chaliy.name",
+  site: "https://agentd.everruns.com",
   title: "agentd",
   description: "Postgres for agents. Run agents over HTTP and keep conversations, files and execution history on your own server.",
   locale: "en",

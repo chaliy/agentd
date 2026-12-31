@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
-ORIGIN = "https://agentd.chaliy.name"
+ORIGIN = "https://agentd.everruns.com"
 ROOT = Path(__file__).resolve().parent / "dist"
 
 

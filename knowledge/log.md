@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- Moved the [documentation and download origin](foundations/upstream.md) to agentd.everruns.com.
+
 - Centralized [Homebrew distribution](foundations/upstream.md) in the Everruns tap.
 
 - Moved [standalone distribution](foundations/upstream.md) to Everruns and separated its registry paths from the platform releases.

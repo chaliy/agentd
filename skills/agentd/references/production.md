@@ -1,7 +1,7 @@
 # Run agentd in production
 
 Agree on the target with the user before changing a live system. Read the
-[production guide](https://agentd.chaliy.name/production/) for the version in
+[production guide](https://agentd.everruns.com/production/) for the version in
 use.
 
 ## Before going live
@@ -57,7 +57,7 @@ agentd k8s up --ha --store s3://my-bucket/agentd --store-secret agentd-store
 ```
 
 `agentd k8s uninstall` keeps volumes and keys. **`agentd k8s destroy` deletes
-them.** The [Kubernetes guide](https://agentd.chaliy.name/kubernetes/) covers
+them.** The [Kubernetes guide](https://agentd.everruns.com/kubernetes/) covers
 the secrets, storage and plain Helm.
 
 ## Monitor
@@ -91,7 +91,7 @@ agentd admin restore --single-node-data /data --store s3://my-bucket/agentd --dr
 
 Show the user the proposed recovery point before running it for real. Cluster,
 point-in-time and per-customer restores are in
-[Guarantees and operations](https://agentd.chaliy.name/operations/#restore).
+[Guarantees and operations](https://agentd.everruns.com/operations/#restore).
 
 ## Changes to a running installation
 
@@ -100,7 +100,7 @@ test environment. Keep the original directory untouched until cutover.
 For provider rotation, preserve the provider record and replace its
 referenced secret, check scoped overrides and confirm the new credential
 at the vendor before revoking the old one. See the
-[operations runbook](https://agentd.chaliy.name/operations/).
+[operations runbook](https://agentd.everruns.com/operations/).
 
 ## Local operator commands
 

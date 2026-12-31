@@ -101,7 +101,7 @@ agentd providers set-key openai --secret orders-key --agent orders
 ```
 
 These commands need a server newer than 0.1.2. The
-[API reference](https://agentd.chaliy.name/api/#providers) has the HTTP routes.
+[API reference](https://agentd.everruns.com/api/#providers) has the HTTP routes.
 
 On current source builds, `agentd providers check PROVIDER/MODEL` refreshes
 the vendor catalog without sending a prompt. A successful lookup does not

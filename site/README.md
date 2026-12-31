@@ -18,7 +18,7 @@ and Chromium or Chrome installed. It checks code wrapping across the site
 and copies the Compose example at three viewport sizes.
 
 Astro and Nimbus generate static files in `site/dist`. Serve that directory
-at the root of https://agentd.chaliy.name with directory indexes enabled.
+at the root of https://agentd.everruns.com with directory indexes enabled.
 The CI site job uploads the verified `agentd-site` archive. Extract it at the
 web root, preserving the directories.
 Building and checking the site requires no hosting credentials.
@@ -35,7 +35,7 @@ under its [MIT license](LICENSE).
 
 Choose one publisher for the `agentd-site` Worker. A successful build or
 Wrangler dry run alone does not publish the site. Compare
-`https://agentd.chaliy.name/revision.txt` with `git rev-parse origin/main`
+`https://agentd.everruns.com/revision.txt` with `git rev-parse origin/main`
 to identify the production build.
 
 ### GitHub Actions
@@ -43,9 +43,12 @@ to identify the production build.
 Use this path when the Worker has no active Git build trigger. In
 [Actions settings](https://github.com/everruns/agentd/settings/secrets/actions)
 set the repository variable `CLOUDFLARE_ACCOUNT_ID` for the account that owns
-`chaliy.name` and the repository secret `CLOUDFLARE_API_TOKEN`. Scope the token
-to that account with Workers Scripts edit and to the `chaliy.name` zone with
-Zone read and Workers Routes edit. Keep credentials out of the checkout.
+`everruns.com` and the repository secret `CLOUDFLARE_API_TOKEN`. Scope the token
+to that account with Workers Scripts edit and to both `everruns.com` and
+`chaliy.name` with Zone read and Workers Routes edit. Alternatively, configure
+`DOPPLER_TOKEN` for a config containing those two Cloudflare values. The
+publish step reads only those keys when no direct API token is configured.
+Keep credentials out of the checkout.
 
 Run [CI](https://github.com/everruns/agentd/actions/workflows/ci.yml) on
 `main` once after configuration. Later pushes to `main` publish the checked
@@ -56,10 +59,11 @@ to Cloudflare and records that fact in the job summary.
 ### Cloudflare Workers Builds
 
 The [Worker configuration](wrangler.jsonc) serves only the files in `dist/`
-at `agentd.chaliy.name`. Cloudflare handles directory indexes, the static
-404 page, DNS and TLS. The agentd daemon runs separately.
+at `agentd.everruns.com`. Cloudflare handles directory indexes, the static
+404 page, DNS and TLS. Keep the original `agentd.chaliy.name` binding for
+[permanent redirects](public/_redirects) to the same paths on the new host. The agentd daemon runs separately.
 
-In the Cloudflare account that manages the active `chaliy.name` zone,
+In the Cloudflare account that manages the active `everruns.com` zone,
 open Workers & Pages and import the Git repository as a Worker.
 Give the Cloudflare Workers and Pages GitHub app access to `everruns/agentd`.
 

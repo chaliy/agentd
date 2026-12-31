@@ -7,14 +7,14 @@ shows how to authorize each read and write.
 
 These downloads track the main branch. Use a current source build for
 provider management. For reproducible builds save the packages and
-[checksums](https://agentd.chaliy.name/sdk/SHA256SUMS) together.
+[checksums](https://agentd.everruns.com/sdk/SHA256SUMS) together.
 
 ## Python
 
 [Source and example ↗](../sdk/python/README.md) · Python 3.10 or later
 
 ```sh
-python3 -m pip install https://agentd.chaliy.name/sdk/chaliy_agentd-0.2.0-py3-none-any.whl
+python3 -m pip install https://agentd.everruns.com/sdk/chaliy_agentd-0.2.0-py3-none-any.whl
 ```
 
 The distribution is called `chaliy-agentd`. Use a fresh virtual environment
@@ -43,7 +43,7 @@ with closing(client.events(sid)) as events:
 [Runnable example ↗](../sdk/typescript/session.mjs) · Node 22 or later
 
 ```sh
-npm install https://agentd.chaliy.name/sdk/chaliy-agentd-0.1.0.tgz
+npm install https://agentd.everruns.com/sdk/chaliy-agentd-0.1.0.tgz
 ```
 
 ```ts
