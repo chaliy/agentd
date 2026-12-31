@@ -399,7 +399,7 @@
 }
 
 /* Physical layouts link to their full-size originals for narrow screens. */
-.docs-content img[src^="/docs-assets/physical-"] {
+.docs-content img[src*="/docs-assets/physical-"] {
   display: block;
   width: 100%;
   max-width: 40rem;

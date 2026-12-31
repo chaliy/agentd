@@ -5,12 +5,16 @@
   "workers_dev": false,
   "routes": [
     {
-      "pattern": "agentd.chaliy.name",
-      "custom_domain": true
+      "pattern": "everruns.com/agentd",
+      "zone_name": "everruns.com"
+    },
+    {
+      "pattern": "everruns.com/agentd/*",
+      "zone_name": "everruns.com"
     }
   ],
   "assets": {
-    "directory": "./dist",
+    "directory": "./dist-worker",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },

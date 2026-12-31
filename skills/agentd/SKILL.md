@@ -90,7 +90,7 @@ The CLI talks to `http://127.0.0.1:7700`. Set `AGENTD_URL` and
 `AGENTD_API_KEY` for another server.
 
 `init`, `validate`, `watch`, `chat --session` and the output options below need a
-release newer than 0.1.2. On an older one, use the [HTTP API](https://agentd.chaliy.name/api/).
+release newer than 0.1.2. On an older one, use the [HTTP API](https://everruns.com/agentd/api/).
 
 ## Read the output from a program
 
@@ -141,16 +141,16 @@ these guides and every command of the installed version.
 
 **agentd**
 
-- [Documentation](https://agentd.chaliy.name/), with an index for agents in
-  [llms.txt](https://agentd.chaliy.name/llms.txt) and everything on one page in
-  [llms-full.txt](https://agentd.chaliy.name/llms-full.txt)
-- [Quickstart](https://agentd.chaliy.name/quickstart/),
-  [calling it from an app](https://agentd.chaliy.name/app/) and
-  [sessions and events](https://agentd.chaliy.name/sessions/)
-- [HTTP API](https://agentd.chaliy.name/api/) and
-  [OpenAPI 3.1 spec](https://agentd.chaliy.name/openapi.json)
-- [Architecture](https://agentd.chaliy.name/architecture/) and
-  [guarantees](https://agentd.chaliy.name/operations/)
+- [Documentation](https://everruns.com/agentd/), with an index for agents in
+  [llms.txt](https://everruns.com/agentd/llms.txt) and everything on one page in
+  [llms-full.txt](https://everruns.com/agentd/llms-full.txt)
+- [Quickstart](https://everruns.com/agentd/quickstart/),
+  [calling it from an app](https://everruns.com/agentd/app/) and
+  [sessions and events](https://everruns.com/agentd/sessions/)
+- [HTTP API](https://everruns.com/agentd/api/) and
+  [OpenAPI 3.1 spec](https://everruns.com/agentd/openapi.json)
+- [Architecture](https://everruns.com/agentd/architecture/) and
+  [guarantees](https://everruns.com/agentd/operations/)
 - [Examples](https://github.com/everruns/agentd/tree/main/examples) and the
   [Python SDK](https://github.com/everruns/agentd/tree/main/sdk/python)
 - [Source and issues](https://github.com/everruns/agentd) and

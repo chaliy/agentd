@@ -4,10 +4,10 @@ The app's backend creates a session, saves the session ID next to its own user
 or ticket, and sends each message to that session. Keep the agentd key on the
 backend. Anyone holding it can read every session.
 
-[Python, TypeScript and Rust clients](https://agentd.chaliy.name/clients/)
+[Python, TypeScript and Rust clients](https://everruns.com/agentd/clients/)
 can replay session events from a saved sequence. Reconnect after the last
 processed durable event. Never automatically resend a prompt on timeout.
-The [helpdesk example](https://agentd.chaliy.name/examples/helpdesk/)
+The [helpdesk example](https://everruns.com/agentd/examples/helpdesk/)
 scopes every ticket lookup to its authenticated customer.
 
 ## The three calls
@@ -50,7 +50,7 @@ print(turn["text"])
 ```
 
 For other languages, use the
-[OpenAPI spec](https://agentd.chaliy.name/openapi.json).
+[OpenAPI spec](https://everruns.com/agentd/openapi.json).
 
 ## Wait, stream or poll
 

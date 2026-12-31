@@ -6,7 +6,7 @@
     "description": "Application and controller routes for agentd serve. See the HTTP reference for policies and optional features."
   },
   "externalDocs": {
-    "url": "https://agentd.chaliy.name/api/"
+    "url": "https://everruns.com/agentd/api/"
   },
   "servers": [
     {

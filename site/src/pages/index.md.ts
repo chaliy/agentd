@@ -4,7 +4,7 @@ export const prerender = true;
 
 export function GET() {
   const entries = pages.map(({ slug, title, description }) =>
-    `- [${title}](https://agentd.chaliy.name/${slug}/index.md) — ${description}`
+    `- [${title}](https://everruns.com/agentd/${slug}/index.md) — ${description}`
   );
   return new Response([
     "---",
