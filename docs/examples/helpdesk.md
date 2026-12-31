@@ -1,6 +1,6 @@
 # Build a two-customer helpdesk
 
-> **[View application code ↗](https://github.com/chaliy/agentd/blob/main/examples/helpdesk/app.py)** · [Isolation tests ↗](../../verifiers/clients.py)
+> **[View application code ↗](https://github.com/everruns/agentd/blob/main/examples/helpdesk/app.py)** · [Isolation tests ↗](../../verifiers/clients.py)
 
 A customer creates a ticket, asks a question and returns later. The Python
 service stores the customer, ticket and session IDs in SQLite. Agentd keeps

@@ -7,7 +7,7 @@ appVersion: "0.1.2"
 home: https://agentd.chaliy.name
 icon: https://agentd.chaliy.name/logo.svg
 sources:
-  - https://github.com/chaliy/agentd
+  - https://github.com/everruns/agentd
 annotations:
-  org.opencontainers.image.source: https://github.com/chaliy/agentd
+  org.opencontainers.image.source: https://github.com/everruns/agentd
   org.opencontainers.image.licenses: MIT

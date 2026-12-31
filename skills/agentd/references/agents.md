@@ -122,7 +122,7 @@ ID or key only shows up when a turn runs. The failed turn then says so.
 prints a definition. `agentd agents delete ID` leaves the agent's sessions on the
 revision they already use.
 
-For a checked-in example on current builds clone `chaliy/agentd` and run
+For a checked-in example on current builds clone `everruns/agentd` and run
 `agentd validate examples/bike-shop` followed by `agentd push examples/bike-shop`.
 It uses OpenRouter. The collection under `examples/packages` includes
 bundled files and skills. Check access with `agentd doctor --json`.

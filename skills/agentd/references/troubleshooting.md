@@ -77,7 +77,7 @@ See [agents.md](agents.md#keep-agents-in-git).
 
 ## Still stuck
 
-Search the [issues](https://github.com/chaliy/agentd/issues). If the user wants
+Search the [issues](https://github.com/everruns/agentd/issues). If the user wants
 to report it, include the version, the platform, the exact command and the log
 lines, without secrets.
 

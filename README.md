@@ -32,8 +32,8 @@ key. `--dev` is for your own machine: it accepts only local connections and asks
 for no password.
 
 ```sh
-brew tap chaliy/agentd https://github.com/chaliy/agentd.git
-brew install chaliy/agentd/agentd
+brew tap everruns/agentd https://github.com/everruns/agentd.git
+brew install everruns/agentd/agentd
 export OPENAI_API_KEY=sk-...
 agentd serve --dev
 ```
@@ -60,7 +60,7 @@ Prefer Docker, a binary or a source build? See [Install](docs/install.md). Or
 paste this into a coding agent that can use your terminal:
 
 ```text
-Set up agentd locally using https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
+Set up agentd locally using https://github.com/everruns/agentd/blob/main/skills/agentd/SKILL.md and verify it works.
 ```
 
 For a checked-in agent, [run a package from Git](docs/quickstart.md#run-a-package-from-git).

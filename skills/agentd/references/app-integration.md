@@ -33,7 +33,7 @@ is created. They help with filtering and do not control access.
 
 ## Python
 
-The [Python SDK](https://github.com/chaliy/agentd/tree/main/sdk/python) uses
+The [Python SDK](https://github.com/everruns/agentd/tree/main/sdk/python) uses
 only the standard library and is installed from a checkout with
 `python3 -m pip install ./sdk/python`.
 
@@ -83,7 +83,7 @@ with `POST /v1/sessions/ID/cancel`.
 
 Several people can use one session. The app must check membership on every read
 and write, because agentd only sees the app's key. See
-[Share a session](https://github.com/chaliy/agentd/blob/main/examples/MULTIUSER.md).
+[Share a session](https://github.com/everruns/agentd/blob/main/examples/MULTIUSER.md).
 
 Working clients to copy from are in the
-[examples](https://github.com/chaliy/agentd/tree/main/examples).
+[examples](https://github.com/everruns/agentd/tree/main/examples).

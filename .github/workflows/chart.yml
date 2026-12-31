@@ -24,7 +24,7 @@ jobs:
   publish:
     needs: verify
     if: >-
-      github.repository == 'chaliy/agentd' &&
+      github.repository == 'everruns/agentd' &&
       (github.ref_type == 'tag' || (github.ref == 'refs/heads/main' &&
        github.event_name == 'workflow_dispatch'))
     runs-on: ubuntu-24.04
@@ -42,12 +42,12 @@ jobs:
           version=$(awk -F '"' '/^version = / {print $2; exit}' Cargo.toml)
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
           gh release view "v$version" --repo "$GITHUB_REPOSITORY"
-          docker buildx imagetools inspect "ghcr.io/chaliy/agentd:$version"
+          docker buildx imagetools inspect "ghcr.io/everruns/agentd/standalone:$version"
           helm package charts/agentd
           archive="agentd-$version.tgz"
           sha256sum "$archive" > "$archive.sha256"
           gh release upload "v$version" "$archive" "$archive.sha256" --repo "$GITHUB_REPOSITORY"
           echo "$GH_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          helm push "$archive" oci://ghcr.io/chaliy/charts
-          helm pull oci://ghcr.io/chaliy/charts/agentd --version "$version" -d "$RUNNER_TEMP"
+          helm push "$archive" oci://ghcr.io/everruns/agentd/charts
+          helm pull oci://ghcr.io/everruns/agentd/charts/agentd --version "$version" -d "$RUNNER_TEMP"
           cmp "$archive" "$RUNNER_TEMP/$archive"

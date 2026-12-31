@@ -77,7 +77,7 @@ It uses Muse Ember through OpenRouter. Pushing it replaces the inline
 definition for future sessions. Existing conversations keep their revision.
 
 ```sh
-git clone --depth 1 https://github.com/chaliy/agentd.git agentd-examples
+git clone --depth 1 https://github.com/everruns/agentd.git agentd-examples
 cd agentd-examples
 agentd validate examples/bike-shop
 agentd push examples/bike-shop

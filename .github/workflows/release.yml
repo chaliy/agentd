@@ -58,7 +58,7 @@ jobs:
       - name: Exercise and archive the native image
         if: runner.os == 'Linux'
         run: |
-          image="ghcr.io/chaliy/agentd:$VERSION-${PLATFORM#linux-}"
+          image="ghcr.io/everruns/agentd/standalone:$VERSION-${PLATFORM#linux-}"
           docker build -f infra/agentd/Dockerfile -t "$image" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.version=$VERSION" package
@@ -72,7 +72,7 @@ jobs:
           compression-level: 0
 
   publish:
-    if: github.repository == 'chaliy/agentd' && github.ref_type == 'tag'
+    if: github.repository == 'everruns/agentd' && github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -97,7 +97,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          repo=ghcr.io/chaliy/agentd
+          repo=ghcr.io/everruns/agentd/standalone
           version=${GITHUB_REF_NAME#v}
           for arch in amd64 arm64; do
             docker load -i "dist/agentd-image-linux-$arch.tar.gz"

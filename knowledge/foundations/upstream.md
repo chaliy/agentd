@@ -19,6 +19,13 @@ the product catalog, platform edge and fleet testkit stay upstream.
 
 ## Distribution
 
+[everruns/agentd](https://github.com/everruns/agentd) owns standalone releases.
+The platform already publishes `ghcr.io/everruns/agentd` and
+`ghcr.io/everruns/charts/agentd`. Keep standalone images and charts under
+`ghcr.io/everruns/agentd/standalone` and `ghcr.io/everruns/agentd/charts/agentd`
+to avoid replacing platform tags. Versions through 0.1.2 use the original
+`chaliy` registry paths. Keep SDK package names stable across the transfer.
+
 The [release workflow](../../.github/workflows/release.yml) builds the CLI from
 the locked workspace. Homebrew uses the native release archives. The Linux
 images package the same executables and store state in `/data`. The

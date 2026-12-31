@@ -11,6 +11,6 @@ export function GET() {
     "title: agentd",
     "description: Postgres for agents. Run agents over HTTP and keep conversations, files and execution history on your own server.",
     "---", "", "# agentd", "", "Postgres for agents. Run agents over HTTP and keep conversations, files and execution history on your own server.", "", ...entries, "",
-    "[Source](https://github.com/chaliy/agentd)", "",
+    "[Source](https://github.com/everruns/agentd)", "",
   ].join("\n"), { headers: { "Content-Type": "text/markdown; charset=utf-8" } });
 }

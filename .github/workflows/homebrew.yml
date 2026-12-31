@@ -17,7 +17,7 @@ jobs:
     steps:
       - name: Install from the public tap
         run: |
-          brew tap chaliy/agentd https://github.com/chaliy/agentd.git
-          brew install chaliy/agentd/agentd
-          brew test chaliy/agentd/agentd
+          brew tap everruns/agentd https://github.com/everruns/agentd.git
+          brew install everruns/agentd/agentd
+          brew test everruns/agentd/agentd
           agentd --version

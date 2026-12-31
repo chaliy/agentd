@@ -6,7 +6,7 @@
 | To be shared by many agents or languages | An MCP server |
 | Something common, such as the time or files | A built-in capability |
 | Shell commands on untrusted code | A sandbox |
-| Rust code inside the server | A [custom binary](https://github.com/chaliy/agentd/blob/main/examples/agentd-assistant/README.md) |
+| Rust code inside the server | A [custom binary](https://github.com/everruns/agentd/blob/main/examples/agentd-assistant/README.md) |
 
 One definition can combine them.
 
@@ -91,6 +91,6 @@ need the full Everruns platform. A push fails with a reason if the server cannot
 build the agent.
 
 To run commands safely, either keep the sandbox in the app behind client-side
-tools, as in the [Daytona example](https://github.com/chaliy/agentd/blob/main/examples/daytona/README.md),
+tools, as in the [Daytona example](https://github.com/everruns/agentd/blob/main/examples/daytona/README.md),
 or let agentd manage one and
 [mount the session's files](https://agentd.chaliy.name/fsd/).

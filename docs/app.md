@@ -86,7 +86,7 @@ agent: We're closed on Monday. You can bring it on Tuesday from 10:00.
 The [Python client](../sdk/python/README.md) needs only the standard library.
 
 ```sh
-git clone --depth 1 https://github.com/chaliy/agentd.git
+git clone --depth 1 https://github.com/everruns/agentd.git
 python3 -m pip install ./agentd/sdk/python
 ```
 

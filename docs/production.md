@@ -29,7 +29,7 @@ user (UID 1000) must be able to read the key file.
 mkdir -p keys
 export AGENTD_API_KEY="$(openssl rand -hex 24)"
 printf 'app:%s\n' "$AGENTD_API_KEY" > keys/api-keys
-repo=https://raw.githubusercontent.com/chaliy/agentd/main
+repo=https://raw.githubusercontent.com/everruns/agentd/main
 curl -fsSLO "$repo/infra/agentd/compose.yaml"
 docker compose up -d
 ```

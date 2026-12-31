@@ -1,5 +1,9 @@
 # agentd knowledge history
 
+## 2026-12-31
+
+- Moved [standalone distribution](foundations/upstream.md) to Everruns and separated its registry paths from the platform releases.
+
 ## 2026-12-29
 
 - Restricted [retirement and restore cleanup](security/threat-model.md) to canonical marks from the store writer, following Everruns ae91e48cc.

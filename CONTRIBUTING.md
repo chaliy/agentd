@@ -52,7 +52,7 @@ Live provider and sandbox runs are opt-in and can incur charges.
    The Helm workflow then publishes the chart to GHCR and attaches it and
    its checksum to the release. A manual run on main can add a missing chart
    to an existing release of the same version. Verify anonymous access with
-   `helm show chart oci://ghcr.io/chaliy/charts/agentd --version VERSION`.
+   `helm show chart oci://ghcr.io/everruns/agentd/charts/agentd --version VERSION`.
 3. Check that the package is public with an anonymous pull. Download
    `SHA256SUMS` from the corresponding GitHub release, then run
    `python3 scripts/update-homebrew.py SHA256SUMS` with Python 3.11 or later.

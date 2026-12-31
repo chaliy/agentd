@@ -175,7 +175,7 @@ This procedure is for one stopped server using the local store inside
 own coordinated backup. For replicated deployments use the [restore
 procedure](#restore) and rehearse in an isolated cluster.
 
-To test a build before touching your data, download the [0.1.2 binary](https://github.com/chaliy/agentd/releases/tag/v0.1.2)
+To test a build before touching your data, download the [0.1.2 binary](https://github.com/everruns/agentd/releases/tag/v0.1.2)
 for your platform, check the archive against `SHA256SUMS` and extract it.
 From a source checkout, run the following with the path to that binary.
 

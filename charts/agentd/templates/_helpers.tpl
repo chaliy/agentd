@@ -59,5 +59,8 @@ envFrom:
 {{- end -}}
 
 {{- define "agentd.image" -}}
-{{- printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion) -}}
+{{- $tag := .Values.image.tag | default .Chart.AppVersion -}}
+{{- $legacy := regexMatch "^v?0[.]1[.][012]($|[-+])" $tag -}}
+{{- $repo := ternary "ghcr.io/chaliy/agentd" "ghcr.io/everruns/agentd/standalone" $legacy -}}
+{{- printf "%s:%s" (.Values.image.repository | default $repo) $tag -}}
 {{- end -}}

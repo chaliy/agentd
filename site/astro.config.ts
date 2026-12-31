@@ -24,7 +24,7 @@ const nimbusConfig = defineNimbusConfig({
   description: "Postgres for agents. Run agents over HTTP and keep conversations, files and execution history on your own server.",
   locale: "en",
   homeLabel: "agentd",
-  github: "https://github.com/chaliy/agentd",
+  github: "https://github.com/everruns/agentd",
   editPattern: null,
   sidebar: {
     items: [

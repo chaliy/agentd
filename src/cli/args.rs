@@ -23,7 +23,7 @@ use crate::types::NodeId;
 /// docs domain is not, and its guides sit beside it.
 const SKILL_HELP: &str =
     "Using a coding agent? `agentd guide` prints everything it needs, or give it the agentd skill:
-  https://github.com/chaliy/agentd/blob/main/skills/agentd/SKILL.md";
+  https://github.com/everruns/agentd/blob/main/skills/agentd/SKILL.md";
 
 /// The root help's commands, in the order a new user needs them.
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [

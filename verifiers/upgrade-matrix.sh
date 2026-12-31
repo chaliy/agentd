@@ -5,7 +5,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 archive=agentd-linux-amd64.tar.gz
 while read -r version digest; do
-    curl -fsSL --retry 3 "https://github.com/chaliy/agentd/releases/download/v$version/$archive" -o "$work/$archive"
+    curl -fsSL --retry 3 "https://github.com/everruns/agentd/releases/download/v$version/$archive" -o "$work/$archive"
     echo "$digest  $work/$archive" | sha256sum --check
     tar -xzf "$work/$archive" -C "$work" agentd
     python3 verifiers/upgrade.py "$work/agentd"

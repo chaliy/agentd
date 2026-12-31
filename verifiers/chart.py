@@ -43,16 +43,21 @@ def check(package, values, roles, image):
     assert workloads == roles, workloads
 
 
+def standalone_image(tag):
+    repo = "ghcr.io/chaliy/agentd" if tag in ("0.1.0", "0.1.1", "0.1.2") else "ghcr.io/everruns/agentd/standalone"
+    return f"{repo}:{tag}"
+
+
 with tempfile.TemporaryDirectory() as directory:
     subprocess.run(["helm", "lint", chart, "--strict", "--set", auth], check=True)
     subprocess.run(["helm", "package", chart, "-d", directory], check=True)
     package = Path(directory) / f"agentd-{version}.tgz"
-    image = f"ghcr.io/chaliy/agentd:{version}"
+    image = standalone_image(version)
     check(package, auth, {"serve": 1}, image)
     for tag in ["0.1.2", "0.1.3", "test"]:
         roles = ({"node": 3, "executor": 2, "gateway": 2} if tag == "0.1.2" else
                  {"service shard": 3, "service executor": 2, "service gateway": 2})
-        check(package, f"{auth},{ha},image.tag={tag}", roles, f"ghcr.io/chaliy/agentd:{tag}")
+        check(package, f"{auth},{ha},image.tag={tag}", roles, standalone_image(tag))
     check(package, f"{auth},image.repository=mirror/agentd,image.tag=test", {"serve": 1}, "mirror/agentd:test")
     render(package, "", "agentd needs credentials")
     render(package, f"{auth},ha.enabled=true", "ha.enabled needs store")

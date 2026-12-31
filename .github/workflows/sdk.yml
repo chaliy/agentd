@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   package:
-    if: github.ref == 'refs/heads/main' && github.repository == 'chaliy/agentd'
+    if: github.ref == 'refs/heads/main' && github.repository == 'everruns/agentd'
     runs-on: ubuntu-24.04
     environment: sdk
     concurrency: sdk-${{ inputs.client }}

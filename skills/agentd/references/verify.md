@@ -26,7 +26,7 @@ python3 scripts/verify.py
 If you only have the skill's web page, download the script, read it, and run it.
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/chaliy/agentd/main/skills/agentd/scripts/verify.py
+curl -fsSLO https://raw.githubusercontent.com/everruns/agentd/main/skills/agentd/scripts/verify.py
 python3 verify.py
 ```
 

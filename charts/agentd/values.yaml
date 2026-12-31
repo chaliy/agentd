@@ -4,7 +4,8 @@
 # history, restore points and stream as well.
 
 image:
-  repository: ghcr.io/chaliy/agentd
+  # Empty selects the standalone registry for the requested tag.
+  repository: ""
   # Empty: the chart's appVersion.
   tag: ""
   pullPolicy: IfNotPresent

@@ -1,6 +1,6 @@
 # Coding agent
 
-> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/coding-agent/app.py)** · `examples/coding-agent/app.py`
+> **[View example code on GitHub ↗](https://github.com/everruns/agentd/blob/main/examples/coding-agent/app.py)** · `examples/coding-agent/app.py`
 
 A shop offers free shipping on orders of $50 or more. Its checkout uses
 `cents > 5000`, so an order of exactly $50 still incurs shipping.

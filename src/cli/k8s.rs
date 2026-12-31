@@ -40,7 +40,13 @@ use serde_json::{Value, json};
 // The `everruns` CLI's terminal look, shared rather than copied.
 use everruns_cli_contract::ui;
 
-const CHART_OCI: &str = "oci://ghcr.io/chaliy/charts/agentd";
+fn published_chart(version: &str) -> &'static str {
+    match version.trim_start_matches('v') {
+        "0.1.0" | "0.1.1" | "0.1.2" => "oci://ghcr.io/chaliy/charts/agentd",
+        _ => "oci://ghcr.io/everruns/agentd/charts/agentd",
+    }
+}
+
 const API_PORT: u16 = 7700;
 
 #[derive(Subcommand)]
@@ -104,8 +110,8 @@ pub struct UpArgs {
     #[arg(long, short = 'y')]
     pub yes: bool,
     /// Chart: a local path such as charts/agentd, or an OCI reference
-    #[arg(long, default_value = CHART_OCI)]
-    pub chart: String,
+    #[arg(long)]
+    pub chart: Option<String>,
     /// Chart version (defaults to this CLI version for OCI charts)
     #[arg(long)]
     pub chart_version: Option<String>,
@@ -705,17 +711,20 @@ fn up(mut args: UpArgs) -> Result<()> {
         }
     }
 
-    let version = args.chart_version.clone().or_else(|| {
-        // A published chart carries the binary's release; a local one has
-        // no version to pick.
-        args.chart
-            .starts_with("oci://")
-            .then(|| env!("CARGO_PKG_VERSION").to_string())
-    });
+    let version = args
+        .chart_version
+        .as_deref()
+        .unwrap_or(env!("CARGO_PKG_VERSION"));
+    let chart = args
+        .chart
+        .as_deref()
+        .unwrap_or_else(|| published_chart(version));
+    // Local charts only take an explicit version.
+    let version = (args.chart_version.is_some() || chart.starts_with("oci://")).then_some(version);
     let mut cmd = cluster.helm();
-    cmd.args(["upgrade", "--install", &cluster.name, &args.chart]);
+    cmd.args(["upgrade", "--install", &cluster.name, chart]);
     cmd.args(["--wait", "--timeout", &args.timeout]);
-    if let Some(v) = &version {
+    if let Some(v) = version {
         cmd.args(["--version", v]);
     }
     cmd.args(["--values", "-"]);
@@ -732,7 +741,7 @@ fn up(mut args: UpArgs) -> Result<()> {
         .stderr(Stdio::piped())
         .spawn()
         .context("Failed to run helm")?;
-    let out = wait_for_rollout(&cluster, child, &values, version.as_deref())?;
+    let out = wait_for_rollout(&cluster, child, &values, version)?;
     if !out.status.success() {
         eprint!("{}", String::from_utf8_lossy(&out.stdout));
         eprint!("{}", String::from_utf8_lossy(&out.stderr));
@@ -1336,6 +1345,18 @@ fn target_flags(target: &Target) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn chart_registry_follows_the_release_owner() {
+        assert_eq!(
+            published_chart("0.1.2"),
+            "oci://ghcr.io/chaliy/charts/agentd"
+        );
+        assert_eq!(
+            published_chart("0.1.3"),
+            "oci://ghcr.io/everruns/agentd/charts/agentd"
+        );
+    }
 
     #[test]
     fn workloads_read_ready_counts_by_component() {

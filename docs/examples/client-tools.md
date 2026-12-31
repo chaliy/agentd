@@ -1,6 +1,6 @@
 # Client-side Tools
 
-> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-client-tools/app.py)** · `examples/agentd-client-tools/app.py`
+> **[View example code on GitHub ↗](https://github.com/everruns/agentd/blob/main/examples/agentd-client-tools/app.py)** · `examples/agentd-client-tools/app.py`
 
 In this example, `agentd` holds the session and calls the model, while your app
 owns its internal order records and executes tools locally. Private data never

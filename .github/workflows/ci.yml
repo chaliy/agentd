@@ -109,7 +109,7 @@ jobs:
 
       - name: Publish verified site to Cloudflare
         id: publish
-        if: github.repository == 'chaliy/agentd' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.repository == 'everruns/agentd' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}

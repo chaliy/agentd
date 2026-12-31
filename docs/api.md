@@ -1,9 +1,9 @@
 # HTTP API
 
-[Download OpenAPI 3.1 JSON](../openapi.json) · [Raw GitHub copy](https://raw.githubusercontent.com/chaliy/agentd/main/openapi.json) · [Python SDK](../sdk/python/README.md) · [Call it from your app](app.md)
+[Download OpenAPI 3.1 JSON](../openapi.json) · [Raw GitHub copy](https://raw.githubusercontent.com/everruns/agentd/main/openapi.json) · [Python SDK](../sdk/python/README.md) · [Call it from your app](app.md)
 
-**Using the packaged server?** Download the [0.1.2 contract](https://github.com/chaliy/agentd/releases/download/v0.1.2/openapi.json).
-For other versions, match `agentd --version` to the [release assets](https://github.com/chaliy/agentd/releases).
+**Using the packaged server?** Download the [0.1.2 contract](https://github.com/everruns/agentd/releases/download/v0.1.2/openapi.json).
+For other versions, match `agentd --version` to the [release assets](https://github.com/everruns/agentd/releases).
 The main branch includes newer routes such as `/v1/providers`. Generate
 clients against the version you deploy. See also [client libraries](clients.md).
 

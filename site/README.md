@@ -41,13 +41,13 @@ to identify the production build.
 ### GitHub Actions
 
 Use this path when the Worker has no active Git build trigger. In
-[Actions settings](https://github.com/chaliy/agentd/settings/secrets/actions)
+[Actions settings](https://github.com/everruns/agentd/settings/secrets/actions)
 set the repository variable `CLOUDFLARE_ACCOUNT_ID` for the account that owns
 `chaliy.name` and the repository secret `CLOUDFLARE_API_TOKEN`. Scope the token
 to that account with Workers Scripts edit and to the `chaliy.name` zone with
 Zone read and Workers Routes edit. Keep credentials out of the checkout.
 
-Run [CI](https://github.com/chaliy/agentd/actions/workflows/ci.yml) on
+Run [CI](https://github.com/everruns/agentd/actions/workflows/ci.yml) on
 `main` once after configuration. Later pushes to `main` publish the checked
 build and compare the live revision and OpenAPI file with the local assets.
 Pull requests only build and validate. With no token, Actions leaves publishing
@@ -61,12 +61,12 @@ at `agentd.chaliy.name`. Cloudflare handles directory indexes, the static
 
 In the Cloudflare account that manages the active `chaliy.name` zone,
 open Workers & Pages and import the Git repository as a Worker.
-Give the Cloudflare Workers and Pages GitHub app access to `chaliy/agentd`.
+Give the Cloudflare Workers and Pages GitHub app access to `everruns/agentd`.
 
 | Setting | Value |
 | --- | --- |
 | Worker name | `agentd-site` |
-| Repository and production branch | `chaliy/agentd` on `main` |
+| Repository and production branch | `everruns/agentd` on `main` |
 | Root directory | `/site` |
 | Build command | `pnpm run build` |
 | Deploy command | `pnpm exec wrangler deploy` |

@@ -33,7 +33,7 @@ function rewriteImages(markdown, source) {
     if (resolved.startsWith("docs/assets/")) {
       return `![${alt}](/docs-assets/${resolved.slice("docs/assets/".length)}${hash})`;
     }
-    return `![${alt}](https://raw.githubusercontent.com/chaliy/agentd/main/${resolved}${hash})`;
+    return `![${alt}](https://raw.githubusercontent.com/everruns/agentd/main/${resolved}${hash})`;
   });
 }
 
@@ -46,7 +46,7 @@ function rewriteLinks(markdown, source) {
     if (resolved === "openapi.json") return "](/openapi.json)";
     const route = routeBySource.get(resolved);
     if (route) return `](${route}${hash})`;
-    return `](https://github.com/chaliy/agentd/blob/main/${resolved}${hash})`;
+    return `](https://github.com/everruns/agentd/blob/main/${resolved}${hash})`;
   });
 }
 

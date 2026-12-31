@@ -30,7 +30,7 @@ Read the guide for the task before acting. Skip the others.
 | Find out why a turn failed, hangs or is refused | [troubleshooting.md](references/troubleshooting.md) |
 
 To compile a provider or a native Rust tool into the server, follow
-[the assistant example](https://github.com/chaliy/agentd/blob/main/examples/agentd-assistant/README.md).
+[the assistant example](https://github.com/everruns/agentd/blob/main/examples/agentd-assistant/README.md).
 
 ## Choose a command
 
@@ -151,11 +151,11 @@ these guides and every command of the installed version.
   [OpenAPI 3.1 spec](https://agentd.chaliy.name/openapi.json)
 - [Architecture](https://agentd.chaliy.name/architecture/) and
   [guarantees](https://agentd.chaliy.name/operations/)
-- [Examples](https://github.com/chaliy/agentd/tree/main/examples) and the
-  [Python SDK](https://github.com/chaliy/agentd/tree/main/sdk/python)
-- [Source and issues](https://github.com/chaliy/agentd) and
-  [releases](https://github.com/chaliy/agentd/releases). The same docs are in
-  [docs/](https://github.com/chaliy/agentd/tree/main/docs) if the site is
+- [Examples](https://github.com/everruns/agentd/tree/main/examples) and the
+  [Python SDK](https://github.com/everruns/agentd/tree/main/sdk/python)
+- [Source and issues](https://github.com/everruns/agentd) and
+  [releases](https://github.com/everruns/agentd/releases). The same docs are in
+  [docs/](https://github.com/everruns/agentd/tree/main/docs) if the site is
   unreachable.
 
 **Everruns**, the open source project agentd is built on

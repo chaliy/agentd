@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Blocking HTTP and session event client for agentd"
 license = "MIT"
-repository = "https://github.com/chaliy/agentd"
+repository = "https://github.com/everruns/agentd"
 
 [workspace]
 

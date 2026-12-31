@@ -88,7 +88,7 @@ for route in ["/"] + [f"/{slug}/" for slug in catalog]:
         errors.append("missing page " + route)
 for route, page in pages.items():
     if route.startswith("/examples/") and route != "/examples/":
-        prefix = "https://github.com/chaliy/agentd/"
+        prefix = "https://github.com/everruns/agentd/"
         example_paths = [url.split("/main/", 1)[1] for url in page.urls
                    if url.startswith((prefix + "blob/main/examples/", prefix + "tree/main/examples/"))]
         if not example_paths or not all((repo / path).exists() for path in example_paths):

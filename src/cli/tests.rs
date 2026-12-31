@@ -273,7 +273,7 @@ fn every_flag_and_argument_is_explained() {
 
 #[test]
 fn help_links_to_a_skill_that_exists() {
-    let link = "https://github.com/chaliy/agentd/blob/main/";
+    let link = "https://github.com/everruns/agentd/blob/main/";
     for help in [
         Cli::grouped().render_help(),
         Cli::grouped().render_long_help(),

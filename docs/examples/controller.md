@@ -1,6 +1,6 @@
 # Multi-tenant Controller
 
-> **[View example code on GitHub ↗](https://github.com/chaliy/agentd/blob/main/examples/agentd-standalone/controller.py)** · `examples/agentd-standalone/controller.py`
+> **[View example code on GitHub ↗](https://github.com/everruns/agentd/blob/main/examples/agentd-standalone/controller.py)** · `examples/agentd-standalone/controller.py`
 
 This example uses `agentd` as a standalone backend for a multi-tenant app.
 `controller.py` uses only the Python standard library. It owns customers, keys,
@@ -61,7 +61,7 @@ Both customers use the same OpenAI key in this demo. The controller stores
 it as a secret in each namespace and creates an `openai` provider that uses
 it, then labels each support session with the
 category returned by the triage agent. Inspect the
-[agent files](https://github.com/chaliy/agentd/tree/main/examples/agentd-standalone/agents)
+[agent files](https://github.com/everruns/agentd/tree/main/examples/agentd-standalone/agents)
 to change either model.
 
 The controller follows the [usage stream](../api.md) cursor and sums recorded
