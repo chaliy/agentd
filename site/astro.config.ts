@@ -19,7 +19,7 @@ const mermaidCodeBlocks: HastPluginInput = {
 };
 
 const nimbusConfig = defineNimbusConfig({
-  site: "https://agentd.chaliy.name",
+  site: "https://everruns.com",
   title: "agentd",
   description: "Postgres for agents. Run agents over HTTP and keep conversations, files and execution history on your own server.",
   locale: "en",
@@ -42,6 +42,7 @@ const nimbusConfig = defineNimbusConfig({
 });
 export default defineConfig({
   output: "static",
+  base: "/agentd/",
   markdown: {
     shikiConfig: {
       // Keep dual-theme token colors in the HTML when Nimbus' generated

@@ -14,12 +14,12 @@ class StaticFiles(SimpleHTTPRequestHandler):
 
 
 site = Path(__file__).resolve().parent
-root = site / "dist"
+root = site / "dist-worker" / "agentd"
 pages = sorted(root.rglob("index.html"))
 guide = (site.parent / "docs/production.md").read_text()
 compose = guide.split("## Docker Compose\n")[1].split("```sh\n")[1].split("\n```")[0]
 chrome = shutil.which("chromium") or shutil.which("google-chrome")
-with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(root))) as server:
+with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(root.parent))) as server:
     Thread(target=server.serve_forever, daemon=True).start()
     origin = f"http://127.0.0.1:{server.server_port}"
     with sync_playwright() as pw:
@@ -31,7 +31,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
             page.set_viewport_size({"width": width, "height": 820})
             for path in pages:
                 route = "/" + path.relative_to(root).as_posix().removesuffix("index.html")
-                page.goto(origin + route)
+                page.goto(origin + "/agentd" + route)
                 page.evaluate("document.fonts.ready")
                 title = page.locator("h1")
                 assert title.count() == 1 and title.is_visible() and title.inner_text().strip(), route
@@ -39,7 +39,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
                     diagrams = page.locator("[data-mermaid-diagram]")
                     assert diagrams.count() == 1
                     for name in ("local", "cluster", "zones"):
-                        asset = f"/docs-assets/physical-{name}.svg"
+                        asset = f"/agentd/docs-assets/physical-{name}.svg"
                         img = page.locator(f'a[href="{asset}"] img[src="{asset}"]')
                         img.scroll_into_view_if_needed()
                         img.evaluate("img => img.decode()")

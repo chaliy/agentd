@@ -1,0 +1,9 @@
+{
+  "name": "agentd-legacy-redirect",
+  "main": "redirect.mjs",
+  "compatibility_date": "2026-08-21",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "agentd.chaliy.name", "custom_domain": true }
+  ]
+}

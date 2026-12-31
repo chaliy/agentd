@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { collection, showSidebar = true } = Astro.props;
-const currentSlug = Astro.url.pathname.replace(/\/$/, "") || "/";
+const currentSlug = Astro.url.pathname.replace(import.meta.env.BASE_URL, "/").replace(/\/$/, "") || "/";
 const sections = await getSidebarSections(currentSlug, { collection });
 const showSections = sections.length >= 2;
 ---

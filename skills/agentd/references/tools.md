@@ -52,7 +52,7 @@ Send `"error": "reason"` instead of `result` when the tool fails. If a tool
 changes something, save its outcome under the call ID before returning it, so
 that a retry does not repeat the change.
 
-The [client tools walkthrough](https://agentd.chaliy.name/examples/client-tools/)
+The [client tools walkthrough](https://everruns.com/agentd/examples/client-tools/)
 has a complete loop in Python.
 
 ## MCP servers
@@ -93,4 +93,4 @@ build the agent.
 To run commands safely, either keep the sandbox in the app behind client-side
 tools, as in the [Daytona example](https://github.com/everruns/agentd/blob/main/examples/daytona/README.md),
 or let agentd manage one and
-[mount the session's files](https://agentd.chaliy.name/fsd/).
+[mount the session's files](https://everruns.com/agentd/fsd/).

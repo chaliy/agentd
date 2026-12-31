@@ -3,7 +3,7 @@
 Use Node 22+ on a backend. Keep the daemon key off the browser.
 
 ```sh
-npm install https://agentd.chaliy.name/sdk/chaliy-agentd-0.1.0.tgz
+npm install https://everruns.com/agentd/sdk/chaliy-agentd-0.1.0.tgz
 ```
 
 ```ts

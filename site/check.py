@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
-ORIGIN = "https://agentd.chaliy.name"
+ORIGIN = "https://everruns.com/agentd"
 ROOT = Path(__file__).resolve().parent / "dist"
 
 
@@ -67,7 +67,7 @@ guide = (repo / "docs/install.md").read_text()
 prompt = guide.split("## Coding agent\n", 1)[1].split("```text\n", 1)[1].split("\n```", 1)[0]
 if not prompt or "skills/agentd/SKILL.md" not in prompt or prompt not in (repo / "README.md").read_text():
     errors.append("README and install guide must share the agent setup prompt")
-if prompt not in (ROOT / "index.html").read_text() or "/skill.md" not in pages["/"].urls:
+if prompt not in (ROOT / "index.html").read_text() or "/agentd/skill.md" not in pages["/"].urls:
     errors.append("homepage is missing the setup prompt or skill link")
 for asset in [repo / "openapi.json", repo / "favicon.ico", *repo.glob("logo*.svg"), *repo.glob("logo*.png")]:
     published = ROOT / asset.name
@@ -99,7 +99,12 @@ for route, page in pages.items():
         target = urlsplit(urljoin(ORIGIN + route, link))
         if target.hostname != urlsplit(ORIGIN).hostname:
             continue
-        path = unquote(target.path)
+        if link == "https://everruns.com" or link.startswith("https://everruns.com/docs/"):
+            continue
+        if not target.path.startswith("/agentd/"):
+            errors.append(f"{route} escapes the site mount: {link}")
+            continue
+        path = unquote(target.path.removeprefix("/agentd"))
         if path not in pages:
             if not (ROOT / path.lstrip("/")).is_file():
                 errors.append(f"{route} links to missing {link}")

@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "prebuild": "pnpm run sync:docs",
     "build": "astro build",
-    "postbuild": "node scripts/normalize-sitemap.mjs && python3 scripts/package-clients.py && python3 check.py",
+    "postbuild": "node scripts/normalize-sitemap.mjs && python3 scripts/package-clients.py && python3 check.py && node scripts/stage-worker.mjs",
     "preview": "astro preview",
     "pretypecheck": "pnpm run sync:docs",
     "typecheck": "astro check",
