@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - tap_migrations.json
-      - scripts/update-homebrew.py
+      - scripts/update-homebrew.rb
       - .github/workflows/homebrew.yml
   workflow_dispatch:
 
@@ -16,9 +16,20 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Install from the public tap
         run: |
           brew tap everruns/tap
           brew install everruns/tap/agentd
           brew test everruns/tap/agentd
           agentd --version
+      - name: Verify the tap matches the published checksums
+        run: |
+          version=$(agentd --version | awk '{print $2}')
+          release="https://github.com/everruns/agentd/releases/download/v$version"
+          curl -fsSL --retry 3 "$release/SHA256SUMS" -o "$RUNNER_TEMP/SHA256SUMS"
+          tap=$(brew --repository everruns/tap)
+          ruby scripts/update-homebrew.rb "$version" "$RUNNER_TEMP/SHA256SUMS" "$tap"
+          git -C "$tap" diff --exit-code -- Formula/agentd.rb

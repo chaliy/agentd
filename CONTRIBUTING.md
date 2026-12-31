@@ -55,9 +55,9 @@ Live provider and sandbox runs are opt-in and can incur charges.
    `helm show chart oci://ghcr.io/everruns/agentd/charts/agentd --version VERSION`.
 3. Check that the package is public with an anonymous pull. Download
    `SHA256SUMS` from the corresponding GitHub release, then run
-   `python3 scripts/update-homebrew.py SHA256SUMS ../homebrew-tap` with Python 3.11
+   `ruby scripts/update-homebrew.rb X.Y.Z SHA256SUMS ../homebrew-tap` with Ruby 2.6
    or later and a checkout of [the tap](https://github.com/everruns/homebrew-tap).
-   Submit the generated formula there and merge after audit and style pass.
+   Submit the updated formula there and merge after audit and style pass.
    Update the image and download versions in
    Compose, the README, the installation guide and the site.
 4. Dispatch the Homebrew workflow on main after the tap update. It installs the public tap on Apple
