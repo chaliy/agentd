@@ -35,6 +35,33 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=str(ro
                 page.evaluate("document.fonts.ready")
                 title = page.locator("h1")
                 assert title.count() == 1 and title.is_visible() and title.inner_text().strip(), route
+                if route == "/quickstart/":
+                    header = page.locator(".er-header")
+                    toolbar = page.locator('nav[aria-label="agentd"]')
+                    assert header.is_visible() and toolbar.is_visible()
+                    assert page.locator(".er-footer").is_visible()
+                    assert header.locator(".er-h-logo-link").get_attribute("href") == "https://everruns.com/"
+                    current = header.locator('a[aria-current="location"]')
+                    assert current.get_attribute("href") == "https://everruns.com/agentd/"
+                    if width < 768:
+                        toggle = header.locator(".er-h-menu-toggle")
+                        toggle.click()
+                        assert current.is_visible()
+                        page.keyboard.press("Escape")
+                        assert not current.is_visible()
+                        toolbar.locator("[data-menu-btn]").click()
+                        dialog = page.locator("[data-mobile-sidebar]")
+                        dialog.wait_for(state="visible")
+                        page.keyboard.press("Escape")
+                        dialog.wait_for(state="hidden")
+                    else:
+                        header.locator(".er-h-nav-dropdown-toggle").hover()
+                        assert current.is_visible()
+                        page.mouse.move(0, 0)
+                    page.evaluate("window.scrollTo({top: 250, behavior: 'instant'})")
+                    assert header.bounding_box()["y"] < 0
+                    assert abs(toolbar.bounding_box()["y"]) < 1
+                    page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
                 if route == "/physical/":
                     diagrams = page.locator("[data-mermaid-diagram]")
                     assert diagrams.count() == 1

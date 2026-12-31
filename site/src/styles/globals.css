@@ -65,8 +65,8 @@
 	--nb-danger-muted: oklch(0.965 0.015 25);
 
 	/* Layout */
-	--nb-sidebar-width: 18.75rem;
-	--nb-toc-width: 18rem;
+	--nb-sidebar-width: 15rem;
+	--nb-toc-width: 15rem;
 	--nb-content-max: 43.5rem;
 
 	/* Typography — self-hosted via @fontsource-variable in BaseLayout.astro */

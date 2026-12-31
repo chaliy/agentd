@@ -1,0 +1,39 @@
+/* As in /docs/, the global row scrolls away. Only the product bar sticks. */
+body > .er-header,
+body > .er-header.er-h-scrolled {
+  position: relative;
+  z-index: 40;
+  box-shadow: none;
+  border-bottom: 1px solid var(--nb-border);
+}
+
+.er-h-dropdown-panel a[aria-current] {
+  background: var(--color-smoke);
+}
+
+@media (min-width: 769px) {
+  .er-h-dropdown-panel {
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .er-chrome { --er-chrome-gutter: 24px; }
+}
+
+@media (min-width: 769px) and (max-width: 1023px) {
+  .er-h-header-social { display: none; }
+  .er-h-nav { gap: 14px; }
+}
+
+@media (max-width: 768px) {
+  .er-h-nav.er-h-open {
+    overscroll-behavior: contain;
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+  }
+  .er-h-nav-dropdown:is(:hover, :focus-within) .er-h-dropdown-panel {
+    display: flex;
+  }
+}

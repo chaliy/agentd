@@ -31,6 +31,9 @@ class Page(HTMLParser):
 
 pages = {"/" + str(p.relative_to(ROOT)).removesuffix("index.html"): Page(p)
          for p in ROOT.rglob("index.html")}
+# Only the published Everruns navigation may link to arbitrary sibling products.
+chrome = ROOT.parent / "src/site-chrome"
+shared = Page(chrome / "header.html").urls | Page(chrome / "footer.html").urls
 errors = []
 repo = ROOT.parents[1]
 skill = repo / "skills/agentd"
@@ -95,7 +98,9 @@ for route, page in pages.items():
             errors.append(f"{route} has missing example sources: {example_paths}")
     if page.canonical != ORIGIN + route:
         errors.append(f"{route} has unexpected canonical URL {page.canonical}")
-    for link in sorted(page.urls):
+    if missing := shared - page.urls:
+        errors.append(f"{route} missing Everruns navigation links: {missing}")
+    for link in sorted(page.urls - shared):
         target = urlsplit(urljoin(ORIGIN + route, link))
         if target.hostname != urlsplit(ORIGIN).hostname:
             continue

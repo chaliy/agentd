@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- Integrated the [shared Everruns navigation](foundations/upstream.md) while keeping agentd guides and search local.
+
 - Moved the [documentation and download origin](foundations/upstream.md) to everruns.com/agentd/.
 
 - Centralized [Homebrew distribution](foundations/upstream.md) in the Everruns tap.

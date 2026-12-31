@@ -39,6 +39,9 @@ the [chart workflow](../../.github/workflows/chart.yml).
 The [docs Worker](../../site/wrangler.jsonc) serves the guides, OpenAPI and SDK
 downloads at `everruns.com/agentd/`. Preserve old deep links on the original
 hostname when changing [redirects](../../site/legacy/redirect.mjs).
+Everruns owns the global navigation and footer. The [site build](../../site/README.md#shared-everruns-navigation)
+embeds a reviewed snapshot and keeps global destinations outside agentd’s
+path rewriting. The sticky product bar and guide navigation belong to agentd.
 
 ## When updating Everruns
 

@@ -31,6 +31,19 @@ The site components and build scripts adapt the
 [Svit documentation site](https://github.com/everruns/svit/tree/9d8f9d0c509b278572d549f541ead904109a3039/site)
 under its [MIT license](LICENSE).
 
+## Shared Everruns navigation
+
+The landing site publishes the header, Projects menu, footer and their styles
+and behavior at `https://everruns.com/site-chrome/`. Like the Everruns docs,
+agentd embeds a reviewed snapshot so a build can run independently.
+
+From `site/`, run `pnpm run sync-chrome --check` to detect changes and
+`pnpm run sync-chrome` to refresh. Review the diff in `src/site-chrome/`,
+including the JavaScript, before committing. Keep local adjustments in
+`src/styles/site-frame.css` and `src/lib/site-navigation.ts`. Run `just docs`
+and `python3 site/check_layout.py` from the repository root to test global
+links, both mobile menus, the sticky agentd toolbar and the desktop dropdown.
+
 ## Publishing to Cloudflare
 
 Choose one publisher for the `agentd-site` Worker. A successful build or

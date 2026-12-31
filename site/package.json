@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sync-chrome": "node scripts/sync-site-chrome.mjs",
     "sync:docs": "node scripts/sync-docs.mjs",
     "predev": "pnpm run sync:docs",
     "dev": "astro dev",

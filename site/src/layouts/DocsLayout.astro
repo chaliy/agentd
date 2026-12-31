@@ -83,7 +83,7 @@ const hasPagination = Astro.slots.has("pagination");
         <slot />
       </main>
     ) : (
-      <div class="flex-1 mx-auto w-full">
+      <div class="flex-1 mx-auto w-full max-w-[1200px]">
         <div class="flex">
           {showSidebar && (
             <aside id="desktop-sidebar" data-nb-desktop-sidebar class="hidden lg:flex w-(--nb-sidebar-width) shrink-0 border-r border-border bg-background sticky top-14 h-[calc(100vh-3.5rem)] flex-col overflow-y-auto overscroll-contain relative">

@@ -73,7 +73,10 @@ async function rewriteLinks(directory) {
       await rewriteLinks(path);
     } else if (/\.(?:html|mdx?|txt)$/.test(entry.name)) {
       const source = await readFile(path, "utf8");
-      await writeFile(path, mountLinks(source.replaceAll("/sitemap-index.xml", "/sitemap.xml")));
+      // The shared header and footer own links on the entire Everruns site.
+      const parts = source.split(/(<(?:header|footer) class="er-chrome [^>]*>[\s\S]*?<\/(?:header|footer)>)/);
+      await writeFile(path, parts.map((part, i) => i % 2 ? part :
+        mountLinks(part.replaceAll("/sitemap-index.xml", "/sitemap.xml"))).join(""));
     }
   }
 }

@@ -19,8 +19,8 @@ const sections = await getSidebarSections(currentSlug, { collection });
 const showSections = sections.length >= 2;
 ---
 
-<header class="sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur-lg">
-  <div class="mx-auto flex h-14 items-center justify-between px-4 lg:px-6">
+<nav aria-label="agentd" class="sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur-lg">
+  <div class="mx-auto max-w-[1200px] flex h-14 items-center justify-between px-4 lg:px-6">
     <div class="flex items-center gap-3">
       <a href="/" class="group flex items-center gap-2 no-underline" aria-label="agentd home">
         <img src="/logo.svg" alt="" class="nb-brand-light size-6" />
@@ -52,17 +52,17 @@ const showSections = sections.length >= 2;
 
     <div class="flex items-center gap-2">
       {config.search !== false && <SearchTrigger />}
-      <a href="/quickstart/" class="hidden text-xs font-medium text-muted-foreground no-underline hover:text-foreground sm:inline">Docs</a>
+      <a href="/quickstart/" class="hidden text-xs font-medium text-muted-foreground no-underline hover:text-foreground sm:inline">Quickstart</a>
       {config.github && (
         <LinkButton
           href={config.github}
           variant="minimal"
           shape="square"
           size="sm"
-          aria-label="GitHub"
+          aria-label="agentd on GitHub"
           target="_blank"
           rel="noopener"
-          class="text-muted-foreground"
+          class="hidden min-[360px]:inline-flex text-muted-foreground"
         >
           <Icon name="ph:github-logo" class="h-4 w-4" />
         </LinkButton>
@@ -71,14 +71,13 @@ const showSections = sections.length >= 2;
       {showSidebar && (
         <Button
           variant="ghost"
-          shape="square"
           size="sm"
-          icon="ph:list"
-          aria-label="Open navigation"
+          icon="ph:book-open"
+          aria-label="Open agentd navigation"
           data-menu-btn
-          class="text-muted-foreground lg:hidden"
-        />
+          class="px-1 text-muted-foreground lg:hidden"
+        >Guides</Button>
       )}
     </div>
   </div>
-</header>
+</nav>

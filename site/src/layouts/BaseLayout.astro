@@ -3,6 +3,10 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/globals.css";
 import "../styles/prose.css";
+import "../site-chrome/chrome.css";
+import "../styles/site-frame.css";
+import header from "../site-chrome/header.html?raw";
+import footer from "../site-chrome/footer.html?raw";
 import { config } from "virtual:nimbus/config";
 import { getCollectionLlmsUrl, getVersionStatus } from "@cloudflare/nimbus-docs";
 import AgentDirective from "@/components/AgentDirective.astro";
@@ -23,6 +27,12 @@ const {
   collection,
   entryId,
 } = Astro.props;
+
+const siteHeader = header
+  .replace('aria-label="Open menu"', 'aria-label="Open Everruns menu" aria-controls="everruns-nav"')
+  .replace('class="er-h-nav"', 'class="er-h-nav" id="everruns-nav" aria-label="Everruns"')
+  .replace('class="er-h-nav-dropdown-toggle"', 'class="er-h-nav-dropdown-toggle" aria-current="true"')
+  .replace('href="https://everruns.com/agentd/"', '$& aria-current="location"');
 
 const lang = config.locale ?? "en";
 // Per-page agent-index pointer. For pages in non-primary or version
@@ -68,6 +78,7 @@ const llmsUrl = Astro.site
           const mode = resolveMode();
           if (mode === "dark") root.setAttribute("data-mode", "dark");
           else root.removeAttribute("data-mode");
+          root.dataset.theme = mode;
           root.style.colorScheme = mode;
           document.querySelectorAll("[data-nb-theme-toggle]").forEach((b) => {
             b.setAttribute("data-nb-state", mode);
@@ -109,10 +120,14 @@ const llmsUrl = Astro.site
       Skip to content
     </a>
     {markdownUrl && !isHiddenVersion && <AgentDirective markdownUrl={markdownUrl} llmsUrl={llmsUrl} />}
+    <Fragment set:html={siteHeader} />
     <slot />
+    <Fragment set:html={footer} />
     {config.search !== false && <SearchDialog />}
 
     <script>
+      import "../site-chrome/chrome.js";
+      import "../lib/site-navigation";
       import { codeCopy, headingAnchors } from "@cloudflare/nimbus-docs/client";
       import { initMermaidDiagrams } from "@/lib/mermaid";
 
