@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>Postgres for agents.</strong> Install one server. Run agents from any app.<br>
-  <a href="https://agentd.chaliy.name/">Docs</a> ·
+  <a href="https://agentd.everruns.com/">Docs</a> ·
   <a href="docs/install.md">Install</a> ·
   <a href="docs/quickstart.md">Quickstart</a> ·
   <a href="docs/app.md">Call it from your app</a> ·

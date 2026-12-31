@@ -11,6 +11,7 @@ node_modules/
 /site/src/content/docs/
 /site/.nimbus/
 /site/.wrangler/
+/site/legacy/.wrangler/
 
 .venv/
 /sdk/python/build/

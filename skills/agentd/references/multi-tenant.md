@@ -72,5 +72,5 @@ Usage arrives after the work is done, so a customer can go slightly over a
 limit. `DELETE` on a namespace removes its agents, secrets and key for good.
 Ask first.
 
-The [controller example](https://agentd.chaliy.name/examples/controller/) does
+The [controller example](https://agentd.everruns.com/examples/controller/) does
 all of this in Python.

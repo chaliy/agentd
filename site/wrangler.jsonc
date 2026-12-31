@@ -5,7 +5,7 @@
   "workers_dev": false,
   "routes": [
     {
-      "pattern": "agentd.chaliy.name",
+      "pattern": "agentd.everruns.com",
       "custom_domain": true
     }
   ],
