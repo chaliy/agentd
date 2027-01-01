@@ -1,4 +1,4 @@
-//! The shard as an Everruns Engine hosting profile.
+//! The shard as an Agentskit engine hosting profile.
 //!
 //! [`RaftHosting`] implements Engine's `SessionHosting`: every authority
 //! operation (create, admit, claim, renew, release, append, receipt, ...) is

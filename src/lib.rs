@@ -1,4 +1,4 @@
-//! Shards: in-memory, Raft-replicated session authorities for Everruns
+//! Shards: in-memory, Raft-replicated session authorities for Agentskit
 //! Engine (data plane v2). Ported from funout `0a0c0ec`.
 //!
 //! A fleet is made of shards. A shard is a few nodes running one Raft group;
@@ -7,7 +7,7 @@
 //! log, its inbox and the claim naming the executor of its current turn. The
 //! Raft log is the write-ahead log ([`wal::Wal`]); snapshots bound it.
 //!
-//! Each shard is an Everruns Engine hosting profile ([`hosting::RaftHosting`]):
+//! Each shard is an Agentskit engine hosting profile ([`hosting::RaftHosting`]):
 //! admission, execution epochs, receipts and commands are Raft commands
 //! applied by [`authority`], and executors run Engine's own session driver
 //! (`Engine::activate`), so every step's events are committed on a quorum

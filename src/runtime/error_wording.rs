@@ -1,6 +1,6 @@
 //! The words of a turn that failed for its provider.
 //!
-//! Everruns Core says to "ask an administrator to check the provider in
+//! Agentskit Core says to "ask an administrator to check the provider in
 //! Models", a page of the hosted product. The sentence becomes a message of
 //! the conversation, so people read it in apps that have no such page.
 //!

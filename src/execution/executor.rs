@@ -1,6 +1,6 @@
 //! An executor outside the shards (data plane v2 step 6, design.md
 //! "Executors"): a stateless process that pulls activations from every shard
-//! with credits and runs them with the Everruns Engine.
+//! with credits and runs them with the Agentskit engine.
 //!
 //! Decisions:
 //! - The executor runs Engine's activation against [`RaftHosting`] over a

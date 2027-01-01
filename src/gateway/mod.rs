@@ -2,7 +2,7 @@
 //!
 //! A gateway finds a session's shard through the directory (cached), then
 //! talks to any node of that shard; nodes forward writes to their leader.
-//! Creating and admitting go through the shard nodes' Everruns Engine
+//! Creating and admitting go through the shard nodes' Agentskit engine
 //! (`Engine::create_registered`, `Session::send_with_id`): admission returns
 //! once Engine's admit command is committed on a quorum, which is the
 //! durable receipt. The Everruns-shaped session calls are in

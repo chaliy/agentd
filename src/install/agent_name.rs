@@ -23,7 +23,7 @@ pub(crate) fn settle(
         }
         Some(_) => return Ok(None),
     }
-    // Everruns Core's rule for a name, narrower than the one for an id.
+    // Agentskit Core's rule for a name, narrower than the one for an id.
     let portable = agent
         .chars()
         .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');

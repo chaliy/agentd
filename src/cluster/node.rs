@@ -1,4 +1,4 @@
-//! One node of a shard: a Raft replica, an Everruns Engine executor, and
+//! One node of a shard: a Raft replica, an Agentskit engine executor, and
 //! (while it leads) the shard's dispatcher.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -116,7 +116,7 @@ fn turn_runtime() -> &'static tokio::runtime::Handle {
         .handle()
 }
 
-/// The Everruns Engine a node or an executor runs sessions with.
+/// The Agentskit engine a node or an executor runs sessions with.
 ///
 /// Decision: the Engine builds agents from definitions the shard keeps, not a
 /// fixed registry: a build is (definition key, definition format), and a
@@ -179,7 +179,7 @@ pub struct Node {
     dispatched: Mutex<HashMap<SessionId, Instant>>,
     /// Engine's session authority, backed by this shard.
     pub hosting: crate::hosting::RaftHosting,
-    /// The Everruns Engine this node runs sessions with.
+    /// The Agentskit engine this node runs sessions with.
     pub engine: agentskit::Engine,
     /// Running turns per executor and tenant, recounted at most every 100 ms.
     load: Mutex<Option<LoadCounts>>,

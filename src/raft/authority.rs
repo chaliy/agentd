@@ -1,4 +1,4 @@
-//! A session's authority under Everruns Engine.
+//! A session's authority under Agentskit engine.
 //!
 //! Engine's `SessionHosting` contract asks one consistency domain to own a
 //! session's binding, admitted input, canonical journal, receipts, execution
