@@ -7,28 +7,29 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import tomllib
+
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-REV = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["dependencies"]["everruns-core"]["rev"]
+# Historical measurement inputs are independent of the daemon's Rust dependencies.
+REV = "dcb14685fbc7006e06912f12dc2117675c39ff66"
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--quick"]):
-        raise SystemExit("Usage: verify [--quick] (offline checks only)")
-    cargo = Path(os.getenv("CARGO_HOME", Path.home() / ".cargo"))
-    candidates = list(cargo.glob(f"git/checkouts/everruns-*/{REV[:7]}*"))
+    if sys.argv[1:] not in ([], ["--quick"], ["--fetch"]):
+        raise SystemExit("Usage: verify [--quick | --fetch]")
+    checkout = ROOT / "target/verifiers/everruns-history.git"
+    if sys.argv[1:] == ["--fetch"]:
+        subprocess.run(["git", "init", "--bare", "--object-format=sha1", checkout], check=True)
+        subprocess.run(["git", "-C", checkout, "fetch", "--no-tags", "--depth=1",
+                        "https://github.com/everruns/everruns", REV], check=True)
+        return
     if os.getenv("EVERRUNS_CHECKOUT"):
-        candidates = [Path(os.environ["EVERRUNS_CHECKOUT"]).resolve()]
-    for checkout in candidates:
-        if subprocess.run(["git", "-C", checkout, "cat-file", "-e", REV],
-                          stderr=subprocess.DEVNULL).returncode == 0:
-            break
-    else:
-        raise SystemExit("Run cargo fetch --locked or set EVERRUNS_CHECKOUT to an Everruns clone")
-    # Read only committed code. Never write reports into Cargo's checkout or
-    # forward flags for dispatch, paid runs or recording new evidence.
+        checkout = Path(os.environ["EVERRUNS_CHECKOUT"]).resolve()
+    if subprocess.run(["git", "-C", checkout, "cat-file", "-e", REV],
+                      stderr=subprocess.DEVNULL).returncode:
+        raise SystemExit("Run verifiers/agents-75k/verify --fetch or set EVERRUNS_CHECKOUT")
+    # Never forward flags for fleet dispatch, paid runs or recording evidence.
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
         archive = work / "inputs.tar"

@@ -12,7 +12,7 @@ Run from the repository root. A failed assertion or missing prerequisite returns
 | `bash verifiers/image.sh IMAGE` | Verifies default command, authentication and recovery after container replacement | Requires Docker, jq, curl and OpenSSL |
 | `just examples` | Package submission, shared-room permissions, local repair, sandbox adapter cleanup and order changes | Simulated models and a local Daytona substitute |
 | `python3 verifiers/api_contract.py` | Validates OpenAPI 3.1 and the demo exchange with the debug binary | Install `openapi-spec-validator==0.9.0` first |
-| `just verify-75k` | [Pinned capacity model and historical evidence](agents-75k/RESULTS.md) | Requires a fetched Cargo checkout. No fleet load. |
+| `just verify-75k` | [Pinned capacity model and historical evidence](agents-75k/RESULTS.md) | Fetch the [historical inputs](agents-75k/README.md) once. No fleet load. |
 | `python3 verifiers/boundary.py` | Checks package identity, Everruns pins, hosted features, dependency graph and product-specific calls | Static guard, no network execution |
 | `bash verifiers/control-plane.sh` | Checks outbound control-plane paths stay in the link module | Literal Rust paths only |
 | `cargo test --locked` | Unit, storage compatibility, hosting conformance, protocol simulation and Raft tests | Excludes the bounded model and ignored stress tests |

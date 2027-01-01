@@ -29,17 +29,16 @@ verified 75k capacity result.**
 
 ## Reproduce the offline check
 
-Use Python 3.11+, Git, tar and the pinned Everruns dependency fetched by
-Cargo. Run from the agentd repository root.
+Use Python 3.11+, Git, tar and a one-time fetch of the historical inputs. Run from the agentd repository root.
 
 ```sh
-cargo fetch --locked
+verifiers/agents-75k/verify --fetch
 just verify-75k
 ```
 
 The [runner](verify) executes the pinned verifier's
 model and coding workload checks, mapping watched runtime files to this
-checkout. The offline run scored **9.32/100** and credited zero proven
+checkout. The 2027-01-01 offline run scored **9.08/100** and credited zero proven
 sessions. Its 11 coding scenarios differed from the reference profile by
 at most 1.9% against a 10% tolerance. The score measures available evidence.
 Zero credited sessions means the qualifying evidence is missing.
