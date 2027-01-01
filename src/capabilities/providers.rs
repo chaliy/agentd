@@ -28,16 +28,16 @@
 use std::sync::{Arc, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
-use everruns::hosting::services::{
+use agentskit::hosting::services::{
     AgentLoopError, DriverRegistry, HostProviders, ProviderConfig, ProviderStore, Result,
 };
-use everruns_contracts::dataplane::Connection;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::runtime_provider::ProviderKey;
-use everruns_contracts::typed_id::{ModelId, SessionId};
+use agentskit_contracts::dataplane::Connection;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::runtime_provider::ProviderKey;
+use agentskit_contracts::typed_id::{ModelId, SessionId};
 use parking_lot::Mutex;
 
-pub use everruns_contracts::dataplane::{
+pub use agentskit_contracts::dataplane::{
     LLM_PROVIDER as KIND, LlmProviderSettings as Settings, llm_provider_connection as connection_id,
 };
 
@@ -100,7 +100,7 @@ pub trait OrgMaterial: Send + Sync {
     async fn runtime_policy(
         &self,
         _org: &str,
-    ) -> anyhow::Result<Option<everruns_contracts::runtime::runtime_policy::RuntimePolicy>> {
+    ) -> anyhow::Result<Option<agentskit_contracts::runtime::runtime_policy::RuntimePolicy>> {
         Ok(None)
     }
     /// The org a session belongs to.
@@ -140,7 +140,7 @@ pub trait OrgMaterial: Send + Sync {
     async fn data_key(
         &self,
         org: &str,
-    ) -> anyhow::Result<Option<(everruns_contracts::dataplane_seal::Key, String)>> {
+    ) -> anyhow::Result<Option<(agentskit_contracts::dataplane_seal::Key, String)>> {
         let _ = org;
         anyhow::bail!("this node does not open session secrets")
     }
@@ -160,13 +160,13 @@ pub trait OrgMaterial: Send + Sync {
     fn turn_actor(
         &self,
         session: SessionId,
-    ) -> Option<everruns_contracts::runtime::capabilities::injected::SessionActor> {
+    ) -> Option<agentskit_contracts::runtime::capabilities::injected::SessionActor> {
         let _ = session;
         None
     }
     /// The input message of the turn `session` has open, from its own
     /// record, whoever sent it; `None` when no turn is open.
-    fn open_turn(&self, session: SessionId) -> Option<everruns_contracts::typed_id::MessageId> {
+    fn open_turn(&self, session: SessionId) -> Option<agentskit_contracts::typed_id::MessageId> {
         let _ = session;
         None
     }
@@ -175,8 +175,8 @@ pub trait OrgMaterial: Send + Sync {
     fn message_actor(
         &self,
         session: SessionId,
-        message: everruns_contracts::typed_id::MessageId,
-    ) -> Option<everruns_contracts::runtime::capabilities::injected::SessionActor> {
+        message: agentskit_contracts::typed_id::MessageId,
+    ) -> Option<agentskit_contracts::runtime::capabilities::injected::SessionActor> {
         let _ = (session, message);
         None
     }
@@ -195,9 +195,9 @@ pub trait OrgMaterial: Send + Sync {
     }
     /// The data plane's key, which session tokens for injected
     /// capabilities are signed with a key derived from
-    /// ([`session_token_pkcs8`](everruns_contracts::dataplane_seal::session_token_pkcs8));
+    /// ([`session_token_pkcs8`](agentskit_contracts::dataplane_seal::session_token_pkcs8));
     /// `None` where no control plane wraps keys (a standalone shard).
-    fn data_plane_key(&self) -> Option<everruns_contracts::dataplane_seal::Key> {
+    fn data_plane_key(&self) -> Option<agentskit_contracts::dataplane_seal::Key> {
         None
     }
     /// The orgs' MCP credentials, session tokens included; `None` on a
@@ -334,8 +334,8 @@ impl OrgProviders {
 /// [`Host::register_drivers`]: crate::host::Host::register_drivers
 pub fn drivers(host: &dyn crate::host::Host) -> DriverRegistry {
     let mut drivers = DriverRegistry::new();
-    everruns_drivers::register_drivers(&mut drivers);
-    everruns_llmsim::register_driver(&mut drivers);
+    agentskit_drivers::register_drivers(&mut drivers);
+    agentskit_llmsim::register_driver(&mut drivers);
     host.register_drivers(&mut drivers);
     drivers
 }
@@ -432,7 +432,7 @@ impl ProviderStore for OrgProviders {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::provider::DriverId;
+    use agentskit_contracts::provider::DriverId;
 
     /// prod 2026-12-05: an org on the hosted `everruns` provider failed its
     /// turn on the executor with "No driver registered for provider type
@@ -446,8 +446,8 @@ mod tests {
 
         let host = crate::host::StandardHost::new().drivers(|registry| {
             registry.register_external("hosted-models", |_config| {
-                Box::new(everruns_llmsim::LlmSimDriver::default_driver())
-                    as everruns_contracts::BoxedChatDriver
+                Box::new(agentskit_llmsim::LlmSimDriver::default_driver())
+                    as agentskit_contracts::BoxedChatDriver
             });
         });
         let with_host = drivers(&host);
@@ -525,7 +525,7 @@ mod tests {
             error.contains("anthropic") && error.contains("org-a"),
             "{error}"
         );
-        let shown = everruns_contracts::user_facing_error::classify_runtime_error_message(
+        let shown = agentskit_contracts::user_facing_error::classify_runtime_error_message(
             &error,
             &Default::default(),
         );

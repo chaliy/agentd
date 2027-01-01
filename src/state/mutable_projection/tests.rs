@@ -1,9 +1,9 @@
 use super::*;
 use crate::platform::Op;
-use everruns_contracts::runtime::session_resource::{
+use agentskit_contracts::runtime::session_resource::{
     RegisterSessionResource, SessionResourceStatus,
 };
-use everruns_contracts::typed_id::EventId;
+use agentskit_contracts::typed_id::EventId;
 use serde_json::json;
 
 fn state(active: u32) -> (ShardState, SessionId) {
@@ -368,7 +368,7 @@ fn incremental_catalog_sizes_match_full_encoding_with_escaping_deletes_and_lease
         }
     }
     let input=serde_json::from_value(json!({"session_id":id,"provider":"p","resource_type":"browser","external_id":"é-lease","display_name":"hello","owner_user_id":null,"connection_id":null,"lease_duration_seconds":900,"metadata":{"utf":"é\"\\\n"}})).unwrap();
-    let key = everruns_contracts::typed_id::LeasedResourceId::new();
+    let key = agentskit_contracts::typed_id::LeasedResourceId::new();
     assert!(matches!(
         change(&mut shard, id, RecordOp::UpsertLease { input, id: key }),
         Response::Value { .. }

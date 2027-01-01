@@ -95,7 +95,7 @@ pub async fn start(cfg: LinkedConfig, host: Arc<dyn Host>) -> anyhow::Result<Lin
     );
     // The control plane serves injected capabilities and Memory on its
     // loopback address, which the MCP client refuses for any other server.
-    everruns_core::mcp::trust_controller_origin(&control_plane);
+    agentskit_core::mcp::trust_controller_origin(&control_plane);
 
     let store_url = match &cfg.store {
         Some(url) => url.clone(),

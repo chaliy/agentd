@@ -15,11 +15,11 @@
 //! - An image by `url` is passed on as it is.
 //! - Any other kind (audio, tool calls) is refused with its name.
 
+use agentskit_contracts::runtime::attachments::attachment_path;
+use agentskit_contracts::runtime::message::{ContentPart, ImageFileContentPart};
+use agentskit_contracts::runtime::session_file::InitialFile;
+use agentskit_contracts::typed_id::ImageId;
 use base64::Engine as _;
-use everruns_contracts::runtime::attachments::attachment_path;
-use everruns_contracts::runtime::message::{ContentPart, ImageFileContentPart};
-use everruns_contracts::runtime::session_file::InitialFile;
-use everruns_contracts::typed_id::ImageId;
 use serde_json::Value;
 
 /// One part of a message as it arrived.
@@ -96,14 +96,14 @@ pub fn text_only(parts: &[ContentPart]) -> Option<String> {
 /// derivation as the edge's command transport (`edge::commands`), so a
 /// retried send is admitted once whichever way it came.
 pub fn client_message_id(
-    session: everruns_contracts::typed_id::SessionId,
+    session: agentskit_contracts::typed_id::SessionId,
     key: uuid::Uuid,
-) -> everruns_contracts::typed_id::MessageId {
+) -> agentskit_contracts::typed_id::MessageId {
     let uuid = uuid::Uuid::new_v5(
         &uuid::Uuid::NAMESPACE_OID,
         format!("message:{session}:{key}").as_bytes(),
     );
-    everruns_contracts::typed_id::MessageId::from_uuid(uuid)
+    agentskit_contracts::typed_id::MessageId::from_uuid(uuid)
 }
 
 #[cfg(test)]
@@ -121,7 +121,7 @@ mod tests {
             { "type": "text", "text": "look" },
             { "type": "image", "url": "https://example.com/a.png" },
             { "type": "image_file", "image_id": ImageId::new() },
-            { "type": "file", "file_id": everruns_contracts::typed_id::FileId::new(), "filename": "a.pdf" },
+            { "type": "file", "file_id": agentskit_contracts::typed_id::FileId::new(), "filename": "a.pdf" },
         ]))
         .unwrap();
         assert_eq!(taken.len(), 4);

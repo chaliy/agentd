@@ -1,5 +1,9 @@
 # agentd knowledge history
 
+## 2027-01-01
+
+- Moved the [framework dependencies](foundations/upstream.md) to Agentskit and pinned historical workload inputs independently.
+
 ## 2026-12-31
 
 - Integrated the [shared Everruns navigation](foundations/upstream.md) while keeping agentd guides and search local.

@@ -9,9 +9,9 @@
 //! recognizes such a message by its `error_code`, never shown to the model,
 //! so new words change nothing for the turns after it.
 
-use everruns_contracts::user_facing_error::codes::PROVIDER_MISCONFIGURED;
-use everruns_core::events::EventData;
-use everruns_core::message::ContentPart;
+use agentskit_contracts::user_facing_error::codes::PROVIDER_MISCONFIGURED;
+use agentskit_core::events::EventData;
+use agentskit_core::message::ContentPart;
 
 const HOSTED: &str = "Ask an administrator to check the provider in Models.";
 const HERE: &str = "Check that the agent's provider exists and that its key works.";
@@ -45,12 +45,12 @@ pub(crate) fn reword(data: &mut EventData) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::user_facing_error::UserFacingError;
-    use everruns_core::events::TurnFailedData;
+    use agentskit_contracts::user_facing_error::UserFacingError;
+    use agentskit_core::events::TurnFailedData;
 
     fn reworded(code: &str, error: String) -> String {
         let mut data = EventData::TurnFailed(TurnFailedData {
-            turn_id: everruns_contracts::typed_id::TurnId::new(),
+            turn_id: agentskit_contracts::typed_id::TurnId::new(),
             error,
             error_code: Some(code.into()),
             error_fields: None,

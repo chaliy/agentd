@@ -10,14 +10,14 @@ use std::convert::Infallible;
 use std::sync::Arc;
 use std::time::Duration;
 
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::sse::{Event as SseEvent, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response as HttpResponse};
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
 use futures::Stream;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -861,7 +861,7 @@ impl SessionView {
                 .finished
                 .back()
                 .and_then(|(turn, _)| s.authority.terminal.get(turn))
-                .map(|event| event.event_type == everruns_core::TURN_COMPLETED),
+                .map(|event| event.event_type == agentskit_core::TURN_COMPLETED),
             placement: s.placement,
             tenant: s.tenant.clone(),
             detached: s.authority.detached.len(),
@@ -1172,7 +1172,7 @@ pub struct CreateBody {
     /// The session that started it, when it is a subagent
     /// ([`crate::platform::Platform::origin`]).
     #[serde(default)]
-    pub subagent: Option<everruns_contracts::dataplane::SubagentOrigin>,
+    pub subagent: Option<agentskit_contracts::dataplane::SubagentOrigin>,
     /// The person who owns it ([`crate::platform::Platform::owner`]).
     #[serde(default)]
     pub owner: Option<String>,
@@ -1262,18 +1262,18 @@ pub struct MessageBody {
     /// (step 11.6). An image or file part refers to an attachment already
     /// in the session's files (`/attachments/<id>/`).
     #[serde(default)]
-    pub parts: Vec<everruns_core::ContentPart>,
-    pub id: everruns_contracts::typed_id::MessageId,
+    pub parts: Vec<agentskit_core::ContentPart>,
+    pub id: agentskit_contracts::typed_id::MessageId,
     /// Who wrote it, when not the person (an agent trigger, step 11.4).
     #[serde(default)]
-    pub origin: Option<everruns_contracts::message_origin::MessageOrigin>,
+    pub origin: Option<agentskit_contracts::message_origin::MessageOrigin>,
     /// The message's own metadata (a channel's thread and platform ids,
     /// step 11.5).
     #[serde(default)]
     pub metadata: Option<std::collections::HashMap<String, serde_json::Value>>,
     /// The channel participant who wrote it (step 11.5).
     #[serde(default)]
-    pub external_actor: Option<everruns_core::ExternalActor>,
+    pub external_actor: Option<agentskit_core::ExternalActor>,
     /// The person who sent it (a user id), from a trusted admission path:
     /// the gateway's verified org token or the control plane
     /// (`senders.rs`). Recorded before the message is admitted.
@@ -1282,7 +1282,7 @@ pub struct MessageBody {
     /// The message's runtime controls (reasoning effort, model, speed),
     /// which the turn reads from its last user message, as on v1.
     #[serde(default)]
-    pub controls: Option<everruns_core::Controls>,
+    pub controls: Option<agentskit_core::Controls>,
 }
 
 /// Why a message to a session still being imported is refused.
@@ -1332,7 +1332,7 @@ async fn send_message(
             other => return Ok(Json(other)),
         }
     }
-    let mut input = everruns::InputMessage::user(body.text);
+    let mut input = agentskit::InputMessage::user(body.text);
     if !body.parts.is_empty() {
         input.content = body.parts;
     }
@@ -1348,8 +1348,8 @@ async fn send_message(
             // A channel delivers a started turn's reply itself; a steered
             // message's reply comes in the turn already running.
             let disposition = match sent.disposition {
-                everruns::SendDisposition::Started => "started",
-                everruns::SendDisposition::Steered => "steered",
+                agentskit::SendDisposition::Started => "started",
+                agentskit::SendDisposition::Steered => "steered",
                 _ => "pending",
             };
             ShardReply::Ok {
@@ -1374,10 +1374,10 @@ async fn send_message(
 async fn missing_attachment(
     node: &Node,
     session: SessionId,
-    parts: &[everruns_core::ContentPart],
+    parts: &[agentskit_core::ContentPart],
 ) -> Option<String> {
-    use everruns_core::ContentPart;
-    use everruns_core::session_files::SessionFileSystem as _;
+    use agentskit_core::ContentPart;
+    use agentskit_core::session_files::SessionFileSystem as _;
     let files = node.hosting.workspace_api();
     let mut synced = false;
     for part in parts {
@@ -1388,7 +1388,7 @@ async fn missing_attachment(
         };
         let dir = format!(
             "{}/{id}",
-            everruns_contracts::runtime::attachments::ATTACHMENTS_ROOT
+            agentskit_contracts::runtime::attachments::ATTACHMENTS_ROOT
         );
         loop {
             let held = files
@@ -1415,7 +1415,7 @@ async fn missing_attachment(
 #[derive(Deserialize)]
 pub struct CancelBody {
     /// The admitted message whose turn to cancel.
-    pub input: everruns_contracts::typed_id::MessageId,
+    pub input: agentskit_contracts::typed_id::MessageId,
     /// The cancel command's own id (retry-safe).
     pub id: uuid::Uuid,
 }
@@ -1426,7 +1426,7 @@ async fn cancel(
     Path(session): Path<String>,
     Json(body): Json<CancelBody>,
 ) -> Result<Json<ShardReply>, (StatusCode, String)> {
-    use everruns::hosting::SessionHosting as _;
+    use agentskit::hosting::SessionHosting as _;
     let id = parse(&session)?;
     let reply = match node.hosting.cancel(id, body.id, body.input).await {
         Ok(()) => ShardReply::Ok {

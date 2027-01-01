@@ -10,12 +10,12 @@
 
 use std::sync::Arc;
 
+use agentskit_contracts::runtime::work_report::{WORK_REPORT_EVENT_TYPES, WorkReport};
+use agentskit_core::SessionResourceEntry;
+use agentskit_core::events::{Event, EventData};
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
-use everruns_contracts::runtime::work_report::{WORK_REPORT_EVENT_TYPES, WorkReport};
-use everruns_core::SessionResourceEntry;
-use everruns_core::events::{Event, EventData};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -139,8 +139,8 @@ pub(crate) async fn shard_resources(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
-    use everruns_core::events::{EventContext, TurnCompletedData, TurnStartedData};
+    use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+    use agentskit_core::events::{EventContext, TurnCompletedData, TurnStartedData};
 
     fn started(session: SessionId, turn: TurnId) -> Event {
         let context = EventContext {

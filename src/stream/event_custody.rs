@@ -4,9 +4,9 @@
 //! restores and later incarnation numbers cannot reinterpret that position.
 use std::collections::BTreeSet;
 
-use everruns_contracts::dataplane::{SessionEventPage, SessionEventRow};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
+use agentskit_contracts::dataplane::{SessionEventPage, SessionEventRow};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
 use futures::TryStreamExt;
 use object_store::{ObjectStoreExt, PutMode, PutOptions};
 use serde::{Deserialize, Serialize};

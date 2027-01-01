@@ -1,6 +1,6 @@
 //! Versioned public session responses, independent of shard snapshot types.
 
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use serde::{Deserialize, Serialize};
 
 /// Existing session fields remain stable within this public API version.

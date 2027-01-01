@@ -25,11 +25,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
+use agentskit_contracts::typed_id::{MessageId, SessionId};
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use everruns_contracts::typed_id::{MessageId, SessionId};
 use parking_lot::Mutex;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -83,10 +83,10 @@ const ATTEMPT_TIMEOUT: Duration = Duration::from_secs(10);
 
 pub struct Gateway {
     runtime_catalog: std::sync::OnceLock<
-        Arc<everruns_contracts::runtime::capability_catalog::CapabilityCatalog>,
+        Arc<agentskit_contracts::runtime::capability_catalog::CapabilityCatalog>,
     >,
-    capabilities: std::sync::OnceLock<Arc<everruns_core::capabilities::CapabilityRegistry>>,
-    drivers: std::sync::OnceLock<Arc<everruns::hosting::services::DriverRegistry>>,
+    capabilities: std::sync::OnceLock<Arc<agentskit_core::capabilities::CapabilityRegistry>>,
+    drivers: std::sync::OnceLock<Arc<agentskit::hosting::services::DriverRegistry>>,
     topology: TopologySource,
     /// The directory shard's shard registry, refreshed every second.
     registry: Mutex<crate::api::Registry>,
@@ -108,7 +108,7 @@ pub struct Gateway {
     /// Assigned tenants never change; an unassigned session is not cached.
     tenants: Mutex<HashMap<SessionId, String>>,
     /// The data plane's key, when linked (`ControlPlane::dp_key`).
-    dp_key: Mutex<Option<everruns_contracts::dataplane_seal::Key>>,
+    dp_key: Mutex<Option<agentskit_contracts::dataplane_seal::Key>>,
     /// Each shard's stream view, for finding a session's stream node.
     pub(crate) views: crate::stream::Deliver,
     /// The install this gateway serves the push API for (`install.rs`).
@@ -173,7 +173,7 @@ impl Gateway {
     /// Operator composition also applies when restoring historical images.
     pub fn set_capability_catalog(
         &self,
-        catalog: Option<Arc<everruns_contracts::runtime::capability_catalog::CapabilityCatalog>>,
+        catalog: Option<Arc<agentskit_contracts::runtime::capability_catalog::CapabilityCatalog>>,
     ) {
         if let Some(catalog) = catalog {
             let _ = self.runtime_catalog.set(catalog);
@@ -200,13 +200,13 @@ impl Gateway {
     /// Native capability composition for starter-file resolution.
     pub fn set_capability_registry(
         &self,
-        registry: Arc<everruns_core::capabilities::CapabilityRegistry>,
+        registry: Arc<agentskit_core::capabilities::CapabilityRegistry>,
     ) {
         let _ = self.capabilities.set(registry);
     }
     pub(crate) fn capability_registry(
         &self,
-    ) -> Arc<everruns_core::capabilities::CapabilityRegistry> {
+    ) -> Arc<agentskit_core::capabilities::CapabilityRegistry> {
         self.capabilities
             .get()
             .cloned()
@@ -214,11 +214,11 @@ impl Gateway {
     }
 
     /// The model drivers of the host's build, which its providers may name.
-    pub fn set_driver_registry(&self, drivers: Arc<everruns::hosting::services::DriverRegistry>) {
+    pub fn set_driver_registry(&self, drivers: Arc<agentskit::hosting::services::DriverRegistry>) {
         let _ = self.drivers.set(drivers);
     }
 
-    pub(crate) fn driver_registry(&self) -> Arc<everruns::hosting::services::DriverRegistry> {
+    pub(crate) fn driver_registry(&self) -> Arc<agentskit::hosting::services::DriverRegistry> {
         self.drivers
             .get_or_init(|| Arc::new(crate::providers::drivers(&crate::host::StandardHost::new())))
             .clone()
@@ -229,12 +229,12 @@ impl Gateway {
     }
 
     /// Use `key` as the data plane's key.
-    pub fn set_dp_key(&self, key: Option<everruns_contracts::dataplane_seal::Key>) {
+    pub fn set_dp_key(&self, key: Option<agentskit_contracts::dataplane_seal::Key>) {
         *self.dp_key.lock() = key;
     }
 
     /// The data plane's key; none when this data plane is not linked.
-    pub fn dp_key(&self) -> Option<everruns_contracts::dataplane_seal::Key> {
+    pub fn dp_key(&self) -> Option<agentskit_contracts::dataplane_seal::Key> {
         *self.dp_key.lock()
     }
 
@@ -884,7 +884,7 @@ impl Gateway {
         &self,
         session: SessionId,
         text: String,
-        parts: Vec<everruns_core::ContentPart>,
+        parts: Vec<agentskit_core::ContentPart>,
         id: Option<MessageId>,
     ) -> Result<Value, ApiError> {
         self.admit_from(session, text, parts, id, None).await
@@ -897,7 +897,7 @@ impl Gateway {
         &self,
         session: SessionId,
         text: String,
-        parts: Vec<everruns_core::ContentPart>,
+        parts: Vec<agentskit_core::ContentPart>,
         id: Option<MessageId>,
         sender: Option<String>,
     ) -> Result<Value, ApiError> {
@@ -911,10 +911,10 @@ impl Gateway {
         &self,
         session: SessionId,
         text: String,
-        parts: Vec<everruns_core::ContentPart>,
+        parts: Vec<agentskit_core::ContentPart>,
         id: Option<MessageId>,
         sender: Option<String>,
-        controls: Option<everruns_core::Controls>,
+        controls: Option<agentskit_core::Controls>,
     ) -> Result<Value, ApiError> {
         self.admit_message(
             session,
@@ -1074,7 +1074,7 @@ pub struct Joining {
     pub importing: bool,
     /// The session that started it, when it is a subagent
     /// ([`crate::platform::Platform::origin`]).
-    pub subagent: Option<everruns_contracts::dataplane::SubagentOrigin>,
+    pub subagent: Option<agentskit_contracts::dataplane::SubagentOrigin>,
     /// The person who owns it ([`crate::platform::Platform::owner`]).
     pub owner: Option<String>,
     /// Its labels (`install.rs`), immutable.

@@ -12,7 +12,7 @@
 //! the session back in `own` at `g + 2`, above anything the move may have
 //! installed, and the source thaws at that generation.
 
-use everruns::SessionId;
+use agentskit::SessionId;
 
 use crate::state::{Command, Placed, Response, ShardId};
 

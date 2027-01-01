@@ -19,8 +19,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
 use futures::TryStreamExt;
 use object_store::path::Path;
 use object_store::{ObjectStore, ObjectStoreExt, PutPayload};
@@ -30,7 +30,7 @@ use serde::{Deserialize, Serialize};
 /// (Everruns projects model input from exactly these three) and
 /// `session.started`, whose presence tells the runtime the session began.
 pub fn is_context(event_type: &str) -> bool {
-    use everruns_contracts::runtime::events::{
+    use agentskit_contracts::runtime::events::{
         INPUT_MESSAGE, OUTPUT_MESSAGE_COMPLETED, SESSION_STARTED, TOOL_COMPLETED,
     };
     matches!(

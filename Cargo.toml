@@ -50,15 +50,15 @@ regex = "1.11"
 parking_lot = "0.13"
 dialoguer = "0.12"
 console = "0.16"
-everruns-core = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
-everruns-llmsim = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
-everruns-capabilities = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
-everruns-contracts = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
-everruns-drivers = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
-everruns-integrations = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
-everruns-coding = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
-everruns = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484", default-features = false }
-everruns-cli-contract = { git = "https://github.com/everruns/everruns", rev = "2020d7c72f74f2f840bbd439698efb80e70b3484" }
+agentskit-core = { git = "https://github.com/everruns/agentskit", rev = "ae6144e9511c71820e60cd1dff9fe2393f1fead0", default-features = false }
+agentskit-llmsim = { git = "https://github.com/everruns/agentskit", rev = "ae6144e9511c71820e60cd1dff9fe2393f1fead0", default-features = false }
+agentskit-capabilities = { git = "https://github.com/everruns/agentskit", rev = "ae6144e9511c71820e60cd1dff9fe2393f1fead0", default-features = false }
+agentskit-contracts = { git = "https://github.com/everruns/agentskit", rev = "ae6144e9511c71820e60cd1dff9fe2393f1fead0", default-features = false }
+agentskit-drivers = { git = "https://github.com/everruns/agentskit", rev = "ae6144e9511c71820e60cd1dff9fe2393f1fead0", default-features = false }
+agentskit-integrations = { git = "https://github.com/everruns/agentskit", rev = "ae6144e9511c71820e60cd1dff9fe2393f1fead0", default-features = false }
+agentskit-coding = { git = "https://github.com/everruns/agentskit", rev = "ae6144e9511c71820e60cd1dff9fe2393f1fead0", default-features = false }
+agentskit = { git = "https://github.com/everruns/agentskit", rev = "ae6144e9511c71820e60cd1dff9fe2393f1fead0", default-features = false }
+agentskit-cli-contract = { git = "https://github.com/everruns/agentskit", rev = "ae6144e9511c71820e60cd1dff9fe2393f1fead0" }
 moka = { version = "0.12", features = ["future", "sync"] }
 lru = "0.19.2"
 tempfile = "3"
@@ -70,21 +70,21 @@ tar = "0.4"
 zstd = "0.14"
 
 [features]
-monty = ["everruns-capabilities/monty", "everruns/monty"]
+monty = ["agentskit-capabilities/monty", "agentskit/monty"]
 store-faults = []
 
 [dependencies]
 libc.workspace = true
-everruns = { workspace = true, features = ["macros", "capabilities", "builtins", "filesystem", "agent-package-fs", "mcp", "sql-database", "utility-llm"] }
-everruns-core = { workspace = true, features = ["host", "direct-egress", "session-token"] }
-everruns-contracts = { workspace = true, features = ["dataplane-seal", "http-body"] }
-everruns-cli-contract = { workspace = true, features = ["terminal-ui"] }
+agentskit = { workspace = true, features = ["macros", "capabilities", "builtins", "filesystem", "agent-package-fs", "mcp", "sql-database", "utility-llm"] }
+agentskit-core = { workspace = true, features = ["host", "direct-egress", "session-token"] }
+agentskit-contracts = { workspace = true, features = ["dataplane-seal", "http-body"] }
+agentskit-cli-contract = { workspace = true, features = ["terminal-ui"] }
 # Portable capabilities, environment configuration and managed sandboxes for
 # generic executors. Product catalog and embedded Platform documentation belong
 # to the agentd-hosted companion.
-everruns-capabilities = { workspace = true, features = ["environment-capabilities", "portable-builtins", "a2a", "ag-ui"] }
-everruns-coding = { workspace = true }
-everruns-integrations = { workspace = true, features = ["bashkit", "github", "web-fetch", "web-search", "image-generation", "video-generation", "daytona", "e2b", "boxd", "modal", "kubernetes-sandbox", "brave-search", "browserless", "cursor", "duckduckgo", "parallel"] }
+agentskit-capabilities = { workspace = true, features = ["environment-capabilities", "portable-builtins", "a2a", "ag-ui"] }
+agentskit-coding = { workspace = true }
+agentskit-integrations = { workspace = true, features = ["bashkit", "github", "web-fetch", "web-search", "image-generation", "video-generation", "daytona", "e2b", "boxd", "modal", "kubernetes-sandbox", "brave-search", "browserless", "cursor", "duckduckgo", "parallel"] }
 openraft = { version = "=0.9.26", features = ["serde", "storage-v2"] }
 tokio.workspace = true
 tokio-stream = { workspace = true, features = ["sync"] }
@@ -130,7 +130,7 @@ hyper.workspace = true
 hyper-util.workspace = true
 # Agent files `agentd push` reads (`push.rs`).
 serde-saphyr.workspace = true
-everruns-drivers = { workspace = true, features = [
+agentskit-drivers = { workspace = true, features = [
     "chatgpt",
     "anthropic",
     "bedrock",
@@ -144,7 +144,7 @@ everruns-drivers = { workspace = true, features = [
     "openrouter",
     "vercel",
 ] }
-everruns-llmsim.workspace = true
+agentskit-llmsim.workspace = true
 # The `agentd` binary's allocator (see `main.rs`).
 tikv-jemallocator.workspace = true
 # Allocator figures for `/shard/stats` (`heap.rs`).
@@ -158,7 +158,7 @@ name = "agentd"
 path = "src/main.rs"
 
 [dev-dependencies]
-everruns = { workspace = true, features = ["hosting-conformance", "openai"] }
+agentskit = { workspace = true, features = ["hosting-conformance", "openai"] }
 tokio = { workspace = true, features = ["test-util"] }
 # Exhaustive model checking of the shard protocols on the real state machine
 # (tests/protocol_model.rs). Test-only.

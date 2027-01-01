@@ -264,7 +264,7 @@ fn split(text: &str, max: usize) -> Vec<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
 
     type Written = std::pin::Pin<
         Box<dyn std::future::Future<Output = Result<(Response, u64), String>> + Send>,

@@ -1,11 +1,11 @@
 use super::*;
-use everruns_contracts::runtime::connection_services::{
+use agentskit_contracts::runtime::connection_services::{
     DecisionModelBinding, DecisionModelExecutor, DecisionModelExecutorExt,
 };
-use everruns_contracts::runtime::tool_context::{ToolContext, ToolContextExtensions};
-use everruns_contracts::runtime::{DecisionOutcome, DecisionRequest};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::host::HostBackends;
+use agentskit_contracts::runtime::tool_context::{ToolContext, ToolContextExtensions};
+use agentskit_contracts::runtime::{DecisionOutcome, DecisionRequest};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::host::HostBackends;
 
 struct Executor;
 #[async_trait::async_trait]
@@ -15,8 +15,8 @@ impl DecisionModelExecutor for Executor {
         _: DecisionModelBinding,
         _: DecisionRequest,
         _: &ToolContext,
-    ) -> everruns_contracts::error::Result<DecisionOutcome> {
-        Err(everruns_contracts::error::AgentLoopError::tool(
+    ) -> agentskit_contracts::error::Result<DecisionOutcome> {
+        Err(agentskit_contracts::error::AgentLoopError::tool(
             "fixture executor",
         ))
     }

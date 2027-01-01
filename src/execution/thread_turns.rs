@@ -14,9 +14,9 @@
 //! - Best-effort and off the append path, like v1's listener: a missed
 //!   transition costs a stale status, never a turn.
 
-use everruns_capabilities::capabilities::threads::{ThreadTurn, settle_thread_turn};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
+use agentskit_capabilities::capabilities::threads::{ThreadTurn, settle_thread_turn};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
 
 use crate::hosting::Port;
 use crate::tasks::ShardTasks;
@@ -24,10 +24,10 @@ use crate::tasks::ShardTasks;
 /// How a turn event moves a thread's assignment, if it is a turn event.
 pub(crate) fn thread_turn(event_type: &str) -> Option<ThreadTurn> {
     match event_type {
-        everruns_core::TURN_STARTED => Some(ThreadTurn::Started),
-        everruns_core::TURN_COMPLETED => Some(ThreadTurn::Completed),
-        everruns_core::TURN_CANCELLED => Some(ThreadTurn::Cancelled),
-        everruns_core::TURN_FAILED => Some(ThreadTurn::Failed),
+        agentskit_core::TURN_STARTED => Some(ThreadTurn::Started),
+        agentskit_core::TURN_COMPLETED => Some(ThreadTurn::Completed),
+        agentskit_core::TURN_CANCELLED => Some(ThreadTurn::Cancelled),
+        agentskit_core::TURN_FAILED => Some(ThreadTurn::Failed),
         _ => None,
     }
 }

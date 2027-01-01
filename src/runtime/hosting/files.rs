@@ -23,18 +23,18 @@ use std::collections::BTreeMap;
 
 use futures::StreamExt;
 
-use everruns::hosting::EnvironmentFactory;
-use everruns::{
+use agentskit::hosting::EnvironmentFactory;
+use agentskit::{
     Environment, Workspace, WorkspaceBackend, WorkspaceBackendId, WorkspaceBinding,
     WorkspaceCheckpoint, WorkspaceDescriptor, WorkspaceDiff, WorkspaceError,
     WorkspaceHeadDescriptor, WorkspaceHeadId, WorkspaceHeadRequest, WorkspaceHeadResource,
     WorkspaceHeadStatus,
 };
-use everruns_contracts::typed_id::WorkspaceId;
-use everruns_core::session_file::{
+use agentskit_contracts::typed_id::WorkspaceId;
+use agentskit_core::session_file::{
     FileInfo, FileStat, GrepMatch, GrepOptions, GrepSearchResult, InitialFile, SessionFile,
 };
-use everruns_core::session_files::SessionFileSystem;
+use agentskit_core::session_files::SessionFileSystem;
 
 use crate::files::{Change, Content, Entry, INLINE_MAX};
 
@@ -96,7 +96,7 @@ impl ShardFiles {
 }
 
 fn path_of(input: &str) -> String {
-    everruns_core::session_path::to_session_path(input)
+    agentskit_core::session_path::to_session_path(input)
 }
 
 fn name_of(path: &str) -> String {
@@ -206,7 +206,7 @@ impl ShardFiles {
         session: SessionId,
         access: &crate::api_files::MountAccess,
     ) -> Result<bool> {
-        use everruns_contracts::session_sandbox::SESSION_SANDBOX_SECRET_NAME;
+        use agentskit_contracts::session_sandbox::SESSION_SANDBOX_SECRET_NAME;
         self.inner
             .read(session, |state| {
                 state.tenant == access.tenant
@@ -544,7 +544,7 @@ impl ShardFiles {
             )));
         }
         let matcher = path_pattern
-            .map(everruns_core::session_path::GrepPathPattern::new)
+            .map(agentskit_core::session_path::GrepPathPattern::new)
             .transpose()?;
         let mut total = 0usize;
         let mut files = Vec::new();
@@ -771,7 +771,7 @@ impl SessionFileSystem for ShardFiles {
     ) -> Result<GrepSearchResult> {
         let regex = regex_of(pattern)?;
         let files = self.scan(session, options.path_pattern.as_deref()).await?;
-        Ok(everruns_core::session_file::build_grep_search_result(
+        Ok(agentskit_core::session_file::build_grep_search_result(
             files, &regex, options,
         ))
     }

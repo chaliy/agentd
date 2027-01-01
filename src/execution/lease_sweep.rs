@@ -21,8 +21,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use everruns_contracts::runtime::LeasedResource;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::runtime::LeasedResource;
+use agentskit_contracts::typed_id::SessionId;
 
 use crate::hosting::RaftHosting;
 use crate::state::ShardState;
@@ -115,17 +115,17 @@ pub async fn sweep(hosting: &RaftHosting, due: Vec<(SessionId, LeasedResource)>)
 pub(crate) struct NoKeys;
 
 #[async_trait::async_trait]
-impl everruns_core::UserConnectionResolver for NoKeys {
+impl agentskit_core::UserConnectionResolver for NoKeys {
     async fn get_connection_token(
         &self,
         _session: SessionId,
         _provider: &str,
-    ) -> everruns_contracts::error::Result<Option<String>> {
+    ) -> agentskit_contracts::error::Result<Option<String>> {
         Ok(None)
     }
 }
 
-pub(crate) fn no_keys() -> Arc<dyn everruns_core::UserConnectionResolver> {
+pub(crate) fn no_keys() -> Arc<dyn agentskit_core::UserConnectionResolver> {
     Arc::new(NoKeys)
 }
 

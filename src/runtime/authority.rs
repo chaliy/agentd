@@ -2,13 +2,13 @@
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::runtime_authority::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::runtime_authority::{
     AUTHORIZE_DETACHED_TOOL, AuthorityReply, DetachedAuthorization, PREPARE_CHILD_TOOL,
     PrepareChild, PreparedChild, RuntimeAuthority,
 };
-use everruns_contracts::typed_id::{MessageId, SessionId};
+use agentskit_contracts::typed_id::{MessageId, SessionId};
+use async_trait::async_trait;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
@@ -181,7 +181,7 @@ mod tests {
         let authority = McpRuntimeAuthority::for_session(Some(&fixture.material), parent).unwrap();
         let request = PrepareChild {
             child_id: SessionId::new(),
-            harness_id: everruns_contracts::typed_id::HarnessId::new(),
+            harness_id: agentskit_contracts::typed_id::HarnessId::new(),
             agent_id: None,
             title: None,
             locale: None,

@@ -36,8 +36,8 @@
 
 use std::time::Duration;
 
+use agentskit_contracts::typed_id::SessionId;
 use bytes::Bytes;
-use everruns_contracts::typed_id::SessionId;
 use futures::TryStreamExt;
 use object_store::path::Path;
 use object_store::{ObjectStoreExt, PutMode, PutOptions, PutPayload};

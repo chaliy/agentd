@@ -16,10 +16,10 @@ use std::collections::BTreeMap;
 use std::io::{self, IsTerminal, Write};
 use std::time::Duration;
 
+use agentskit_cli_contract::ui;
+use agentskit_contracts::typed_id::MessageId;
 use anyhow::Result;
 use clap::Args;
-use everruns_cli_contract::ui;
-use everruns_contracts::typed_id::MessageId;
 use serde_json::{Value, json};
 use tokio::time::Instant;
 

@@ -9,11 +9,11 @@
 
 use std::sync::Arc;
 
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
 use serde::Deserialize;
 
 use crate::api::{After, Lookup, lookup, parse};
@@ -282,8 +282,8 @@ mod tests {
     async fn event_pages_cover_stored_and_resident_history_in_bounded_steps() {
         use crate::state::SessionState;
         use crate::store::Store;
-        use everruns_contracts::typed_id::SessionId;
-        use everruns_core::events::{Event, EventContext, SessionActivatedData};
+        use agentskit_contracts::typed_id::SessionId;
+        use agentskit_core::events::{Event, EventContext, SessionActivatedData};
 
         let session = SessionId::new();
         let events: Vec<Event> = (1..=30)
@@ -292,8 +292,8 @@ mod tests {
                     session,
                     EventContext::default(),
                     SessionActivatedData {
-                        turn_id: everruns_contracts::typed_id::TurnId::new(),
-                        input_message_id: everruns_contracts::typed_id::MessageId::new(),
+                        turn_id: agentskit_contracts::typed_id::TurnId::new(),
+                        input_message_id: agentskit_contracts::typed_id::MessageId::new(),
                     },
                 );
                 e.sequence = Some(seq);
@@ -407,7 +407,7 @@ mod tests {
 mod cpu_tests {
     use super::*;
     use crate::{state::SessionState, store::Store};
-    use everruns_core::events::{EventContext, InputMessageData};
+    use agentskit_core::events::{EventContext, InputMessageData};
     #[tokio::test(flavor = "current_thread")]
     async fn jumbo_stored_page_decode_and_payload_resolution_leave_heartbeat_running() {
         for blobs in [false, true] {
@@ -423,7 +423,7 @@ mod cpu_tests {
             let mut original = Event::new(
                 session,
                 EventContext::empty(),
-                InputMessageData::new(everruns_core::RuntimeMessage::user(text)),
+                InputMessageData::new(agentskit_core::RuntimeMessage::user(text)),
             );
             original.sequence = Some(1);
             let segment = store.put_segment(session, &[original], 0).await.unwrap();

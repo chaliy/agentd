@@ -4,7 +4,7 @@ use super::{Change, Command, Response, ShardState};
 impl ShardState {
     fn schedule_inventory_command(&self, command: &Command) -> (bool, bool) {
         use crate::platform::Op;
-        use everruns_core::events::EventData;
+        use agentskit_core::events::EventData;
         match command {
             Command::Platform { action, .. } => match action {
                 Op::CreateSchedule { .. }

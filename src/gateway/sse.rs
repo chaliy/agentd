@@ -19,11 +19,11 @@ use std::convert::Infallible;
 use std::sync::Arc;
 use std::time::Duration;
 
+use agentskit_contracts::typed_id::SessionId;
 use axum::body::Body;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::Response;
 use bytes::Bytes;
-use everruns_contracts::typed_id::SessionId;
 use tokio::sync::mpsc;
 use tokio_stream::wrappers::ReceiverStream;
 
@@ -170,7 +170,7 @@ async fn connect(
                 }
                 StatusCode::MISDIRECTED_REQUEST => continue,
                 status => {
-                    let text = everruns_contracts::http_body::error_text(reply).await;
+                    let text = agentskit_contracts::http_body::error_text(reply).await;
                     return Err((status, text));
                 }
             }

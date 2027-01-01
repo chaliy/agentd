@@ -306,8 +306,8 @@ mod tests {
     use super::*;
     use crate::packs::{PACK_GRACE, PackBuilder, PackId};
     use crate::store::Store;
-    use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
-    use everruns_core::events::{Event, EventContext, SessionActivatedData};
+    use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+    use agentskit_core::events::{Event, EventContext, SessionActivatedData};
     use std::time::Duration;
 
     #[tokio::test]

@@ -11,8 +11,8 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use everruns::hosting::services::{DriverRegistry, HostProviders, HostServices};
-use everruns::{Agent, AgentPackage, FunctionTool, Model};
+use agentskit::hosting::services::{DriverRegistry, HostProviders, HostServices};
+use agentskit::{Agent, AgentPackage, FunctionTool, Model};
 use serde_json::Value;
 
 /// What a node or executor serves for orgs on the data plane: their model
@@ -170,23 +170,23 @@ pub fn expand_service_urls(
 pub trait LeasedResourceCleanup: Send + Sync {
     fn cleanup<'a>(
         &'a self,
-        resource: &'a everruns_contracts::runtime::LeasedResource,
-        resolver: &'a dyn everruns_core::UserConnectionResolver,
-        storage: &'a dyn everruns_core::session_services::SessionStorageStore,
+        resource: &'a agentskit_contracts::runtime::LeasedResource,
+        resolver: &'a dyn agentskit_core::UserConnectionResolver,
+        storage: &'a dyn agentskit_core::session_services::SessionStorageStore,
     ) -> futures::future::BoxFuture<'a, anyhow::Result<String>>;
 }
 
 pub trait Host: Send + Sync + 'static {
     /// Native capabilities explicitly composed by the embedding application.
     /// The generic binary supplies only the portable Framework catalog.
-    fn capability_registry(&self) -> Arc<everruns_core::capabilities::CapabilityRegistry> {
+    fn capability_registry(&self) -> Arc<agentskit_core::capabilities::CapabilityRegistry> {
         portable_registry()
     }
 
     /// Operator-owned composition data; never selected by a session/tool.
     fn capability_catalog(
         &self,
-    ) -> Option<Arc<everruns_contracts::runtime::capability_catalog::CapabilityCatalog>> {
+    ) -> Option<Arc<agentskit_contracts::runtime::capability_catalog::CapabilityCatalog>> {
         None
     }
 
@@ -201,7 +201,7 @@ pub trait Host: Send + Sync + 'static {
     /// back to deployment credentials for an organization-selected model.
     fn decision_model_executor(
         &self,
-    ) -> Option<Arc<dyn everruns_contracts::runtime::connection_services::DecisionModelExecutor>>
+    ) -> Option<Arc<dyn agentskit_contracts::runtime::connection_services::DecisionModelExecutor>>
     {
         None
     }
@@ -233,7 +233,8 @@ type ToolFactory = Arc<dyn Fn() -> FunctionTool + Send + Sync>;
 type ModelFactory = Arc<dyn Fn(&str) -> Option<Model> + Send + Sync>;
 type DriverFactory = Arc<dyn Fn(&mut DriverRegistry) + Send + Sync>;
 /// Catalog ids a host serves with its own implementation.
-type CapabilityOverrides = BTreeMap<&'static str, Arc<dyn everruns_core::capabilities::Capability>>;
+type CapabilityOverrides =
+    BTreeMap<&'static str, Arc<dyn agentskit_core::capabilities::Capability>>;
 
 /// A host built from named tools and model providers.
 ///
@@ -244,18 +245,18 @@ type CapabilityOverrides = BTreeMap<&'static str, Arc<dyn everruns_core::capabil
 #[derive(Default, Clone)]
 pub struct StandardHost {
     tools: BTreeMap<String, ToolFactory>,
-    capabilities: Option<Arc<everruns_core::capabilities::CapabilityRegistry>>,
+    capabilities: Option<Arc<agentskit_core::capabilities::CapabilityRegistry>>,
     providers: BTreeMap<String, ModelFactory>,
     lease_cleanup: Option<Arc<dyn LeasedResourceCleanup>>,
     decision_executor:
-        Option<Arc<dyn everruns_contracts::runtime::connection_services::DecisionModelExecutor>>,
+        Option<Arc<dyn agentskit_contracts::runtime::connection_services::DecisionModelExecutor>>,
     /// The agents' outbound boundary, when not the Framework's own.
-    egress: Option<Arc<dyn everruns_core::EgressService>>,
+    egress: Option<Arc<dyn agentskit_core::EgressService>>,
     /// Model drivers beyond the open-source set.
     drivers: Vec<DriverFactory>,
     /// The deployment's own web search, offered to every agent whose
     /// definition reaches `web_search` ([`Self::hosted_web_search`]).
-    web_search: Option<Arc<dyn everruns_core::capabilities::Capability>>,
+    web_search: Option<Arc<dyn agentskit_core::capabilities::Capability>>,
 }
 
 impl StandardHost {
@@ -267,7 +268,7 @@ impl StandardHost {
     /// an application's integration catalog or embedded documentation.
     pub fn with_capability_registry(
         mut self,
-        registry: Arc<everruns_core::capabilities::CapabilityRegistry>,
+        registry: Arc<agentskit_core::capabilities::CapabilityRegistry>,
     ) -> Self {
         self.capabilities = Some(registry);
         self
@@ -280,7 +281,7 @@ impl StandardHost {
 
     pub fn with_decision_model_executor(
         mut self,
-        executor: Arc<dyn everruns_contracts::runtime::connection_services::DecisionModelExecutor>,
+        executor: Arc<dyn agentskit_contracts::runtime::connection_services::DecisionModelExecutor>,
     ) -> Self {
         self.decision_executor = Some(executor);
         self
@@ -288,7 +289,7 @@ impl StandardHost {
 
     /// Offer a tool to every definition that names it.
     pub fn tool(mut self, factory: impl Fn() -> FunctionTool + Send + Sync + 'static) -> Self {
-        let name = everruns_core::tools::Tool::name(&factory()).to_string();
+        let name = agentskit_core::tools::Tool::name(&factory()).to_string();
         self.tools.insert(name, Arc::new(factory));
         self
     }
@@ -305,7 +306,7 @@ impl StandardHost {
         // trimmed, any case): the control plane names a provider by its
         // display name, such as "LlmSim".
         self.providers.insert(
-            everruns_contracts::runtime_provider::ProviderKey::new(key)
+            agentskit_contracts::runtime_provider::ProviderKey::new(key)
                 .as_str()
                 .to_owned(),
             Arc::new(factory),
@@ -320,7 +321,7 @@ impl StandardHost {
     /// use agentd::StandardHost;
     ///
     /// let host = StandardHost::new().drivers(|registry| {
-    ///     everruns_llmsim::register_driver(registry);
+    ///     agentskit_llmsim::register_driver(registry);
     /// });
     /// # let _ = host;
     /// ```
@@ -345,7 +346,7 @@ impl StandardHost {
     /// ```
     /// use std::sync::Arc;
     /// use agentd::StandardHost;
-    /// use everruns_integrations::web_search::{BraveSearchDriver, HostedWebSearch};
+    /// use agentskit_integrations::web_search::{BraveSearchDriver, HostedWebSearch};
     ///
     /// let search = HostedWebSearch::new(
     ///     "Deployment search",
@@ -357,17 +358,17 @@ impl StandardHost {
     /// ```
     pub fn hosted_web_search(
         mut self,
-        hosted: everruns_integrations::web_search::HostedWebSearch,
+        hosted: agentskit_integrations::web_search::HostedWebSearch,
     ) -> Self {
         self.web_search = Some(Arc::new(
-            everruns_integrations::web_search::WebSearchCapability::default().and_hosted(hosted),
+            agentskit_integrations::web_search::WebSearchCapability::default().and_hosted(hosted),
         ));
         self
     }
 
     /// Send the agents' outbound calls (MCP servers, web tools) through
     /// `egress`: a test node answers its stub servers in process with it.
-    pub fn egress(mut self, egress: Arc<dyn everruns_core::EgressService>) -> Self {
+    pub fn egress(mut self, egress: Arc<dyn agentskit_core::EgressService>) -> Self {
         self.egress = Some(egress);
         self
     }
@@ -377,7 +378,7 @@ impl StandardHost {
         let mut overrides = CapabilityOverrides::new();
         if let Some(search) = &self.web_search {
             overrides.insert(
-                everruns_integrations::web_search::WEB_SEARCH_CAPABILITY_ID,
+                agentskit_integrations::web_search::WEB_SEARCH_CAPABILITY_ID,
                 search.clone(),
             );
         }
@@ -389,11 +390,11 @@ impl StandardHost {
         self.tools
             .values()
             .filter_map(|factory| {
-                use everruns_core::tools::Tool as _;
+                use agentskit_core::tools::Tool as _;
                 let tool = factory();
                 // A tool definition is plain data with string keys, so it
                 // always serializes; one that did not would be left out.
-                serde_json::to_value(everruns_contracts::tool_types::ToolDefinition::function(
+                serde_json::to_value(agentskit_contracts::tool_types::ToolDefinition::function(
                     tool.name(),
                     tool.description(),
                     tool.parameters_schema(),
@@ -425,23 +426,23 @@ pub fn package_with_bindings(
 /// unresolved assets before creating a session in the shard.
 pub(crate) fn package_files(
     definition: &Value,
-) -> Result<Vec<everruns_core::session_file::InitialFile>, String> {
+) -> Result<Vec<agentskit_core::session_file::InitialFile>, String> {
     let (manifest, _) = manifest_with_bindings(definition)?;
-    everruns_core::agent_package::AgentPackage::new(manifest)
+    agentskit_core::agent_package::AgentPackage::new(manifest)
         .and_then(|package| package.allowing_empty_instructions().files())
         .map_err(|error| error.to_string())
 }
 
 fn manifest_with_bindings(
     definition: &Value,
-) -> Result<(everruns::AgentManifest, crate::mcp::Bindings), String> {
-    let mut manifest: everruns::AgentManifest =
+) -> Result<(agentskit::AgentManifest, crate::mcp::Bindings), String> {
+    let mut manifest: agentskit::AgentManifest =
         serde_json::from_value(definition.clone()).map_err(|e| e.to_string())?;
     let bindings = crate::mcp::take_bindings(&mut manifest.mcp_servers);
     // Retired delegation ids (`subagents`, `agent_handoff`, `coordination`,
     // `run_conversation`) become the current ones before anything reads them.
     manifest.capabilities =
-        everruns_contracts::capability::delegation::canonicalize_delegation_capabilities(
+        agentskit_contracts::capability::delegation::canonicalize_delegation_capabilities(
             &manifest.capabilities,
         );
     // Decision: a definition's bundled agents are members this agent hands
@@ -459,12 +460,12 @@ impl Host for StandardHost {
     }
     fn decision_model_executor(
         &self,
-    ) -> Option<Arc<dyn everruns_contracts::runtime::connection_services::DecisionModelExecutor>>
+    ) -> Option<Arc<dyn agentskit_contracts::runtime::connection_services::DecisionModelExecutor>>
     {
         self.decision_executor.clone()
     }
 
-    fn capability_registry(&self) -> Arc<everruns_core::capabilities::CapabilityRegistry> {
+    fn capability_registry(&self) -> Arc<agentskit_core::capabilities::CapabilityRegistry> {
         self.capabilities.clone().unwrap_or_else(portable_registry)
     }
     fn agent(&self, definition: &Value) -> Result<Agent, String> {
@@ -484,7 +485,7 @@ impl Host for StandardHost {
             // the client (the console's page tools, a session's own client
             // tools); its calls park until the client answers. A package
             // declares both kinds alike, so the node's registry decides.
-            let everruns_contracts::tool_types::ToolDefinition::ClientSide(client) = tool else {
+            let agentskit_contracts::tool_types::ToolDefinition::ClientSide(client) = tool else {
                 return Err(format!("this node has no tool {}", tool.name()));
             };
             builder = builder.client_tool(
@@ -507,42 +508,42 @@ impl Host for StandardHost {
         if manifest
             .capabilities
             .iter()
-            .any(|c| c.id() == everruns_core::builtins::TOOL_APPROVAL_CAPABILITY_ID)
+            .any(|c| c.id() == agentskit_core::builtins::TOOL_APPROVAL_CAPABILITY_ID)
         {
             services = services.register(
-                everruns_core::builtins::ToolApprovalCapability::new(Arc::new(
-                    everruns_core::builtins::DurableToolApprover,
+                agentskit_core::builtins::ToolApprovalCapability::new(Arc::new(
+                    agentskit_core::builtins::DurableToolApprover,
                 ))
-                .with_reviewer(Arc::new(everruns_core::builtins::ModelToolReviewer)),
+                .with_reviewer(Arc::new(agentskit_core::builtins::ModelToolReviewer)),
             );
         }
         // A managed sandbox the control plane pinned for the session
         // (`sandbox.rs`): its provider key and the workspace sync come from
         // the activation, so the capability is the platform's own.
         if manifest.capabilities.iter().any(|c| {
-            c.id() == everruns_capabilities::session_sandbox::SESSION_SANDBOX_CAPABILITY_ID
+            c.id() == agentskit_capabilities::session_sandbox::SESSION_SANDBOX_CAPABILITY_ID
         }) {
             services =
-                services.register(everruns_capabilities::capabilities::SessionSandboxCapability);
+                services.register(agentskit_capabilities::capabilities::SessionSandboxCapability);
         }
         // Schedules live in the session's shard state (`platform.rs`); the
         // activation's schedule store reaches them.
         if manifest.capabilities.iter().any(|c| {
-            c.id() == everruns_capabilities::capabilities::session_schedule::SESSION_SCHEDULE_CAPABILITY_ID
+            c.id() == agentskit_capabilities::capabilities::session_schedule::SESSION_SCHEDULE_CAPABILITY_ID
         }) {
             services =
-                services.register(everruns_capabilities::capabilities::SessionScheduleCapability);
+                services.register(agentskit_capabilities::capabilities::SessionScheduleCapability);
         }
         // Spawned agents run as sessions of their own through the
         // activation's platform store (`subagents.rs`). A Framework built with
         // `local` already carries the capability (feature unification), and
         // registering it twice refuses the agent as a duplicate.
-        let spawn_id = everruns_capabilities::capabilities::SPAWN_AGENTS_CAPABILITY_ID;
+        let spawn_id = agentskit_capabilities::capabilities::SPAWN_AGENTS_CAPABILITY_ID;
         if manifest.capabilities.iter().any(|c| c.id() == spawn_id)
-            && !everruns::hosting::services::is_framework_capability(spawn_id)
+            && !agentskit::hosting::services::is_framework_capability(spawn_id)
         {
             services =
-                services.register(everruns_capabilities::capabilities::SpawnAgentsCapability);
+                services.register(agentskit_capabilities::capabilities::SpawnAgentsCapability);
         }
         services = registered_capabilities(
             services,
@@ -587,7 +588,7 @@ impl Host for StandardHost {
             && (!manifest.mcp_servers.is_empty()
                 || orgs.mcp.has_turn_discovery()
                 || manifest.capabilities.iter().any(|c| {
-                    everruns_contracts::runtime::capabilities::injected::is_injected_capability(
+                    agentskit_contracts::runtime::capabilities::injected::is_injected_capability(
                         c.id(),
                     )
                 }))
@@ -604,7 +605,7 @@ impl Host for StandardHost {
             .model(model)
             .package(&package)
             .map_err(|e| e.to_string())?
-            .workspace_policy(everruns::WorkspacePolicy::read_write())
+            .workspace_policy(agentskit::WorkspacePolicy::read_write())
             // A tool that needs approval parks the turn until a person
             // answers through `POST /v1/sessions/{id}/tool-approvals`: a
             // shard never holds a turn open on a callback.
@@ -626,17 +627,17 @@ impl Host for StandardHost {
 
 /// The generic binary's portable catalog. Product composition is an embedder's
 /// responsibility and is passed through `Host::capability_registry`.
-pub(crate) fn portable_registry() -> Arc<everruns_core::capabilities::CapabilityRegistry> {
-    static REGISTRY: std::sync::OnceLock<Arc<everruns_core::capabilities::CapabilityRegistry>> =
+pub(crate) fn portable_registry() -> Arc<agentskit_core::capabilities::CapabilityRegistry> {
+    static REGISTRY: std::sync::OnceLock<Arc<agentskit_core::capabilities::CapabilityRegistry>> =
         std::sync::OnceLock::new();
     REGISTRY
         .get_or_init(|| {
-            let mut registry = everruns_capabilities::capabilities::portable_capability_registry();
+            let mut registry = agentskit_capabilities::capabilities::portable_capability_registry();
             // Everything that runs on a node alone; capabilities that read
             // control-plane data are left to the control plane.
-            everruns_capabilities::capabilities::register_node_capabilities(
+            agentskit_capabilities::capabilities::register_node_capabilities(
                 &mut registry,
-                everruns_core::DeploymentGrade::from_env(),
+                agentskit_core::DeploymentGrade::from_env(),
             );
             register_preset_natives(&mut registry);
             Arc::new(registry)
@@ -651,20 +652,20 @@ pub(crate) fn portable_registry() -> Arc<everruns_core::capabilities::Capability
 /// the session's store, the code tools run in the session's sandbox, and the
 /// GitHub tools fall back to a `GITHUB_TOKEN` session secret when no control
 /// plane lends a connection.
-fn register_preset_natives(registry: &mut everruns_core::capabilities::CapabilityRegistry) {
-    use everruns_contracts::runtime::capabilities::IntegrationPlugin;
-    registry.register(everruns_integrations::bashkit::BashkitShellCapability);
-    registry.register(everruns_integrations::web_fetch::WebFetchCapability::new());
-    registry.register(everruns_integrations::web_search::WebSearchCapability::default());
-    registry.register(everruns_integrations::image_generation::ImageGenerationCapability::new());
-    registry.register(everruns_capabilities::capabilities::session_tasks::SessionTasksCapability);
-    registry.register(everruns_capabilities::capabilities::SpawnAgentsCapability);
-    let plugins: Vec<&IntegrationPlugin> = everruns_integrations::github::CAPABILITY_PLUGINS
+fn register_preset_natives(registry: &mut agentskit_core::capabilities::CapabilityRegistry) {
+    use agentskit_contracts::runtime::capabilities::IntegrationPlugin;
+    registry.register(agentskit_integrations::bashkit::BashkitShellCapability);
+    registry.register(agentskit_integrations::web_fetch::WebFetchCapability::new());
+    registry.register(agentskit_integrations::web_search::WebSearchCapability::default());
+    registry.register(agentskit_integrations::image_generation::ImageGenerationCapability::new());
+    registry.register(agentskit_capabilities::capabilities::session_tasks::SessionTasksCapability);
+    registry.register(agentskit_capabilities::capabilities::SpawnAgentsCapability);
+    let plugins: Vec<&IntegrationPlugin> = agentskit_integrations::github::CAPABILITY_PLUGINS
         .iter()
-        .chain(everruns_coding::CAPABILITY_PLUGINS)
+        .chain(agentskit_coding::CAPABILITY_PLUGINS)
         .collect();
     registry.register_plugins(plugins, |plugin| plugin.feature_flag.is_none());
-    register_node_integrations(registry, everruns_core::DeploymentGrade::from_env());
+    register_node_integrations(registry, agentskit_core::DeploymentGrade::from_env());
 }
 
 /// The integrations that run on a node with the session's own keys:
@@ -672,10 +673,10 @@ fn register_preset_natives(registry: &mut everruns_core::capabilities::Capabilit
 /// code mode. Each stays behind its feature flag, decided for `grade` as the
 /// hosted catalog decides it.
 fn register_node_integrations(
-    registry: &mut everruns_core::capabilities::CapabilityRegistry,
-    grade: everruns_core::DeploymentGrade,
+    registry: &mut agentskit_core::capabilities::CapabilityRegistry,
+    grade: agentskit_core::DeploymentGrade,
 ) {
-    use everruns_integrations as i;
+    use agentskit_integrations as i;
     let flags: Vec<_> = [
         i::boxd::FEATURE_FLAGS,
         i::daytona::FEATURE_FLAGS,
@@ -701,7 +702,7 @@ fn register_node_integrations(
     registry.register(i::brave_search::BraveSearchCapability);
     registry.register_plugins(plugins.into_iter().flatten(), |plugin| {
         plugin.feature_flag.is_none_or(|flag| {
-            everruns_core::feature_flag_available(flag, flags.iter().copied(), grade)
+            agentskit_core::feature_flag_available(flag, flags.iter().copied(), grade)
         })
     });
 }
@@ -721,8 +722,8 @@ fn register_node_integrations(
 /// registered in place of the catalog's, dependencies followed the same way.
 fn registered_capabilities(
     mut services: HostServices,
-    named: &[everruns::CapabilityRef],
-    registry: &everruns_core::capabilities::CapabilityRegistry,
+    named: &[agentskit::CapabilityRef],
+    registry: &agentskit_core::capabilities::CapabilityRegistry,
     overrides: &CapabilityOverrides,
 ) -> HostServices {
     let served: std::collections::BTreeSet<String> =
@@ -745,7 +746,7 @@ fn registered_capabilities(
         // the Framework's `spawn_agents` needs `session_tasks` for its task
         // tools, which nothing else registers.
         queue.extend(capability.dependencies().into_iter().map(str::to_owned));
-        if !served.contains(&id) && !everruns::hosting::services::is_framework_capability(&id) {
+        if !served.contains(&id) && !agentskit::hosting::services::is_framework_capability(&id) {
             services = services.register_shared(capability.clone());
         }
     }
@@ -763,14 +764,14 @@ mod tests {
     fn every_harness_preset_builds_on_the_generic_registry() {
         let registry = portable_registry();
         let overrides = StandardHost::new().overrides();
-        for preset in everruns_contracts::capability::BuiltInHarnessPreset::ALL {
+        for preset in agentskit_contracts::capability::BuiltInHarnessPreset::ALL {
             let missing: Vec<String> = preset
                 .effective_capabilities()
                 .iter()
                 .map(|capability| capability.capability_id().to_string())
                 .filter(|id| {
                     !registry.has(id)
-                        && !everruns::hosting::services::is_framework_capability(id)
+                        && !agentskit::hosting::services::is_framework_capability(id)
                         && !overrides.contains_key(id.as_str())
                 })
                 .collect();
@@ -779,7 +780,7 @@ mod tests {
                 "{} names capabilities generic agentd cannot serve: {missing:?}",
                 preset.name()
             );
-            assert!(everruns::Harness::by_name(preset.name()).is_some());
+            assert!(agentskit::Harness::by_name(preset.name()).is_some());
         }
     }
 
@@ -957,7 +958,7 @@ mod tests {
     struct DeploymentSearch;
 
     #[async_trait::async_trait]
-    impl everruns_contracts::runtime::web_search::SearchDriver for DeploymentSearch {
+    impl agentskit_contracts::runtime::web_search::SearchDriver for DeploymentSearch {
         fn id(&self) -> &str {
             "deployment"
         }
@@ -966,7 +967,7 @@ mod tests {
         }
         fn capabilities(
             &self,
-        ) -> everruns_contracts::runtime::web_search::SearchDriverCapabilities {
+        ) -> agentskit_contracts::runtime::web_search::SearchDriverCapabilities {
             Default::default()
         }
         fn egress_hosts(&self) -> &'static [&'static str] {
@@ -974,14 +975,14 @@ mod tests {
         }
         async fn search(
             &self,
-            _: &everruns_contracts::runtime::web_search::SearchRequest,
-            _: &everruns_contracts::runtime::web_search::SearchContext,
+            _: &agentskit_contracts::runtime::web_search::SearchRequest,
+            _: &agentskit_contracts::runtime::web_search::SearchContext,
         ) -> Result<
-            everruns_contracts::runtime::web_search::SearchResponse,
-            everruns_contracts::runtime::web_search::SearchFailure,
+            agentskit_contracts::runtime::web_search::SearchResponse,
+            agentskit_contracts::runtime::web_search::SearchFailure,
         > {
-            Ok(everruns_contracts::runtime::web_search::SearchResponse {
-                hits: vec![everruns_contracts::runtime::web_search::SearchHit::new(
+            Ok(agentskit_contracts::runtime::web_search::SearchResponse {
+                hits: vec![agentskit_contracts::runtime::web_search::SearchHit::new(
                     "Tokio",
                     "https://tokio.rs/",
                 )],
@@ -994,7 +995,7 @@ mod tests {
 
     fn with_deployment_search() -> StandardHost {
         StandardHost::new().hosted_web_search(
-            everruns_integrations::web_search::HostedWebSearch::new(
+            agentskit_integrations::web_search::HostedWebSearch::new(
                 "Deployment search",
                 "Search included with this deployment",
                 Arc::new(DeploymentSearch),
@@ -1002,8 +1003,8 @@ mod tests {
         )
     }
 
-    fn web_search_ref() -> Vec<everruns::CapabilityRef> {
-        vec![everruns::CapabilityRef::new("web_search")]
+    fn web_search_ref() -> Vec<agentskit::CapabilityRef> {
+        vec![agentskit::CapabilityRef::new("web_search")]
     }
 
     /// The executor runs the deployment's own search: Automatic tries it
@@ -1013,7 +1014,7 @@ mod tests {
         let host = with_deployment_search();
         let overrides = host.overrides();
         let search = overrides
-            .get(everruns_integrations::web_search::WEB_SEARCH_CAPABILITY_ID)
+            .get(agentskit_integrations::web_search::WEB_SEARCH_CAPABILITY_ID)
             .expect("the host serves web_search");
         let tool = search.tools().pop().expect("web_search tool");
         let result = tool
@@ -1047,8 +1048,8 @@ mod tests {
     #[test]
     fn the_catalog_search_serves_when_the_host_brings_none() {
         assert!(StandardHost::new().overrides().is_empty());
-        let mut catalog = everruns_capabilities::capabilities::portable_capability_registry();
-        catalog.register(everruns_integrations::web_search::WebSearchCapability::default());
+        let mut catalog = agentskit_capabilities::capabilities::portable_capability_registry();
+        catalog.register(agentskit_integrations::web_search::WebSearchCapability::default());
         let services = registered_capabilities(
             HostServices::new(),
             &web_search_ref(),
@@ -1094,12 +1095,12 @@ mod tests {
 /// Layer the selected service over existing activation extensions, preserving
 /// an explicitly supplied per-turn executor and every other embedder service.
 pub(crate) fn attach_decision_executor(
-    mut backends: everruns_core::host::HostBackends,
+    mut backends: agentskit_core::host::HostBackends,
     executor: Option<
-        &Arc<dyn everruns_contracts::runtime::connection_services::DecisionModelExecutor>,
+        &Arc<dyn agentskit_contracts::runtime::connection_services::DecisionModelExecutor>,
     >,
-) -> everruns_core::host::HostBackends {
-    use everruns_contracts::runtime::connection_services::DecisionModelExecutorExt;
+) -> agentskit_core::host::HostBackends {
+    use agentskit_contracts::runtime::connection_services::DecisionModelExecutorExt;
     let Some(executor) = executor.cloned() else {
         return backends;
     };

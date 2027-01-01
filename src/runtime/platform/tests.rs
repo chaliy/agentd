@@ -6,15 +6,15 @@ use crate::platform_store::build;
 const T0: i64 = 1_800_000_000_000; // 2027-01-15T08:00:00Z
 
 fn session() -> (ShardState, SessionId) {
-    use everruns::hosting::spi::session_commands::SessionCommand;
+    use agentskit::hosting::spi::session_commands::SessionCommand;
     let id = SessionId::new();
     let mut s = SessionState {
         tenant: Some("org".into()),
         ..Default::default()
     };
-    let binding = everruns::hosting::SessionBinding {
+    let binding = agentskit::hosting::SessionBinding {
         framework: 1,
-        behavior: everruns::hosting::AgentBuild::new("agent", "build-1"),
+        behavior: agentskit::hosting::AgentBuild::new("agent", "build-1"),
         harness: None,
         environment: None,
         metadata: serde_json::json!(null),
@@ -104,7 +104,7 @@ fn apply(state: &mut ShardState, session: SessionId, action: Op, now_ms: i64) ->
 }
 
 fn claim_position(state: &mut ShardState, id: SessionId) -> i32 {
-    use everruns_core::events::{EventContext, EventData, EventRequest};
+    use agentskit_core::events::{EventContext, EventData, EventRequest};
     let reaction = serde_json::from_value(json!({
         "message_id": "message_1", "emoji": "👍",
         "actor": {"kind": "user", "id": "user_1"},
@@ -367,7 +367,7 @@ fn a_due_schedule_fires_once_and_moves_on() {
     assert!(
         state.sessions[&session].events.iter().any(|event| matches!(
             &event.data,
-            everruns_core::events::EventData::InputMessage(data)
+            agentskit_core::events::EventData::InputMessage(data)
                 if data.message.id == occurrence_id(&schedule)
         )),
         "the scheduled input was admitted"
@@ -421,7 +421,7 @@ fn a_channel_sessions_fire_goes_to_the_control_plane() {
         .records
         .iter()
         .filter_map(|r| match &r.record {
-            everruns_contracts::dataplane::Record::ScheduleFire {
+            agentskit_contracts::dataplane::Record::ScheduleFire {
                 session_id,
                 schedule_id,
                 message_id,
@@ -447,7 +447,7 @@ fn a_channel_sessions_fire_goes_to_the_control_plane() {
     assert_eq!(metadata["schedule_id"], schedule.id.to_string());
     assert!(
         metadata
-            .get(everruns_contracts::message_origin::MESSAGE_ORIGIN_METADATA_KEY)
+            .get(agentskit_contracts::message_origin::MESSAGE_ORIGIN_METADATA_KEY)
             .is_some(),
         "{metadata}"
     );
@@ -671,9 +671,9 @@ fn a_schedule_due_soon_is_seen_until_it_fires() {
 
 #[test]
 fn the_control_plane_records_only_reactions_of_the_session() {
-    use everruns_core::events::{EventContext, EventData, EventRequest};
+    use agentskit_core::events::{EventContext, EventData, EventRequest};
     let session = SessionId::new();
-    let data: everruns_core::MessageReactionData = serde_json::from_value(json!({
+    let data: agentskit_core::MessageReactionData = serde_json::from_value(json!({
         "message_id": "message_1",
         "emoji": "👍",
         "actor": { "kind": "user", "id": "user_1" },
@@ -690,7 +690,7 @@ fn the_control_plane_records_only_reactions_of_the_session() {
     forged.event_type = "input.message".into();
     assert!(recordable(session, &forged).is_err());
     let mut renamed = reaction;
-    renamed.event_type = everruns_core::MESSAGE_REACTION_REMOVED.into();
+    renamed.event_type = agentskit_core::MESSAGE_REACTION_REMOVED.into();
     assert!(
         recordable(session, &renamed).is_err(),
         "its data names another type"
@@ -699,7 +699,7 @@ fn the_control_plane_records_only_reactions_of_the_session() {
 
 #[test]
 fn the_control_plane_records_a_voice_calls_traces() {
-    use everruns_core::events::{
+    use agentskit_core::events::{
         EventContext, EventData, EventRequest, VOICE_INPUT_TRANSCRIPT_DELTA, VoiceSessionEndedData,
         VoiceTranscriptData,
     };
@@ -770,13 +770,13 @@ fn a_schedule_stops_when_its_runs_spend_its_cap() {
 
     // A model call of its run costs it; another message's does not.
     let call = |message: MessageId| {
-        everruns_core::events::Event::new(
+        agentskit_core::events::Event::new(
             session,
-            everruns_core::events::EventContext {
+            agentskit_core::events::EventContext {
                 input_message_id: Some(message),
                 ..Default::default()
             },
-            everruns_core::events::TurnCompletedData::default(),
+            agentskit_core::events::TurnCompletedData::default(),
         )
     };
     let platform = &mut state.sessions.get_mut(&session).unwrap().platform;
@@ -812,7 +812,7 @@ fn a_schedule_stops_when_its_runs_spend_its_cap() {
 
 #[test]
 fn external_maintenance_records_only_bounded_payload_free_observations() {
-    use everruns_core::events::{EventContext, EventRequest, LlmGenerationData};
+    use agentskit_core::events::{EventContext, EventRequest, LlmGenerationData};
     let session = SessionId::new();
     let request = EventRequest::new(
         session,
@@ -833,10 +833,10 @@ fn external_maintenance_records_only_bounded_payload_free_observations() {
     assert!(recordable(session, &request).is_ok());
     assert!(recordable(SessionId::new(), &request).is_err());
     let mut attributed = request.clone();
-    attributed.context.input_message_id = Some(everruns_contracts::typed_id::MessageId::new());
+    attributed.context.input_message_id = Some(agentskit_contracts::typed_id::MessageId::new());
     assert!(recordable(session, &attributed).is_err());
     let mut captured = request.clone();
-    let everruns_core::events::EventData::LlmGeneration(data) = &mut captured.data else {
+    let agentskit_core::events::EventData::LlmGeneration(data) = &mut captured.data else {
         unreachable!()
     };
     data.request_body = Some(json!({"private":"evidence"}));

@@ -1,15 +1,15 @@
 use super::*;
-use everruns_contracts::runtime::capability_catalog::CapabilityCatalog;
+use agentskit_contracts::runtime::capability_catalog::CapabilityCatalog;
 impl RaftHosting {
     pub(crate) fn set_capability_registry(
         &self,
-        registry: Arc<everruns_core::capabilities::CapabilityRegistry>,
+        registry: Arc<agentskit_core::capabilities::CapabilityRegistry>,
     ) {
         let _ = self.inner.capabilities.set(registry);
     }
     pub(super) fn capability_registry(
         &self,
-    ) -> Arc<everruns_core::capabilities::CapabilityRegistry> {
+    ) -> Arc<agentskit_core::capabilities::CapabilityRegistry> {
         self.inner
             .capabilities
             .get()

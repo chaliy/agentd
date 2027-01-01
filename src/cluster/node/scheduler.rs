@@ -109,7 +109,7 @@ impl Node {
 
 #[cfg(test)]
 mod tests {
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
 
     use super::*;
     use crate::authority::Holder;

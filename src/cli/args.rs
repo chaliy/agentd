@@ -8,9 +8,9 @@
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
+use agentskit_cli_contract::ui::ColorChoice;
 use clap::builder::StyledStr;
 use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
-use everruns_cli_contract::ui::ColorChoice;
 
 use super::client::Connection;
 use super::output::Output;

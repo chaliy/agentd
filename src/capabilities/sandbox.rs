@@ -29,19 +29,19 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
-use async_trait::async_trait;
-use everruns_capabilities::session_sandbox::{
+use agentskit_capabilities::session_sandbox::{
     SandboxWorkspaceSync, SandboxWorkspaceSyncExt, SessionSandboxConfig,
     SessionSandboxCredentialSource, SessionSandboxExecRequest, SessionSandboxProvider,
     SessionSandboxState, save_session_sandbox_state,
 };
-use everruns_contracts::dataplane::sandbox_key_secret;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::session_sandbox::{SessionSandboxContext, SessionSandboxCredential};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::host::HostBackends;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::ToolExecutionResult;
+use agentskit_contracts::dataplane::sandbox_key_secret;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::session_sandbox::{SessionSandboxContext, SessionSandboxCredential};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::host::HostBackends;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::ToolExecutionResult;
+use async_trait::async_trait;
 use parking_lot::Mutex;
 use serde_json::{Value, json};
 
@@ -162,7 +162,7 @@ impl OrgSandboxes {
             // it through the same extension a v1 worker installs
             // (`runtime_host.rs`); without it they answered "need a sandbox"
             // on every v2 session. Its calls go through the sync above.
-            everruns_capabilities::capabilities::install_sandbox_workspace(
+            agentskit_capabilities::capabilities::install_sandbox_workspace(
                 &mut extensions,
                 &capabilities,
             );
@@ -176,7 +176,7 @@ impl OrgSandboxes {
     pub fn connections(
         self: &Arc<Self>,
         session: SessionId,
-    ) -> Arc<dyn everruns_core::UserConnectionResolver> {
+    ) -> Arc<dyn agentskit_core::UserConnectionResolver> {
         crate::lookups::connections(
             Arc::new(SandboxKeys(self.clone(), session)),
             self.material.get(),
@@ -261,7 +261,7 @@ impl OrgSandboxes {
 struct SandboxKeys(Arc<OrgSandboxes>, SessionId);
 
 #[async_trait]
-impl everruns_core::UserConnectionResolver for SandboxKeys {
+impl agentskit_core::UserConnectionResolver for SandboxKeys {
     async fn get_connection_token(
         &self,
         _session_id: SessionId,
@@ -454,7 +454,7 @@ impl Call<'_> {
                 .await
                 .map_err(tool_error)?
                 .unwrap_or_default();
-            let bytes = everruns_core::SessionFile::decode_content(&content, &entry.encoding)
+            let bytes = agentskit_core::SessionFile::decode_content(&content, &entry.encoding)
                 .map_err(tool_error)?;
             drop(content);
             self.provider
@@ -664,7 +664,7 @@ impl SandboxWorkspaceSync for ShardSandboxSync {
         )]);
         let owned = match provider.list_owned(&token, &labels).await {
             Ok(owned) => owned,
-            Err(everruns_contracts::session_sandbox::SandboxAdminError::Unsupported) => {
+            Err(agentskit_contracts::session_sandbox::SandboxAdminError::Unsupported) => {
                 return Ok(());
             }
             Err(error) => {
@@ -729,7 +729,7 @@ pub const REPLACED: &[&str] = &[
 /// the sandbox workspace reads. None when it has none or does not parse.
 pub(crate) fn workspace_capabilities(
     definition: &Value,
-) -> Arc<[everruns_contracts::CapabilityRef]> {
+) -> Arc<[agentskit_contracts::CapabilityRef]> {
     crate::host::package(definition)
         .map(|package| {
             package
@@ -737,7 +737,7 @@ pub(crate) fn workspace_capabilities(
                 .capabilities
                 .iter()
                 .filter(|c| {
-                    c.id() == everruns_capabilities::session_sandbox::SESSION_SANDBOX_CAPABILITY_ID
+                    c.id() == agentskit_capabilities::session_sandbox::SESSION_SANDBOX_CAPABILITY_ID
                 })
                 .cloned()
                 .collect()
@@ -751,7 +751,7 @@ pub fn capability_entry(sandbox: &Value) -> Option<Value> {
     sandbox["ref"]
         .as_str()
         .is_some_and(|id| {
-            id == everruns_capabilities::session_sandbox::SESSION_SANDBOX_CAPABILITY_ID
+            id == agentskit_capabilities::session_sandbox::SESSION_SANDBOX_CAPABILITY_ID
         })
         .then(|| sandbox.clone())
 }

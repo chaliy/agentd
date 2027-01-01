@@ -21,8 +21,8 @@
 
 use std::collections::HashMap;
 
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::{EventData, EventRequest};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::{EventData, EventRequest};
 use parking_lot::Mutex;
 use serde_json::Value;
 
@@ -103,8 +103,8 @@ pub async fn read(store: &Store, session: SessionId, wanted: &[String]) -> HashM
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_core::RuntimeMessage;
-    use everruns_core::events::{EventContext, LlmGenerationData};
+    use agentskit_core::RuntimeMessage;
+    use agentskit_core::events::{EventContext, LlmGenerationData};
 
     fn generation(messages: Vec<RuntimeMessage>) -> EventRequest {
         let data = LlmGenerationData::success(

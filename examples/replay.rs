@@ -1,7 +1,7 @@
 //! Scripted provider for offline examples. Start a fresh process per run.
 //! Only model output is scripted. The client, tools and session store are real.
 use agentd::StandardHost;
-use everruns::{LlmSimConfig, Model, SimToolCall, SimTurn};
+use agentskit::{LlmSimConfig, Model, SimToolCall, SimTurn};
 use serde_json::{Value, json};
 
 fn tool(name: &str, arguments: Value) -> SimTurn {

@@ -40,7 +40,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use parking_lot::Mutex;
 
 use crate::cluster::TopologySource;
@@ -95,7 +95,7 @@ pub struct Executor {
     authority: Option<crate::turn_mcp::McpServiceHook>,
     pub remote: Arc<Remote>,
     pub hosting: RaftHosting,
-    pub engine: everruns::Engine,
+    pub engine: agentskit::Engine,
     free: AtomicUsize,
     freed: tokio::sync::Notify,
     /// Sessions running here, and since when.
@@ -112,13 +112,13 @@ pub struct Executor {
     pub tenants: crate::tenants::TenantView,
     pub stats: crate::prom::Counters,
     /// The data plane's key (`AGENTD_DP_KEY`), which opens org data keys.
-    dp_key: Mutex<Option<everruns_contracts::dataplane_seal::Key>>,
+    dp_key: Mutex<Option<agentskit_contracts::dataplane_seal::Key>>,
     /// MCP credentials of the orgs whose turns run here.
     pub mcp: Arc<crate::mcp::OrgMcp>,
     /// Managed sandboxes of the sessions whose turns run here.
     pub sandboxes: Arc<crate::sandbox::OrgSandboxes>,
     /// The model drivers of this build, for listing a provider's models.
-    pub(super) drivers: Arc<everruns::hosting::services::DriverRegistry>,
+    pub(super) drivers: Arc<agentskit::hosting::services::DriverRegistry>,
 }
 
 impl Executor {
@@ -273,7 +273,7 @@ impl Executor {
     }
 
     /// Use `key` as the data plane's key (instead of `AGENTD_DP_KEY`).
-    pub fn set_dp_key(&self, key: everruns_contracts::dataplane_seal::Key) {
+    pub fn set_dp_key(&self, key: agentskit_contracts::dataplane_seal::Key) {
         *self.dp_key.lock() = Some(key);
     }
 
@@ -309,7 +309,7 @@ impl Executor {
         let Some(found) = found else {
             return Ok(None);
         };
-        let data_key = everruns_contracts::dataplane_seal::unwrap_data_key(
+        let data_key = agentskit_contracts::dataplane_seal::unwrap_data_key(
             &dp_key,
             org,
             &found.data_key.data_key_id,
@@ -332,7 +332,7 @@ impl Executor {
     pub async fn data_key(
         &self,
         org: &str,
-    ) -> anyhow::Result<Option<(everruns_contracts::dataplane_seal::Key, String)>> {
+    ) -> anyhow::Result<Option<(agentskit_contracts::dataplane_seal::Key, String)>> {
         let Some(dp_key) = *self.dp_key.lock() else {
             return Ok(None);
         };
@@ -347,7 +347,7 @@ impl Executor {
             )
             .await?;
         let wrapped = wrapped.ok_or_else(|| anyhow::anyhow!("org {org} has no data key"))?;
-        let key = everruns_contracts::dataplane_seal::unwrap_data_key(
+        let key = agentskit_contracts::dataplane_seal::unwrap_data_key(
             &dp_key,
             org,
             &wrapped.data_key_id,
@@ -388,7 +388,7 @@ impl Executor {
         &self,
         org: &str,
         id: &str,
-    ) -> anyhow::Result<Option<everruns_contracts::dataplane::Connection>> {
+    ) -> anyhow::Result<Option<agentskit_contracts::dataplane::Connection>> {
         let directory = self.cfg.topology.read()?.directory_shard;
         self.remote
             .post(
@@ -850,10 +850,10 @@ impl Executor {
 
 /// The data plane's key from `AGENTD_DP_KEY` (base64, 32 bytes); none when
 /// unset. A key that is set but malformed stops the executor at start.
-pub fn data_plane_key() -> anyhow::Result<Option<everruns_contracts::dataplane_seal::Key>> {
+pub fn data_plane_key() -> anyhow::Result<Option<agentskit_contracts::dataplane_seal::Key>> {
     match std::env::var("AGENTD_DP_KEY") {
         Ok(key) if !key.is_empty() => Ok(Some(
-            everruns_contracts::dataplane_seal::key_from_base64(&key)
+            agentskit_contracts::dataplane_seal::key_from_base64(&key)
                 .map_err(|e| anyhow::anyhow!("AGENTD_DP_KEY: {e}"))?,
         )),
         _ => Ok(None),
@@ -969,7 +969,7 @@ impl crate::providers::OrgMaterial for Executor {
     async fn runtime_policy(
         &self,
         org: &str,
-    ) -> anyhow::Result<Option<everruns_contracts::runtime::runtime_policy::RuntimePolicy>> {
+    ) -> anyhow::Result<Option<agentskit_contracts::runtime::runtime_policy::RuntimePolicy>> {
         let directory = self.cfg.topology.read()?.directory_shard;
         self.remote
             .post(
@@ -1021,7 +1021,7 @@ impl crate::providers::OrgMaterial for Executor {
         &self,
         org: &str,
         id: &str,
-    ) -> anyhow::Result<Option<everruns_contracts::dataplane::Connection>> {
+    ) -> anyhow::Result<Option<agentskit_contracts::dataplane::Connection>> {
         // A namespace sees only its own connections (`install.rs`).
         Executor::connection(self, org, id).await
     }
@@ -1053,7 +1053,7 @@ impl crate::providers::OrgMaterial for Executor {
         self.dp_key.lock().is_some()
     }
 
-    fn data_plane_key(&self) -> Option<everruns_contracts::dataplane_seal::Key> {
+    fn data_plane_key(&self) -> Option<agentskit_contracts::dataplane_seal::Key> {
         *self.dp_key.lock()
     }
 
@@ -1064,19 +1064,19 @@ impl crate::providers::OrgMaterial for Executor {
     fn turn_actor(
         &self,
         session: SessionId,
-    ) -> Option<everruns_contracts::runtime::capabilities::injected::SessionActor> {
+    ) -> Option<agentskit_contracts::runtime::capabilities::injected::SessionActor> {
         let state = self.remote.shared.state.read();
         let s = state.sessions.get(&session)?;
         let message = s.turn_input()?;
         s.platform.senders.of(message).map(|sub| {
-            everruns_contracts::runtime::capabilities::injected::SessionActor {
+            agentskit_contracts::runtime::capabilities::injected::SessionActor {
                 sub: sub.to_owned(),
                 turn: Some(message.uuid().to_string()),
             }
         })
     }
 
-    fn open_turn(&self, session: SessionId) -> Option<everruns_contracts::typed_id::MessageId> {
+    fn open_turn(&self, session: SessionId) -> Option<agentskit_contracts::typed_id::MessageId> {
         let state = self.remote.shared.state.read();
         state.sessions.get(&session)?.turn_input()
     }
@@ -1084,12 +1084,12 @@ impl crate::providers::OrgMaterial for Executor {
     fn message_actor(
         &self,
         session: SessionId,
-        message: everruns_contracts::typed_id::MessageId,
-    ) -> Option<everruns_contracts::runtime::capabilities::injected::SessionActor> {
+        message: agentskit_contracts::typed_id::MessageId,
+    ) -> Option<agentskit_contracts::runtime::capabilities::injected::SessionActor> {
         let state = self.remote.shared.state.read();
         let s = state.sessions.get(&session)?;
         s.platform.senders.of(message).map(|sub| {
-            everruns_contracts::runtime::capabilities::injected::SessionActor {
+            agentskit_contracts::runtime::capabilities::injected::SessionActor {
                 sub: sub.to_owned(),
                 turn: Some(message.uuid().to_string()),
             }
@@ -1110,7 +1110,7 @@ impl crate::providers::OrgMaterial for Executor {
         // session's create named (`injected_server_url`).
         if let Some(root) = &self.cfg.control_plane {
             return Some(
-                everruns_contracts::runtime::capabilities::injected::injected_server_url(
+                agentskit_contracts::runtime::capabilities::injected::injected_server_url(
                     root, name,
                 ),
             );
@@ -1146,7 +1146,7 @@ impl crate::providers::OrgMaterial for Executor {
     async fn data_key(
         &self,
         org: &str,
-    ) -> anyhow::Result<Option<(everruns_contracts::dataplane_seal::Key, String)>> {
+    ) -> anyhow::Result<Option<(agentskit_contracts::dataplane_seal::Key, String)>> {
         Executor::data_key(self, org).await
     }
 }

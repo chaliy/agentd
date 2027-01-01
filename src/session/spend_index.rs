@@ -28,10 +28,10 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex};
 
-use everruns_contracts::runtime::session_cost::{CostFold, SessionCostInputs};
-use everruns_contracts::runtime::session_spend::{SpendInputs, spend_inputs};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
+use agentskit_contracts::runtime::session_cost::{CostFold, SessionCostInputs};
+use agentskit_contracts::runtime::session_spend::{SpendInputs, spend_inputs};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
 use serde::{Deserialize, Serialize};
 
 use crate::sm::Shared;

@@ -15,11 +15,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use agentskit_contracts::typed_id::{MessageId, SessionId};
+use agentskit_core::events::Event;
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use everruns_contracts::typed_id::{MessageId, SessionId};
-use everruns_core::events::Event;
 use serde_json::{Value, json};
 use tokio::time::Instant;
 
@@ -96,10 +96,10 @@ impl Follow {
                 self.after.push(listed);
             }
             self.ended = match event.event_type.as_str() {
-                everruns_core::TURN_COMPLETED => Some(Ended::Completed),
-                everruns_core::TURN_FAILED => Some(failed(event, "turn failed")),
-                everruns_core::TURN_CANCELLED => Some(failed(event, "turn cancelled")),
-                everruns_core::TURN_SEALED => Some(failed(event, "turn sealed")),
+                agentskit_core::TURN_COMPLETED => Some(Ended::Completed),
+                agentskit_core::TURN_FAILED => Some(failed(event, "turn failed")),
+                agentskit_core::TURN_CANCELLED => Some(failed(event, "turn cancelled")),
+                agentskit_core::TURN_SEALED => Some(failed(event, "turn sealed")),
                 _ => None,
             };
         }
@@ -204,7 +204,7 @@ pub(crate) async fn answer(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_core::events::{EventContext, TurnSealedData};
+    use agentskit_core::events::{EventContext, TurnSealedData};
 
     #[test]
     fn a_sealed_turn_ends_the_message_wait_as_failed() {
@@ -214,7 +214,7 @@ mod tests {
             session,
             EventContext::default(),
             TurnSealedData {
-                turn_id: everruns_contracts::typed_id::TurnId::new(),
+                turn_id: agentskit_contracts::typed_id::TurnId::new(),
                 reason: "budget".into(),
                 detail: None,
                 iterations: None,

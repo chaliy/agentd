@@ -16,14 +16,14 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
+use agentskit::hosting::services::{DriverRegistry, ProviderConfig};
+use agentskit_contracts::DiscoveredProviderModel;
+use agentskit_contracts::model_discovery::{
+    list_openai_compatible_models_best_effort, normalize_and_enrich,
+};
 use axum::extract::{DefaultBodyLimit, State};
 use axum::routing::post;
 use axum::{Json, Router};
-use everruns::hosting::services::{DriverRegistry, ProviderConfig};
-use everruns_contracts::DiscoveredProviderModel;
-use everruns_contracts::model_discovery::{
-    list_openai_compatible_models_best_effort, normalize_and_enrich,
-};
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use tokio::sync::oneshot;
@@ -348,8 +348,9 @@ async fn list(drivers: &DriverRegistry, config: &ProviderConfig) -> Listing {
 
 /// `text` without the values `config` calls its vendor with.
 fn redact(mut text: String, config: &ProviderConfig) -> String {
-    let fields =
-        everruns_contracts::credential_schema::parse_credential_document(config.api_key.as_deref());
+    let fields = agentskit_contracts::credential_schema::parse_credential_document(
+        config.api_key.as_deref(),
+    );
     let mut values: Vec<&str> = config
         .api_key
         .as_deref()
@@ -386,11 +387,11 @@ fn shorten(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::driver_registry::{
+    use agentskit_contracts::driver_registry::{
         BoxedChatDriver, ChatDriver, DiscoveredModel, LlmCallConfig, LlmResponseStream, Message,
     };
-    use everruns_contracts::provider::DriverId;
-    use everruns_contracts::runtime_provider::ProviderEndpoint;
+    use agentskit_contracts::provider::DriverId;
+    use agentskit_contracts::runtime_provider::ProviderEndpoint;
 
     fn ask() -> Ask {
         Ask {
@@ -446,14 +447,14 @@ mod tests {
             _: &ProviderEndpoint,
             _: Vec<Message>,
             _: &LlmCallConfig,
-        ) -> everruns_contracts::Result<LlmResponseStream> {
+        ) -> agentskit_contracts::Result<LlmResponseStream> {
             unreachable!("a listing calls no model")
         }
 
         async fn list_models(
             &self,
             _: &ProviderEndpoint,
-        ) -> everruns_contracts::Result<Option<Vec<DiscoveredModel>>> {
+        ) -> agentskit_contracts::Result<Option<Vec<DiscoveredModel>>> {
             match &self.0 {
                 Ok(models) => Ok(models.as_ref().map(|ids| {
                     ids.iter()
@@ -467,7 +468,7 @@ mod tests {
                         })
                         .collect()
                 })),
-                Err(reason) => Err(everruns::hosting::services::AgentLoopError::llm(*reason)),
+                Err(reason) => Err(agentskit::hosting::services::AgentLoopError::llm(*reason)),
             }
         }
     }

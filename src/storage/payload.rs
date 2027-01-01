@@ -27,8 +27,8 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
 use serde_json::Value;
 
 use crate::state::Command;
@@ -140,7 +140,7 @@ where
 pub(crate) async fn offload_event(
     store: &Store,
     owner: Option<&str>,
-    request: &mut everruns_core::events::EventRequest,
+    request: &mut agentskit_core::events::EventRequest,
 ) -> anyhow::Result<bool> {
     offload_field(store, owner, request).await
 }
@@ -156,7 +156,7 @@ pub async fn offload(
     owners: Owners<'_>,
     command: Command,
 ) -> anyhow::Result<Command> {
-    use everruns::hosting::spi::session_commands::SessionCommand;
+    use agentskit::hosting::spi::session_commands::SessionCommand;
     Ok(match command {
         Command::Batch { commands } => Command::Batch {
             commands: offload_all(store, owners, commands).await?,
@@ -435,7 +435,7 @@ mod tests {
 #[cfg(test)]
 mod resolve_cpu_tests {
     use super::*;
-    use everruns_core::events::{EventContext, InputMessageData};
+    use agentskit_core::events::{EventContext, InputMessageData};
     #[tokio::test(flavor = "current_thread")]
     async fn a_failed_blob_read_restores_the_owned_input_and_propagates_error() {
         let store = Store::open("memory://").unwrap();
@@ -443,7 +443,7 @@ mod resolve_cpu_tests {
         let event = Event::new(
             session,
             EventContext::empty(),
-            InputMessageData::new(everruns_core::RuntimeMessage::user(reference(
+            InputMessageData::new(agentskit_core::RuntimeMessage::user(reference(
                 &"a".repeat(64),
                 100,
             ))),

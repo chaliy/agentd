@@ -92,7 +92,7 @@ impl ShardState {
                 if state.next_mutation_revision().is_none() {
                     return reject("session mutation revision exhausted");
                 }
-                if state.platform.active()>=everruns_contracts::runtime::session_schedule::MAX_ACTIVE_SCHEDULES_PER_SESSION
+                if state.platform.active()>=agentskit_contracts::runtime::session_schedule::MAX_ACTIVE_SCHEDULES_PER_SESSION
                     && crate::schedule_quota::increasing(&action,state) {
                     return reject("Maximum active schedules per session reached; cancel one first");
                 }
@@ -174,7 +174,7 @@ impl ShardState {
                     .filter(|s| s.enabled && s.deleted_at.is_none())
                     .map(|s| s.id.uuid())
                     .collect();
-                if wanted.len()>everruns_contracts::runtime::session_schedule::MAX_ACTIVE_SCHEDULES_PER_SESSION as usize {
+                if wanted.len()>agentskit_contracts::runtime::session_schedule::MAX_ACTIVE_SCHEDULES_PER_SESSION as usize {
                     return reject("restore exceeds per-session active schedule cap");
                 }
                 if wanted != authorized {

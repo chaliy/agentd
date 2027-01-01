@@ -42,7 +42,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 

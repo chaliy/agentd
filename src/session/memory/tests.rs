@@ -10,7 +10,7 @@ mod files_server {
         session: SessionId,
         path: &str,
         content: &str,
-    ) -> everruns_core::session_file::SessionFile {
+    ) -> agentskit_core::session_file::SessionFile {
         serde_json::from_value(json!({
             "id": uuid::Uuid::new_v4(),
             "session_id": session.uuid(),
@@ -30,26 +30,26 @@ mod files_server {
     use std::collections::BTreeMap;
     use std::sync::{Arc, OnceLock, Weak};
 
-    use anyhow::Result;
-    use async_trait::async_trait;
-    use everruns_contracts::dataplane::Connection;
-    use everruns_contracts::dataplane_seal::Key;
-    use everruns_contracts::runtime::capabilities::injected::{
+    use agentskit_contracts::dataplane::Connection;
+    use agentskit_contracts::dataplane_seal::Key;
+    use agentskit_contracts::runtime::capabilities::injected::{
         InjectedCapabilityDefinition, MEMORY_FILES, injected_capability_id,
     };
-    use everruns_contracts::runtime::mount_fs::MountFs;
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::host::InMemorySessionFileStore;
-    use everruns_core::mcp::injected_server::{
+    use agentskit_contracts::runtime::mount_fs::MountFs;
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::host::InMemorySessionFileStore;
+    use agentskit_core::mcp::injected_server::{
         InjectedCapabilityService, VerifiedSession, handle_injected_request,
     };
-    use everruns_core::mcp::session_token::{SessionTokenSigner, SessionTokenVerifier};
-    use everruns_core::session_files::SessionFileSystem;
-    use everruns_core::tool_context::ToolContext;
-    use everruns_core::tools::Tool;
-    use everruns_core::{
+    use agentskit_core::mcp::session_token::{SessionTokenSigner, SessionTokenVerifier};
+    use agentskit_core::session_files::SessionFileSystem;
+    use agentskit_core::tool_context::ToolContext;
+    use agentskit_core::tools::Tool;
+    use agentskit_core::{
         EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
     };
+    use anyhow::Result;
+    use async_trait::async_trait;
     use parking_lot::Mutex;
     use serde_json::{Value, json};
 
@@ -175,7 +175,7 @@ mod files_server {
             };
             let Ok(claims) = self.verifier.verify(
                 &bearer,
-                everruns_contracts::runtime::capabilities::injected::SESSION_TOKEN_AUDIENCE,
+                agentskit_contracts::runtime::capabilities::injected::SESSION_TOKEN_AUDIENCE,
                 &injected_capability_id(MEMORY_FILES),
             ) else {
                 return Ok(refused);
@@ -238,8 +238,8 @@ mod files_server {
     fn setup() -> (Arc<Files>, Arc<ControlPlane>, Arc<Executor>) {
         let files = Arc::new(Files::default());
         let signer = SessionTokenSigner::from_pkcs8(
-            everruns_contracts::dataplane_seal::SESSION_TOKEN_ISSUER,
-            &everruns_contracts::dataplane_seal::session_token_pkcs8(&KEY),
+            agentskit_contracts::dataplane_seal::SESSION_TOKEN_ISSUER,
+            &agentskit_contracts::dataplane_seal::session_token_pkcs8(&KEY),
         )
         .unwrap();
         let cp = Arc::new(ControlPlane {
@@ -264,7 +264,7 @@ mod files_server {
         let material: Arc<dyn OrgMaterial> = executor.clone();
         let weak: Weak<dyn OrgMaterial> = Arc::downgrade(&material);
         let backends = super::super::attach(
-            everruns_core::host::HostBackends::in_memory(),
+            agentskit_core::host::HostBackends::in_memory(),
             Some(&weak),
             session,
             &super::super::SessionMemory {
@@ -419,7 +419,7 @@ mod files_server {
         let material: Arc<dyn OrgMaterial> = executor.clone();
         let weak: Weak<dyn OrgMaterial> = Arc::downgrade(&material);
         let backends = super::super::attach(
-            everruns_core::host::HostBackends::in_memory(),
+            agentskit_core::host::HostBackends::in_memory(),
             Some(&weak),
             session,
             &super::super::SessionMemory {
@@ -458,7 +458,7 @@ mod files_server {
     #[test]
     fn no_files_server_means_no_memory() {
         let backends = super::super::attach(
-            everruns_core::host::HostBackends::in_memory(),
+            agentskit_core::host::HostBackends::in_memory(),
             None,
             SessionId::new(),
             &super::super::SessionMemory {

@@ -5,14 +5,14 @@
 
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::capabilities::injected::CredentialCall;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::McpServerActsAs;
-use everruns_core::connection_services::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::capabilities::injected::CredentialCall;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::McpServerActsAs;
+use agentskit_core::connection_services::{
     GitHubAccess, McpResolvedCredential, ServiceApiKeyConnection, UserConnectionResolver,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -65,7 +65,7 @@ struct GitHubToken {
     token: String,
     acted_as: McpServerActsAs,
     #[serde(default)]
-    github_installation_scope: Option<everruns_contracts::runtime::GitHubInstallationScope>,
+    github_installation_scope: Option<agentskit_contracts::runtime::GitHubInstallationScope>,
 }
 
 #[derive(serde::Deserialize)]
@@ -103,8 +103,8 @@ impl UserConnectionResolver for McpConnections {
     async fn roles(
         &self,
         session: SessionId,
-        request: everruns_contracts::roles::RolesQuery,
-    ) -> Result<Option<everruns_contracts::roles::RolesResponse>> {
+        request: agentskit_contracts::roles::RolesQuery,
+    ) -> Result<Option<agentskit_contracts::roles::RolesResponse>> {
         call_secret(
             &self.lookups,
             "Roles",

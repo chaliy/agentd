@@ -21,13 +21,13 @@
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
-use everruns::hosting::SessionBinding;
-use everruns::hosting::spi::session_commands::{
+use agentskit::hosting::SessionBinding;
+use agentskit::hosting::spi::session_commands::{
     self, CommandReceipt, CommandView, ControlUpdate, SessionCommand,
 };
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::{EventId, MessageId, TurnId};
-use everruns_core::events::{Event, EventContext, EventData, EventRequest};
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::{EventId, MessageId, TurnId};
+use agentskit_core::events::{Event, EventContext, EventData, EventRequest};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -186,7 +186,7 @@ pub struct Authority {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pending: Vec<ToolCall>,
     #[serde(default)]
-    pub human_waits: everruns_core::human_wait::HumanWaitState,
+    pub human_waits: agentskit_core::human_wait::HumanWaitState,
     #[serde(default, skip_serializing_if = "HashSet::is_empty")]
     pub finalizing: HashSet<TurnId>,
     /// Framework receipts (`assignment/`, `outcome/`, `configuration`, ...).
@@ -278,7 +278,7 @@ impl Authority {
             .and_then(|key| key.parse::<MessageId>().ok())
             && let Some(position) = self.target_cancels.get(&input).copied()
             && let Ok(assignment) =
-                serde_json::from_value::<everruns::hosting::TurnAssignment>(value.clone())
+                serde_json::from_value::<agentskit::hosting::TurnAssignment>(value.clone())
             && (self.open.is_none() || self.open == Some(assignment.turn_id))
         {
             self.cancel = Some(position);
@@ -526,7 +526,7 @@ impl crate::state::SessionState {
     /// resolve, configure, ...) through its shared reducer.
     pub fn command(
         &mut self,
-        session: everruns_contracts::typed_id::SessionId,
+        session: agentskit_contracts::typed_id::SessionId,
         command: SessionCommand,
         now_ms: i64,
         seed: EventId,
@@ -547,7 +547,7 @@ impl crate::state::SessionState {
         let assignment = input
             .and_then(|input| a.records.get(&format!("assignment/{input}")))
             .and_then(|value| {
-                serde_json::from_value::<everruns::hosting::TurnAssignment>(value.clone()).ok()
+                serde_json::from_value::<agentskit::hosting::TurnAssignment>(value.clone()).ok()
             })
             .map(|a| a.turn_id);
         let head = self.last_sequence().unwrap_or(0);
@@ -1145,8 +1145,8 @@ pub fn is_terminal(data: &EventData) -> bool {
 mod tests {
     use super::*;
     use crate::state::SessionState;
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::events::{EventContext, TurnCompletedData};
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::events::{EventContext, TurnCompletedData};
 
     /// One finished turn as the authority sees it: admitted, its terminal
     /// event journaled, its outcome committed.
@@ -1181,9 +1181,9 @@ mod tests {
     /// A session with input owed, as a claim finds it.
     fn owed() -> SessionState {
         let mut s = SessionState::default();
-        s.authority.binding = Some(everruns::hosting::SessionBinding {
+        s.authority.binding = Some(agentskit::hosting::SessionBinding {
             framework: 1,
-            behavior: everruns::hosting::AgentBuild::new("agent", "build-1"),
+            behavior: agentskit::hosting::AgentBuild::new("agent", "build-1"),
             harness: None,
             environment: None,
             metadata: json!(null),
@@ -1337,7 +1337,7 @@ mod tests {
     /// or after it; any other event without the current epoch is fenced.
     #[test]
     fn only_dream_metadata_appends_without_an_epoch() {
-        use everruns_core::events::DreamingActivityData;
+        use agentskit_core::events::DreamingActivityData;
         let session = SessionId::new();
         let mut s = owed();
         let (fence, _) = claim(&mut s, 0);

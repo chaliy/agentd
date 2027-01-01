@@ -86,11 +86,11 @@ mod tests {
         assert_eq!(zero.len(), 32);
     }
     fn session() -> (
-        everruns_contracts::typed_id::SessionId,
+        agentskit_contracts::typed_id::SessionId,
         crate::state::SessionState,
     ) {
-        use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
-        use everruns_core::events::{Event, EventContext, SessionActivatedData};
+        use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+        use agentskit_core::events::{Event, EventContext, SessionActivatedData};
         let id = SessionId::new();
         let mut events = Vec::with_capacity((2 << 20) / std::mem::size_of::<Event>());
         for sequence in 1..=3 {

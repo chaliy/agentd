@@ -40,12 +40,12 @@ use agentd::state::{Command, Response};
 use agentd::store::Store;
 use agentd::types::{NodeId, Raft, TypeConfig};
 use agentd::wal::Wal;
-use everruns::SessionId;
-use everruns::hosting::SessionBinding;
-use everruns::hosting::spi::session_commands::SessionCommand;
-use everruns_contracts::runtime::message::RuntimeMessage;
-use everruns_contracts::typed_id::{EventId, MessageId};
-use everruns_core::events::EventData;
+use agentskit::SessionId;
+use agentskit::hosting::SessionBinding;
+use agentskit::hosting::spi::session_commands::SessionCommand;
+use agentskit_contracts::runtime::message::RuntimeMessage;
+use agentskit_contracts::typed_id::{EventId, MessageId};
+use agentskit_core::events::EventData;
 use openraft::error::{
     InstallSnapshotError, NetworkError, RPCError, RaftError, RemoteError, Unreachable,
 };

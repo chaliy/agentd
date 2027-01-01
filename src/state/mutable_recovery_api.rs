@@ -5,13 +5,13 @@ use crate::dp::{MutableAuthority, MutableRecoveryStep};
 use crate::gateway::Gateway;
 use crate::node::Node;
 use crate::state::{Command, Response};
+use agentskit_contracts::typed_id::SessionId;
 use axum::{
     Json, Router,
     extract::{Path, State},
     http::StatusCode,
     routing::get,
 };
-use everruns_contracts::typed_id::SessionId;
 use std::sync::Arc;
 type Error = (StatusCode, String);
 pub(crate) fn shard_router(node: Arc<Node>) -> Router {
@@ -37,7 +37,7 @@ pub(crate) fn gateway_router(gateway: Arc<Gateway>) -> Router {
         .with_state(gateway)
 }
 fn open_call(
-    key: &everruns_contracts::dataplane_seal::Key,
+    key: &agentskit_contracts::dataplane_seal::Key,
     org: &str,
     session: SessionId,
     sealed: &crate::dp::SealedSecret,
@@ -57,7 +57,7 @@ fn open_call(
         return Err(denied());
     }
     let bytes =
-        everruns_contracts::dataplane_seal::unseal(key, org, sealed).map_err(|_| denied())?;
+        agentskit_contracts::dataplane_seal::unseal(key, org, sealed).map_err(|_| denied())?;
     if bytes.len() > 4096 {
         return Err(denied());
     }
@@ -211,7 +211,7 @@ pub(crate) async fn install_reconcile(
     if current != expected {
         return Err((StatusCode::CONFLICT, "mutable source changed".into()));
     }
-    let request = everruns_contracts::typed_id::EventId::new();
+    let request = agentskit_contracts::typed_id::EventId::new();
     let proof = serde_json::json!(MutableRecoveryStep {
         authority: current.clone(),
         request,
@@ -229,7 +229,7 @@ pub(crate) async fn install_reconcile(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::dataplane_seal as seal;
+    use agentskit_contracts::dataplane_seal as seal;
     fn sealed(
         key: &seal::Key,
         org: &str,
@@ -274,7 +274,7 @@ mod tests {
             crate::dp::MutableRecoveryCall {
                 expires_unix_ms: 20_000,
                 step: Some(MutableRecoveryStep {
-                    request: everruns_contracts::typed_id::EventId::new(),
+                    request: agentskit_contracts::typed_id::EventId::new(),
                     activate: false,
                     authority: MutableAuthority {
                         session: id,

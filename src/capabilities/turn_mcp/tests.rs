@@ -1,7 +1,7 @@
 use super::*;
 use crate::cluster::controller_fixture::Fixture;
-use everruns_contracts::runtime::capabilities::injected::SessionActor;
-use everruns_contracts::typed_id::HarnessId;
+use agentskit_contracts::runtime::capabilities::injected::SessionActor;
+use agentskit_contracts::typed_id::HarnessId;
 
 const NAME: &str = "turn_mcp";
 const URL: &str = "https://93.184.215.14/discover/mcp";
@@ -233,9 +233,9 @@ async fn another_session_cannot_ask_this_activations_discovery() {
 
 #[tokio::test]
 async fn standalone_custom_discovery_and_credential_services_work_together() {
-    use everruns::hosting::services::McpAuthRequest;
-    use everruns_contracts::runtime::capabilities::injected::CREDENTIAL_TOOL;
-    use everruns_core::McpServerAuthMode;
+    use agentskit::hosting::services::McpAuthRequest;
+    use agentskit_contracts::runtime::capabilities::injected::CREDENTIAL_TOOL;
+    use agentskit_core::McpServerAuthMode;
     let fixture = Fixture::new(
         "vault",
         URL,
@@ -288,7 +288,7 @@ async fn standalone_custom_discovery_and_credential_services_work_together() {
     };
     assert_eq!(
         auth.sign_in_required(&request).unwrap().subject,
-        Some(everruns_contracts::ConnectionRequiredSubject::User)
+        Some(agentskit_contracts::ConnectionRequiredSubject::User)
     );
     let credential = auth.authorization(&request).await.unwrap().unwrap();
     assert_eq!(

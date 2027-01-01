@@ -3,13 +3,13 @@ use crate::api::Lookup;
 use crate::node::Node;
 use crate::schedule_quota::{Context, PAGE, Permit, RegistryToken};
 use crate::state::{Placement, ShardId};
+use agentskit_contracts::typed_id::{ScheduleId, SessionId};
 use axum::{
     Json, Router,
     extract::{Path, State},
     http::StatusCode,
     routing::post,
 };
-use everruns_contracts::typed_id::{ScheduleId, SessionId};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -66,7 +66,7 @@ pub(crate) struct SessionView {
     pub restore_pending: bool,
     pub next_available: bool,
     pub reauthorization_required: bool,
-    pub schedule: Option<everruns_contracts::runtime::session_schedule::SessionSchedule>,
+    pub schedule: Option<agentskit_contracts::runtime::session_schedule::SessionSchedule>,
 }
 
 pub(crate) fn router(node: Arc<Node>) -> Router {

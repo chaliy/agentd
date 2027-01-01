@@ -3,15 +3,15 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use agentskit::hosting::spi::session_commands::{SessionCommand, validate_history_seed};
+use agentskit_contracts::dataplane::SealedSecret;
+use agentskit_contracts::dataplane_seal as seal;
+use agentskit_contracts::typed_id::{EventId, MessageId, SessionId, TurnId};
+use agentskit_core::events::Event;
+use agentskit_core::message::{ContentPart, RuntimeMessage};
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::{Extension, Json, Router, routing::post};
-use everruns::hosting::spi::session_commands::{SessionCommand, validate_history_seed};
-use everruns_contracts::dataplane::SealedSecret;
-use everruns_contracts::dataplane_seal as seal;
-use everruns_contracts::typed_id::{EventId, MessageId, SessionId, TurnId};
-use everruns_core::events::Event;
-use everruns_core::message::{ContentPart, RuntimeMessage};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -125,7 +125,7 @@ async fn capture_map<T: serde::de::DeserializeOwned + Serialize>(
 /// Match the hosted fork's history contract: text/media only; no half tool
 /// exchanges, admitted inputs or parent command/outcome receipts.
 fn event_message(event: &Event) -> Option<&RuntimeMessage> {
-    use everruns_core::events::EventData;
+    use agentskit_core::events::EventData;
     match &event.data {
         EventData::InputMessage(data) => Some(&data.message),
         EventData::OutputMessageCompleted(data) => Some(&data.message),
@@ -148,7 +148,7 @@ fn conversation(event: &Event) -> Option<RuntimeMessage> {
 }
 
 fn ends_turn(event: &Event) -> Option<TurnId> {
-    use everruns_core::events::EventData;
+    use agentskit_core::events::EventData;
     match &event.data {
         EventData::TurnCompleted(data) => Some(data.turn_id),
         EventData::TurnFailed(data) => Some(data.turn_id),
@@ -189,7 +189,7 @@ impl History {
         if self.complete {
             return Ok(());
         }
-        if let everruns_core::events::EventData::TurnStarted(data) = &event.data {
+        if let agentskit_core::events::EventData::TurnStarted(data) = &event.data {
             self.current_turn = Some(data.turn_id);
             if self.selected.is_some() && Some(data.input_message_id) == self.wanted {
                 self.selected_turn = Some(data.turn_id);
@@ -220,7 +220,7 @@ impl History {
             // An input can be queued during another turn. Its authoritative
             // turn is the later TurnStarted linking this exact message id.
             self.selected_turn = match &event.data {
-                everruns_core::events::EventData::OutputMessageCompleted(_) => {
+                agentskit_core::events::EventData::OutputMessageCompleted(_) => {
                     event.context.turn_id.or(self.current_turn)
                 }
                 _ => None,
@@ -290,7 +290,7 @@ fn reseal_session_secrets(
 ) -> Result<BTreeMap<String, String>, ApiError> {
     let mut result = BTreeMap::new();
     for (name, stored) in stored {
-        if name == everruns_contracts::session_sandbox::SESSION_SANDBOX_SECRET_NAME {
+        if name == agentskit_contracts::session_sandbox::SESSION_SANDBOX_SECRET_NAME {
             continue;
         }
         let plain =

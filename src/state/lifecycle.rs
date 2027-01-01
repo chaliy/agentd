@@ -280,8 +280,8 @@ impl ShardState {
 mod tests {
     use super::*;
     use crate::state::{Placed, Placement, Response, SessionState, slot_of};
-    use everruns::hosting::spi::session_commands::SessionCommand;
-    use everruns_contracts::typed_id::EventId;
+    use agentskit::hosting::spi::session_commands::SessionCommand;
+    use agentskit_contracts::typed_id::EventId;
 
     #[test]
     fn deletion_fences_delayed_create_import_revert_and_epoch_writes_after_restart() {
@@ -468,14 +468,14 @@ mod tests {
     }
     #[test]
     fn deletion_retains_only_checked_immutable_pages_and_resumes_after_restart() {
-        use everruns_core::events::{Event, EventContext, InputMessageData};
+        use agentskit_core::events::{Event, EventContext, InputMessageData};
         let session = SessionId::new();
         let mut events: Vec<_> = (1..=2)
             .map(|sequence| {
                 let mut event = Event::new(
                     session,
                     EventContext::empty(),
-                    InputMessageData::new(everruns_core::RuntimeMessage::user("private-payload")),
+                    InputMessageData::new(agentskit_core::RuntimeMessage::user("private-payload")),
                 );
                 event.sequence = Some(sequence);
                 event

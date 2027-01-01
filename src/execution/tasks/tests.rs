@@ -2,20 +2,20 @@
 
 use super::*;
 use crate::state::ShardState;
-use everruns_core::session_task::{TaskInputRequest, TaskWakePolicy};
+use agentskit_core::session_task::{TaskInputRequest, TaskWakePolicy};
 
 const T0: i64 = 1_800_000_000_000;
 
 fn session() -> (ShardState, SessionId) {
-    use everruns::hosting::spi::session_commands::SessionCommand;
+    use agentskit::hosting::spi::session_commands::SessionCommand;
     let id = SessionId::new();
     let mut s = SessionState {
         tenant: Some("org".into()),
         ..Default::default()
     };
-    let binding = everruns::hosting::SessionBinding {
+    let binding = agentskit::hosting::SessionBinding {
         framework: 1,
-        behavior: everruns::hosting::AgentBuild::new("agent", "build-1"),
+        behavior: agentskit::hosting::AgentBuild::new("agent", "build-1"),
         harness: None,
         environment: None,
         metadata: json!(null),
@@ -153,7 +153,7 @@ fn a_finished_task_wakes_its_owner_once() {
     assert!(
         state.sessions[&session].events.iter().any(|event| matches!(
             &event.data,
-            everruns_core::events::EventData::InputMessage(data) if data.message.id == wake_id
+            agentskit_core::events::EventData::InputMessage(data) if data.message.id == wake_id
         )),
         "the task wake input was admitted"
     );
@@ -232,7 +232,7 @@ fn messages_wake_on_activity_and_answers_resume_the_task() {
         id: id.into(),
         task_id: "task-1".into(),
         direction,
-        content: vec![everruns_core::session_task::TaskMessagePart::Text {
+        content: vec![agentskit_core::session_task::TaskMessagePart::Text {
             text: "main".into(),
         }],
         in_reply_to: reply.map(str::to_owned),
@@ -336,13 +336,13 @@ fn push_config(id: &str, filter: &[&str], secret: Option<&str>) -> PushConfig {
         id: id.into(),
         url: format!("https://example.test/{id}"),
         has_secret: secret.is_some(),
-        sealed_secret: secret.map(|secret| everruns_contracts::dataplane::SealedSecret {
+        sealed_secret: secret.map(|secret| agentskit_contracts::dataplane::SealedSecret {
             secret_id: format!("push/session/{id}"),
             revision: 0,
             ciphertext: format!("sealed:{secret}"),
             nonce: "n".into(),
             data_key_id: "dk".into(),
-            source: everruns_contracts::dataplane::SecretSource::Stored,
+            source: agentskit_contracts::dataplane::SecretSource::Stored,
         }),
         event_filter: filter.iter().map(|f| (*f).to_owned()).collect(),
         created_at: at(T0),

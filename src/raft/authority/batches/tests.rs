@@ -1,7 +1,7 @@
 //! Counterexamples for steering, replay beyond tail retention and atomicity.
 use super::*;
 use crate::state::SessionState;
-use everruns_core::events::{SessionActivatedData, TurnCompletedData};
+use agentskit_core::events::{SessionActivatedData, TurnCompletedData};
 
 fn session() -> (SessionId, SessionState) {
     let session = SessionId::new();
@@ -284,7 +284,7 @@ fn a_large_batch_lost_reply_does_not_duplicate_generation_usage_feed_records() {
     };
     shard.sessions.insert(session, state);
     let mut entries: Vec<_> = (0..80).map(|_| entry(session)).collect();
-    let generation: everruns_core::events::LlmGenerationData = serde_json::from_value(json!({
+    let generation: agentskit_core::events::LlmGenerationData = serde_json::from_value(json!({
         "output": { "text": "provider answered", "tool_calls": [] },
         "metadata": { "model": "test-provider", "success": true }
     }))
@@ -343,7 +343,7 @@ fn a_large_batch_lost_reply_does_not_duplicate_generation_usage_feed_records() {
         .records
         .iter()
         .filter_map(|record| match &record.record {
-            everruns_contracts::dataplane::Record::Usage { attempt_id, .. } => Some(attempt_id),
+            agentskit_contracts::dataplane::Record::Usage { attempt_id, .. } => Some(attempt_id),
             _ => None,
         })
         .collect();
@@ -351,9 +351,9 @@ fn a_large_batch_lost_reply_does_not_duplicate_generation_usage_feed_records() {
 }
 
 fn map_rich_entry(session: SessionId) -> BatchEntry {
-    let mut message = everruns_core::RuntimeMessage::user("map-rich prompt");
+    let mut message = agentskit_core::RuntimeMessage::user("map-rich prompt");
     message.controls = Some(serde_json::from_value(json!({"hints": {}})).unwrap());
-    let generation: everruns_core::events::LlmGenerationData = serde_json::from_value(json!({
+    let generation: agentskit_core::events::LlmGenerationData = serde_json::from_value(json!({
         "messages": [message],
         "output": { "text": "map-rich response", "tool_calls": [] },
         "metadata": { "model": "test-provider", "success": true,

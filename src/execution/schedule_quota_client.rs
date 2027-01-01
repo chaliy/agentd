@@ -9,8 +9,8 @@ use crate::gateway::Gateway;
 use crate::platform::Op;
 use crate::schedule_quota::{Context, DirectoryOp, Permit};
 use crate::state::{Command, Placement, Response, SessionState, ShardId};
+use agentskit_contracts::typed_id::{EventId, ScheduleId, SessionId};
 use axum::http::StatusCode;
-use everruns_contracts::typed_id::{EventId, ScheduleId, SessionId};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 type Error = (StatusCode, String);
@@ -514,7 +514,7 @@ pub(crate) async fn restore_command(
         });
     }
     if image.platform.active()
-        > everruns_contracts::runtime::session_schedule::MAX_ACTIVE_SCHEDULES_PER_SESSION
+        > agentskit_contracts::runtime::session_schedule::MAX_ACTIVE_SCHEDULES_PER_SESSION
     {
         return Err(conflict("restore exceeds per-session active schedule cap"));
     }

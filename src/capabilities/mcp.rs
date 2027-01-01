@@ -34,10 +34,10 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
-use everruns::hosting::services::{McpAuthProvider, McpAuthRequest, McpCredential};
-use everruns_contracts::typed_id::{MessageId, SessionId};
-use everruns_core::mcp::oauth::{OAuthClient, TokenSet};
-use everruns_core::mcp::session_token::{
+use agentskit::hosting::services::{McpAuthProvider, McpAuthRequest, McpCredential};
+use agentskit_contracts::typed_id::{MessageId, SessionId};
+use agentskit_core::mcp::oauth::{OAuthClient, TokenSet};
+use agentskit_core::mcp::session_token::{
     SessionTokenAuthProvider, SessionTokenMinter, SessionTokenRequest, SessionTokenSigner,
 };
 use parking_lot::Mutex;
@@ -45,7 +45,7 @@ use parking_lot::Mutex;
 use crate::providers::OrgMaterial;
 use crate::secrets::{SecretOp, SecretReply};
 
-pub use everruns_contracts::dataplane::{MCP_OAUTH, mcp_binding_secret};
+pub use agentskit_contracts::dataplane::{MCP_OAUTH, mcp_binding_secret};
 /// How long an opened binding value is reused.
 const KEEP: Duration = Duration::from_secs(30);
 /// How far ahead of its expiry a token is renewed.
@@ -73,7 +73,7 @@ pub struct Bindings {
 pub struct PerTurnGrant {
     /// The attachment's OAuth provider (`mcp_oauth_<server>`).
     pub provider: String,
-    pub acts_as: everruns_core::McpServerActsAs,
+    pub acts_as: agentskit_core::McpServerActsAs,
     /// A discovered grant freezes its sampled input before any await. Static
     /// manifest bindings use the open turn until the runtime binds one.
     pub input: Option<MessageId>,
@@ -93,7 +93,7 @@ pub fn names_org_credentials(definition: &serde_json::Value) -> bool {
     crate::host::package_with_bindings(definition).is_ok_and(|(package, bindings)| {
         !bindings.is_empty()
             || package.manifest().capabilities.iter().any(|c| {
-                c.id() == everruns_capabilities::session_sandbox::SESSION_SANDBOX_CAPABILITY_ID
+                c.id() == agentskit_capabilities::session_sandbox::SESSION_SANDBOX_CAPABILITY_ID
             })
     })
 }
@@ -105,23 +105,23 @@ pub fn names_org_credentials(definition: &serde_json::Value) -> bool {
 /// Decision: a server whose token comes from a connection is left with no
 /// auth mode of its own. The token is sent from the first call, and the
 /// runtime never starts an interactive sign-in a data plane cannot finish.
-pub fn take_bindings(servers: &mut everruns_core::ScopedMcpServers) -> Bindings {
+pub fn take_bindings(servers: &mut agentskit_core::ScopedMcpServers) -> Bindings {
     let mut bindings = Bindings::default();
     for (name, server) in servers.iter_mut() {
         server
             .env
-            .retain(|_, value| !everruns_core::agent_package::binding(value));
+            .retain(|_, value| !agentskit_core::agent_package::binding(value));
         if let Some(id) = server
             .oauth_provider_id
             .take_if(|id| id.starts_with(&format!("{MCP_OAUTH}:")))
         {
-            server.auth_mode = everruns_core::McpServerAuthMode::None;
+            server.auth_mode = agentskit_core::McpServerAuthMode::None;
             bindings.oauth.insert(name.clone(), id);
-        } else if server.auth_mode == everruns_core::McpServerAuthMode::OAuth
+        } else if server.auth_mode == agentskit_core::McpServerAuthMode::OAuth
             && !server.acts_as.is_none()
             && let Some(provider) = server.oauth_provider_id.take()
         {
-            server.auth_mode = everruns_core::McpServerAuthMode::None;
+            server.auth_mode = agentskit_core::McpServerAuthMode::None;
             bindings.per_turn.insert(
                 name.clone(),
                 PerTurnGrant {
@@ -131,7 +131,7 @@ pub fn take_bindings(servers: &mut everruns_core::ScopedMcpServers) -> Bindings 
                 },
             );
         }
-        if server.auth_mode == everruns_core::McpServerAuthMode::OAuth {
+        if server.auth_mode == agentskit_core::McpServerAuthMode::OAuth {
             // An interactive sign-in a data plane cannot finish: the server
             // is called without a token.
             tracing::warn!(
@@ -144,7 +144,7 @@ pub fn take_bindings(servers: &mut everruns_core::ScopedMcpServers) -> Bindings 
         let mut taken: Vec<(String, String)> = server
             .headers
             .iter()
-            .filter(|(_, value)| everruns_core::agent_package::binding(value))
+            .filter(|(_, value)| agentskit_core::agent_package::binding(value))
             .map(|(header, value)| (header.clone(), value[2..value.len() - 1].to_owned()))
             .collect();
         if taken.is_empty() {
@@ -166,7 +166,7 @@ pub fn take_bindings(servers: &mut everruns_core::ScopedMcpServers) -> Bindings 
 pub struct OpenedSecret {
     pub revision: u64,
     pub plain: Vec<u8>,
-    pub data_key: everruns_contracts::dataplane_seal::Key,
+    pub data_key: agentskit_contracts::dataplane_seal::Key,
     pub data_key_id: String,
 }
 
@@ -180,8 +180,8 @@ fn cache_capacity() -> std::num::NonZeroUsize {
 /// called for one session with session tokens.
 #[derive(Clone)]
 pub(crate) struct ControllerServer {
-    pub client: Arc<everruns_core::mcp::McpClient>,
-    pub connection: Arc<everruns_core::mcp::McpConnection>,
+    pub client: Arc<agentskit_core::mcp::McpClient>,
+    pub connection: Arc<agentskit_core::mcp::McpConnection>,
 }
 
 impl ControllerServer {
@@ -189,17 +189,17 @@ impl ControllerServer {
     /// MCP credentials. `None` where this node holds none.
     pub(crate) fn for_session(
         material: Option<&Weak<dyn OrgMaterial>>,
-        session: everruns_contracts::typed_id::SessionId,
+        session: agentskit_contracts::typed_id::SessionId,
         name: &str,
         url: &str,
     ) -> Option<Self> {
         let mcp = material?.upgrade()?.mcp()?;
         let auth = mcp.provider_for_agent(Default::default());
         let client =
-            everruns_core::mcp::McpClient::new(mcp.egress(), auth).for_session(session.uuid());
-        let mut connection = everruns_core::mcp::McpConnection::http(name, url);
+            agentskit_core::mcp::McpClient::new(mcp.egress(), auth).for_session(session.uuid());
+        let mut connection = agentskit_core::mcp::McpConnection::http(name, url);
         connection.auth_mode =
-            everruns_contracts::runtime::mcp_server::McpServerAuthMode::SessionToken;
+            agentskit_contracts::runtime::mcp_server::McpServerAuthMode::SessionToken;
         Some(Self {
             client: Arc::new(client),
             connection: Arc::new(connection),
@@ -217,17 +217,17 @@ impl ControllerServer {
     ) -> Option<Self> {
         let mcp = material?.upgrade()?.mcp()?;
         let auth: Arc<dyn McpAuthProvider> = Arc::new(SessionTokenAuthProvider::new(
-            Arc::new(everruns_core::mcp::NoAuthProvider),
+            Arc::new(agentskit_core::mcp::NoAuthProvider),
             Arc::new(ActingMinter {
                 org: mcp.clone(),
                 acting,
             }),
         ));
         let client =
-            everruns_core::mcp::McpClient::new(mcp.egress(), auth).for_session(session.uuid());
-        let mut connection = everruns_core::mcp::McpConnection::http(name, url);
+            agentskit_core::mcp::McpClient::new(mcp.egress(), auth).for_session(session.uuid());
+        let mut connection = agentskit_core::mcp::McpConnection::http(name, url);
         connection.auth_mode =
-            everruns_contracts::runtime::mcp_server::McpServerAuthMode::SessionToken;
+            agentskit_contracts::runtime::mcp_server::McpServerAuthMode::SessionToken;
         Some(Self {
             client: Arc::new(client),
             connection: Arc::new(connection),
@@ -241,7 +241,7 @@ impl ControllerServer {
         tool: &str,
         arguments: serde_json::Value,
     ) -> Result<String, String> {
-        use everruns_core::McpContent;
+        use agentskit_core::McpContent;
         let result = self
             .client
             .call(&self.connection, tool, arguments, None)
@@ -265,7 +265,7 @@ impl ControllerServer {
 /// MCP credentials of the orgs whose turns run here.
 pub struct OrgMcp {
     material: OnceLock<Weak<dyn OrgMaterial>>,
-    egress: Arc<dyn everruns_core::EgressService>,
+    egress: Arc<dyn agentskit_core::EgressService>,
     /// Who leases a refresh: this process.
     holder: String,
     bindings: Kept<Option<String>>,
@@ -274,7 +274,7 @@ pub struct OrgMcp {
     /// from.
     signer: Mutex<
         Option<(
-            everruns_contracts::dataplane_seal::Key,
+            agentskit_contracts::dataplane_seal::Key,
             Arc<SessionTokenSigner>,
         )>,
     >,
@@ -285,7 +285,7 @@ pub struct OrgMcp {
 }
 
 impl OrgMcp {
-    pub fn new(egress: Arc<dyn everruns_core::EgressService>) -> Self {
+    pub fn new(egress: Arc<dyn agentskit_core::EgressService>) -> Self {
         Self {
             material: OnceLock::new(),
             egress,
@@ -299,14 +299,14 @@ impl OrgMcp {
     }
 
     /// The egress calls to the control plane's own servers go through.
-    pub fn egress(&self) -> Arc<dyn everruns_core::EgressService> {
+    pub fn egress(&self) -> Arc<dyn agentskit_core::EgressService> {
         self.egress.clone()
     }
 
     /// Token refreshes go out through the runtime's own egress.
     pub fn from_env() -> Self {
         Self::new(Arc::new(
-            everruns_core::host::DirectEgressService::for_runtime_traffic_from_env(),
+            agentskit_core::host::DirectEgressService::for_runtime_traffic_from_env(),
         ))
     }
 
@@ -414,7 +414,7 @@ impl OrgMcp {
         opened: &OpenedSecret,
         tokens: &TokenSet,
     ) -> anyhow::Result<TokenSet> {
-        let client = OAuthClient::new(self.egress.as_ref(), everruns_core::EgressRequestKind::Mcp);
+        let client = OAuthClient::new(self.egress.as_ref(), agentskit_core::EgressRequestKind::Mcp);
         let renewed = match client.refresh(tokens).await {
             Ok(renewed) => renewed,
             Err(error) => {
@@ -424,14 +424,14 @@ impl OrgMcp {
         };
         let plain = serde_json::to_vec(&renewed)?;
         let revision = opened.revision + 1;
-        let sealed = everruns_contracts::dataplane_seal::seal(
+        let sealed = agentskit_contracts::dataplane_seal::seal(
             &opened.data_key,
             &opened.data_key_id,
             org,
             secret_id,
             revision,
             &plain,
-            everruns_contracts::dataplane_seal::random_nonce(),
+            agentskit_contracts::dataplane_seal::random_nonce(),
         )?;
         let write = SecretOp::Refreshed {
             holder: self.holder.clone(),
@@ -482,8 +482,8 @@ impl OrgMcp {
             return Ok(signer.clone());
         }
         let signer = Arc::new(SessionTokenSigner::from_pkcs8(
-            everruns_contracts::dataplane_seal::SESSION_TOKEN_ISSUER,
-            &everruns_contracts::dataplane_seal::session_token_pkcs8(&key),
+            agentskit_contracts::dataplane_seal::SESSION_TOKEN_ISSUER,
+            &agentskit_contracts::dataplane_seal::session_token_pkcs8(&key),
         )?);
         *kept = Some((key, signer.clone()));
         Ok(signer)
@@ -605,7 +605,7 @@ impl OrgMcp {
             tracing::warn!(%org, server, "no org for the turn's MCP grant");
             return Ok(None);
         };
-        let prefix = everruns_contracts::runtime::sanitize_mcp_server_name(server);
+        let prefix = agentskit_contracts::runtime::sanitize_mcp_server_name(server);
         let token = match grant.input {
             Some(input) => {
                 lookups
@@ -640,7 +640,7 @@ pub(crate) enum Acting {
     Open,
     /// The person whose message this is, in the session's record (a lookup
     /// for a tool call of an earlier turn).
-    Message(everruns_contracts::typed_id::MessageId),
+    Message(agentskit_contracts::typed_id::MessageId),
     /// No one: the agent's own.
     NoOne,
 }
@@ -716,8 +716,8 @@ impl McpAuthProvider for AgentMcpAuth {
     fn sign_in_required(
         &self,
         request: &McpAuthRequest<'_>,
-    ) -> Option<everruns_contracts::ConnectionRequired> {
-        use everruns_contracts::{ConnectionRequired, ConnectionRequiredSubject};
+    ) -> Option<agentskit_contracts::ConnectionRequired> {
+        use agentskit_contracts::{ConnectionRequired, ConnectionRequiredSubject};
         // The agent's own login is its `mcp_oauth` connection; the server's
         // name stands in where the binding names none.
         let agent = || ConnectionRequired {
@@ -750,7 +750,7 @@ impl McpAuthProvider for AgentMcpAuth {
         // `user_or_service` with no usable login at all: the agent's serves
         // everybody, so its managers are asked (as on the control plane).
         Some(match grant.acts_as {
-            everruns_core::McpServerActsAs::User => person(&grant.provider),
+            agentskit_core::McpServerActsAs::User => person(&grant.provider),
             _ => agent(),
         })
     }

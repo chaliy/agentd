@@ -17,7 +17,7 @@
 
 use super::*;
 
-use everruns::hosting::{LiveDelta, LiveDeltaSink};
+use agentskit::hosting::{LiveDelta, LiveDeltaSink};
 
 use crate::stream::{LiveBatch, LiveItem};
 

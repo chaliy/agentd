@@ -14,8 +14,8 @@
 //! binary's tools (`GET /v1/tools`) runs too.
 
 use agentd::StandardHost;
-use everruns::OpenAI;
-use everruns::prelude::*;
+use agentskit::OpenAI;
+use agentskit::prelude::*;
 use serde_json::{Value, json};
 
 fn clock() -> FunctionTool {

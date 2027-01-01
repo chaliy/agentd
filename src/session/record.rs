@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
+use agentskit::hosting::spi::session_commands::{self, SessionCommand, SessionConfiguration};
+use agentskit_contracts::typed_id::{EventId, SessionId};
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::{Extension, Json};
-use everruns::hosting::spi::session_commands::{self, SessionCommand, SessionConfiguration};
-use everruns_contracts::typed_id::{EventId, SessionId};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -86,19 +86,19 @@ pub struct SessionPatch {
     )]
     pub instructions: Option<Option<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub client_tools: Option<Vec<everruns_contracts::tool_types::ToolDefinition>>,
+    pub client_tools: Option<Vec<agentskit_contracts::tool_types::ToolDefinition>>,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
         deserialize_with = "nullable"
     )]
-    pub model: Option<Option<everruns_contracts::ModelBinding>>,
+    pub model: Option<Option<agentskit_contracts::ModelBinding>>,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
         deserialize_with = "nullable"
     )]
-    pub reasoning_effort: Option<Option<everruns_contracts::ReasoningEffort>>,
+    pub reasoning_effort: Option<Option<agentskit_contracts::ReasoningEffort>>,
 }
 fn nullable<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(
     de: D,
@@ -320,9 +320,9 @@ mod tests {
         let session = SessionId::new();
         let mut shard = ShardState::default();
         let mut owned = crate::state::SessionState::default();
-        owned.authority.binding = Some(everruns::hosting::SessionBinding {
+        owned.authority.binding = Some(agentskit::hosting::SessionBinding {
             framework: 1,
-            behavior: everruns::hosting::AgentBuild::new("agent", "build"),
+            behavior: agentskit::hosting::AgentBuild::new("agent", "build"),
             harness: None,
             environment: None,
             metadata: Value::Null,

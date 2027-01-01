@@ -2,7 +2,7 @@
 //! directory lookup and quorum CAS; feed records cannot elect their own epoch.
 use crate::dp::{MutableAuthority, MutableRecoveryStep};
 use crate::state::{Change, Placement, Response, SessionState, ShardState};
-use everruns_contracts::typed_id::{EventId, SessionId};
+use agentskit_contracts::typed_id::{EventId, SessionId};
 use serde::{Deserialize, Serialize};
 pub(crate) const KEY: &str = ".agentd.mutable_recovery";
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]

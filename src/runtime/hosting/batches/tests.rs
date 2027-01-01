@@ -3,9 +3,9 @@ use super::*;
 use crate::authority::Holder;
 use crate::node::NodeConfig;
 use crate::store::Store;
-use everruns_core::event_emitter::EventEmitter;
-use everruns_core::events::{EventContext, EventData, SessionActivatedData, TurnCompletedData};
-use everruns_core::host::{EventSink, EventSinkError, HostEventEmitter};
+use agentskit_core::event_emitter::EventEmitter;
+use agentskit_core::events::{EventContext, EventData, SessionActivatedData, TurnCompletedData};
+use agentskit_core::host::{EventSink, EventSinkError, HostEventEmitter};
 use std::collections::BTreeMap;
 
 #[derive(Default)]
@@ -95,7 +95,7 @@ async fn real_ports_publish_only_committed_events_and_ratchet_before_using_batch
             session,
             EventContext::default(),
             SessionActivatedData {
-                turn_id: everruns_contracts::typed_id::TurnId::new(),
+                turn_id: agentskit_contracts::typed_id::TurnId::new(),
                 input_message_id: MessageId::new(),
             },
         )
@@ -113,8 +113,8 @@ async fn real_ports_publish_only_committed_events_and_ratchet_before_using_batch
     let delta = EventRequest::new(
         session,
         EventContext::default(),
-        everruns_core::events::OutputMessageDeltaData {
-            turn_id: everruns_contracts::typed_id::TurnId::new(),
+        agentskit_core::events::OutputMessageDeltaData {
+            turn_id: agentskit_contracts::typed_id::TurnId::new(),
             message_id: MessageId::new(),
             delta: "live".into(),
             accumulated: "live".into(),
@@ -193,7 +193,7 @@ async fn real_ports_publish_only_committed_events_and_ratchet_before_using_batch
     })
     .await
     .unwrap();
-    let turn = everruns_contracts::typed_id::TurnId::new();
+    let turn = agentskit_contracts::typed_id::TurnId::new();
     emitter
         .emit(EventRequest::new(
             session,
@@ -290,7 +290,7 @@ async fn dropping_a_queued_batch_waiter_does_not_reuse_its_inflight_ordinal() {
             session,
             EventContext::default(),
             SessionActivatedData {
-                turn_id: everruns_contracts::typed_id::TurnId::new(),
+                turn_id: agentskit_contracts::typed_id::TurnId::new(),
                 input_message_id: MessageId::new(),
             },
         )
@@ -359,7 +359,7 @@ fn prepared_adapter_chunks_are_bounded_by_encoded_bytes_and_event_count() {
             session,
             EventContext::default(),
             SessionActivatedData {
-                turn_id: everruns_contracts::typed_id::TurnId::new(),
+                turn_id: agentskit_contracts::typed_id::TurnId::new(),
                 input_message_id: MessageId::new(),
             },
         );
@@ -403,7 +403,7 @@ async fn large_prompt_and_output_still_succeed_via_offload_before_the_batch_byte
         ports.session,
         EventContext::default(),
         SessionActivatedData {
-            turn_id: everruns_contracts::typed_id::TurnId::new(),
+            turn_id: agentskit_contracts::typed_id::TurnId::new(),
             input_message_id: MessageId::new(),
         },
     );
@@ -425,8 +425,8 @@ async fn large_prompt_and_output_still_succeed_via_offload_before_the_batch_byte
         assert!(ports.epoch().unwrap().pipe.failure().is_none());
     }
     let bytes = 8 << 20;
-    let generation = everruns_core::events::LlmGenerationData::success(
-        vec![everruns_core::RuntimeMessage::user("p".repeat(bytes))],
+    let generation = agentskit_core::events::LlmGenerationData::success(
+        vec![agentskit_core::RuntimeMessage::user("p".repeat(bytes))],
         vec![],
         Some("o".repeat(bytes)),
         vec![],

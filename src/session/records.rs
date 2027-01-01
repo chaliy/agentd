@@ -24,16 +24,18 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use chrono::{DateTime, Utc};
-use everruns_contracts::dataplane::Record;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::session_resource::{
+use agentskit_contracts::dataplane::Record;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::session_resource::{
     RegisterSessionResource, SessionResourceEntry, SessionResourceFilter, SessionResourceStatus,
 };
-use everruns_contracts::runtime::session_services::{LeasedResourceStore, SessionResourceRegistry};
-use everruns_contracts::runtime::{LeasedResource, LeasedResourceStatus, UpsertLeasedResource};
-use everruns_contracts::typed_id::{EventId, LeasedResourceId, SessionId};
+use agentskit_contracts::runtime::session_services::{
+    LeasedResourceStore, SessionResourceRegistry,
+};
+use agentskit_contracts::runtime::{LeasedResource, LeasedResourceStatus, UpsertLeasedResource};
+use agentskit_contracts::typed_id::{EventId, LeasedResourceId, SessionId};
+use async_trait::async_trait;
+use chrono::{DateTime, Utc};
 
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Value, json};
@@ -279,7 +281,7 @@ pub(crate) fn apply(
             fingerprint,
             token,
         } => {
-            use everruns_contracts::runtime::durability::ToolCallClaimResult as Claim;
+            use agentskit_contracts::runtime::durability::ToolCallClaimResult as Claim;
             if key.len() > 512 || fingerprint.len() > 128 {
                 return rejected("invalid code journal key");
             }
@@ -454,7 +456,7 @@ pub(crate) fn apply(
                     .clone()
                     .unwrap_or_else(|| lease.external_id.clone()),
                 status: SessionResourceStatus::Active,
-                metadata: everruns_contracts::runtime::resource_ownership::lease_registry_metadata(
+                metadata: agentskit_contracts::runtime::resource_ownership::lease_registry_metadata(
                     lease.metadata.clone(),
                     &id,
                     &lease.provider,
@@ -802,9 +804,9 @@ impl LeasedResourceStore for ShardRecords {
 
 /// Give an activation's runtime the session's records.
 pub(crate) fn attach(
-    mut backends: everruns_core::host::HostBackends,
+    mut backends: agentskit_core::host::HostBackends,
     records: ShardRecords,
-) -> everruns_core::host::HostBackends {
+) -> agentskit_core::host::HostBackends {
     let records = Arc::new(records);
     backends.extensions.stores.session_resources = Some(records.clone());
     backends.extensions.stores.leased_resources = Some(records.clone());
@@ -816,7 +818,7 @@ pub(crate) fn attach(
             .unwrap_or_default();
         if session == records.session {
             extensions.insert(Arc::new(
-                everruns_contracts::runtime::durability::CodeExecutionStore(records.clone()),
+                agentskit_contracts::runtime::durability::CodeExecutionStore(records.clone()),
             ));
         }
         extensions

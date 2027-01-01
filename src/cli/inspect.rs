@@ -23,12 +23,12 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
+use agentskit::SessionId;
 use axum::extract::{Path, Query, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
-use everruns::SessionId;
 use serde::{Deserialize, Serialize};
 
 use crate::cluster::Topology;
@@ -264,7 +264,7 @@ pub(crate) async fn sandbox(
 }
 
 fn sandbox_report(s: &crate::state::SessionState) -> serde_json::Value {
-    use everruns_contracts::session_sandbox::{SESSION_SANDBOX_SECRET_NAME, SessionSandboxState};
+    use agentskit_contracts::session_sandbox::{SESSION_SANDBOX_SECRET_NAME, SessionSandboxState};
     let a = &s.authority;
     let now_ms = chrono::Utc::now().timestamp_millis();
     let running = s.turn_running();
@@ -291,7 +291,7 @@ fn sandbox_report(s: &crate::state::SessionState) -> serde_json::Value {
                 "init_completed_at": state.init_completed_at,
                 "last_init_error": state
                     .last_init_error
-                    .map(|e| everruns_contracts::secret_scrub::scrub_secrets(&e)),
+                    .map(|e| agentskit_contracts::secret_scrub::scrub_secrets(&e)),
                 "last_sync": state.instance.metadata.get("everruns_fs"),
             })
         });

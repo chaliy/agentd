@@ -1,7 +1,7 @@
 //! Fork contracts run against real Engine reducers and AES-GCM sealing.
 use super::*;
-use everruns_contracts::dataplane::SecretSource;
-use everruns_core::events::{
+use agentskit_contracts::dataplane::SecretSource;
+use agentskit_core::events::{
     EventContext, InputMessageData, OutputMessageCompletedData, ToolCompletedData,
     TurnCompletedData, TurnSealedData, TurnStartedData,
 };
@@ -20,7 +20,7 @@ fn metadata() -> Metadata {
         },
         head: 4,
         agent: "forkable".into(),
-        binding: everruns::hosting::SessionBinding {
+        binding: agentskit::hosting::SessionBinding {
             framework: 1,
             behavior: crate::hosting::build_for(&definition, crate::hosting::BUILD_ID),
             harness: None,
@@ -50,7 +50,7 @@ fn message_cut_includes_end_of_turn_but_no_dangling_tool_protocol() {
     ask.content
         .push(ContentPart::image_url("https://example.com/image.png"));
     ask.content.push(ContentPart::file(
-        everruns_contracts::typed_id::FileId::new(),
+        agentskit_contracts::typed_id::FileId::new(),
     ));
     let mut call = RuntimeMessage::assistant("");
     call.content = vec![ContentPart::tool_call(
@@ -242,7 +242,7 @@ fn child_secrets_are_resealed_with_real_session_bound_aad() {
     let old = original.clone();
     let mut stored = BTreeMap::from([("TOKEN".into(), original)]);
     stored.insert(
-        everruns_contracts::session_sandbox::SESSION_SANDBOX_SECRET_NAME.into(),
+        agentskit_contracts::session_sandbox::SESSION_SANDBOX_SECRET_NAME.into(),
         "sandbox state stays behind".into(),
     );
     let copied = reseal_session_secrets(&key, "key-1", "group-a", parent, child, stored).unwrap();

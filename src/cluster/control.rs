@@ -19,7 +19,7 @@
 
 use std::collections::{BTreeMap, VecDeque};
 
-use everruns_core::events::{Event, EventData};
+use agentskit_core::events::{Event, EventData};
 use serde::{Deserialize, Serialize};
 
 use crate::dp::{
@@ -60,7 +60,7 @@ pub struct OrgConfig {
     pub policy: TenantPolicy,
     /// Controller-owned runtime choices, decoded before protocol-5 emission.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub runtime_policy: Option<everruns_contracts::runtime::runtime_policy::RuntimePolicy>,
+    pub runtime_policy: Option<agentskit_contracts::runtime::runtime_policy::RuntimePolicy>,
     /// Set by `OrgEnable`: the org's data key, wrapped with the data
     /// plane's key. Executors unwrap it to unseal the org's secrets.
     #[serde(default)]
@@ -819,8 +819,8 @@ mod tests {
 
     #[test]
     fn a_sealed_turn_reports_a_failed_session_to_the_control_plane() {
-        use everruns_contracts::typed_id::{SessionId, TurnId};
-        use everruns_core::events::{EventContext, TurnSealedData};
+        use agentskit_contracts::typed_id::{SessionId, TurnId};
+        use agentskit_core::events::{EventContext, TurnSealedData};
 
         let session = SessionId::new();
         let mut event = Event::new(
@@ -887,7 +887,7 @@ mod tests {
     #[test]
     fn typed_runtime_policy_replaces_revoked_grants_and_removed_people() {
         let mut orgs = Orgs::default();
-        let mut policy = everruns_contracts::runtime::runtime_policy::RuntimePolicy::default();
+        let mut policy = agentskit_contracts::runtime::runtime_policy::RuntimePolicy::default();
         policy.egress.open = true;
         policy
             .personal_approval
@@ -1277,8 +1277,8 @@ mod tests {
 #[cfg(test)]
 mod summary_branch_tests {
     use super::*;
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::events::{EventContext, TurnCompletedData};
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::events::{EventContext, TurnCompletedData};
 
     #[test]
     fn same_second_restore_branches_keep_distinct_counter_identity_at_protocol_four() {
@@ -1333,7 +1333,7 @@ mod summary_branch_tests {
     #[test]
     fn projection_refresh_uses_offloaded_terminal_without_new_counter_outcome() {
         let id = SessionId::new();
-        let turn = everruns_contracts::typed_id::TurnId::new();
+        let turn = agentskit_contracts::typed_id::TurnId::new();
         let mut event = Event::new(
             id,
             EventContext::default(),

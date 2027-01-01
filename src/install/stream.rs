@@ -278,7 +278,7 @@ async fn expand(gateway: &Arc<Gateway>, records: &mut [StreamRecord], filter: &F
         else {
             continue;
         };
-        let Ok(session) = session_id.parse::<everruns_contracts::typed_id::SessionId>() else {
+        let Ok(session) = session_id.parse::<agentskit_contracts::typed_id::SessionId>() else {
             continue;
         };
         let mut after = from.saturating_sub(1);

@@ -1,7 +1,7 @@
 //! An optional operator-owned, bounded catalog composes the host without
 //! compiling a product's feature names, endpoints or authorization handlers.
 use crate::host::Host;
-use everruns_contracts::runtime::capability_catalog::{CapabilityCatalog, MAX_CATALOG_BYTES};
+use agentskit_contracts::runtime::capability_catalog::{CapabilityCatalog, MAX_CATALOG_BYTES};
 use serde_json::Value;
 use std::io::Read;
 use std::path::Path;
@@ -30,32 +30,32 @@ impl Host for CatalogHost {
     }
     fn decision_model_executor(
         &self,
-    ) -> Option<Arc<dyn everruns_contracts::runtime::connection_services::DecisionModelExecutor>>
+    ) -> Option<Arc<dyn agentskit_contracts::runtime::connection_services::DecisionModelExecutor>>
     {
         self.inner.decision_model_executor()
     }
 
-    fn capability_registry(&self) -> Arc<everruns_core::capabilities::CapabilityRegistry> {
+    fn capability_registry(&self) -> Arc<agentskit_core::capabilities::CapabilityRegistry> {
         self.inner.capability_registry()
     }
     fn capability_catalog(&self) -> Option<Arc<CapabilityCatalog>> {
         Some(self.catalog.clone())
     }
-    fn agent(&self, definition: &Value) -> Result<everruns::Agent, String> {
+    fn agent(&self, definition: &Value) -> Result<agentskit::Agent, String> {
         self.inner.agent(&self.catalog.project(definition)?)
     }
     fn agent_with(
         &self,
         definition: &Value,
         orgs: Option<&crate::host::OrgServices>,
-    ) -> Result<everruns::Agent, String> {
+    ) -> Result<agentskit::Agent, String> {
         self.inner
             .agent_with(&self.catalog.project(definition)?, orgs)
     }
     fn tools(&self) -> Vec<Value> {
         self.inner.tools()
     }
-    fn register_drivers(&self, drivers: &mut everruns::hosting::services::DriverRegistry) {
+    fn register_drivers(&self, drivers: &mut agentskit::hosting::services::DriverRegistry) {
         self.inner.register_drivers(drivers)
     }
 }

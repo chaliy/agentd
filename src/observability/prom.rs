@@ -194,7 +194,7 @@ pub struct Prom {
 
 impl Prom {
     /// Count what a durable event says about model and tool calls.
-    pub fn observe_event(&self, event: &everruns_core::events::Event) {
+    pub fn observe_event(&self, event: &agentskit_core::events::Event) {
         let kind = event.event_type.as_str();
         if kind != "llm.generation" && kind != "tool.completed" {
             return;

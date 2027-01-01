@@ -1,8 +1,8 @@
 //! `agentd agents` and `agentd sessions`: what is on the server, and the
 //! small changes to it.
 
+use agentskit_cli_contract::ui;
 use anyhow::Result;
-use everruns_cli_contract::ui;
 use reqwest::Method;
 use serde_json::{Value, json};
 

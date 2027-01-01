@@ -16,8 +16,8 @@
 //!   node never stores a person's secret in the open. Listing returns
 //!   secret names only.
 
-use everruns_contracts::dataplane::SealedSecret;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::dataplane::SealedSecret;
+use agentskit_contracts::typed_id::SessionId;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -99,7 +99,10 @@ pub fn refused(session: SessionId, op: &StorageOp) -> Option<String> {
     if let StorageOp::SetSecret { name, sealed } = op {
         let bound = serde_json::from_str::<SealedSecret>(sealed).is_ok_and(|s| {
             s.secret_id
-                == everruns_contracts::dataplane_seal::session_secret_id(&session.to_string(), name)
+                == agentskit_contracts::dataplane_seal::session_secret_id(
+                    &session.to_string(),
+                    name,
+                )
         });
         if !bound {
             return Some("a session secret must arrive sealed for this session".into());
@@ -151,9 +154,9 @@ mod tests {
     #[test]
     fn a_secret_must_arrive_sealed_for_its_session_and_name() {
         let session = SessionId::new();
-        let key = everruns_contracts::dataplane_seal::random_key();
+        let key = agentskit_contracts::dataplane_seal::random_key();
         let sealed = |s: SessionId, name: &str| {
-            everruns_contracts::dataplane_seal::seal_session_secret(
+            agentskit_contracts::dataplane_seal::seal_session_secret(
                 &key,
                 "k1",
                 "org-a",

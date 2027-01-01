@@ -15,9 +15,9 @@ impl RaftHosting {
 
     pub(crate) async fn cleanup_lease(
         &self,
-        resource: &everruns_contracts::runtime::LeasedResource,
-        resolver: &dyn everruns_core::UserConnectionResolver,
-        storage: &dyn everruns_core::session_services::SessionStorageStore,
+        resource: &agentskit_contracts::runtime::LeasedResource,
+        resolver: &dyn agentskit_core::UserConnectionResolver,
+        storage: &dyn agentskit_core::session_services::SessionStorageStore,
     ) -> anyhow::Result<String> {
         let cleanup = self
             .inner
@@ -36,8 +36,8 @@ impl RaftHosting {
         session: SessionId,
     ) -> (
         crate::session_records::ShardRecords,
-        Arc<dyn everruns_core::UserConnectionResolver>,
-        Arc<dyn everruns_core::session_services::SessionStorageStore>,
+        Arc<dyn agentskit_core::UserConnectionResolver>,
+        Arc<dyn agentskit_core::session_services::SessionStorageStore>,
     ) {
         let records = crate::session_records::ShardRecords::new(Port(self.inner.clone()), session);
         let resolver = match self.inner.sandboxes.get() {

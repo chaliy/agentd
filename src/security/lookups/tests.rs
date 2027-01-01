@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use everruns_contracts::dataplane::Connection;
-use everruns_contracts::session_sandbox::SessionSandboxCredential;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::McpServerActsAs;
-use everruns_core::connection_services::UserConnectionResolver;
+use agentskit_contracts::dataplane::Connection;
+use agentskit_contracts::session_sandbox::SessionSandboxCredential;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::McpServerActsAs;
+use agentskit_core::connection_services::UserConnectionResolver;
 use parking_lot::Mutex;
 use serde_json::json;
 
@@ -16,7 +16,7 @@ use crate::providers::OrgMaterial;
 #[derive(Default)]
 struct Material {
     /// What the control plane pushed: settings and secrets, by id.
-    policy: Mutex<Option<everruns_contracts::runtime::runtime_policy::RuntimePolicy>>,
+    policy: Mutex<Option<agentskit_contracts::runtime::runtime_policy::RuntimePolicy>>,
     policy_failed: std::sync::atomic::AtomicBool,
     secrets: Mutex<std::collections::HashMap<String, Vec<u8>>>,
     owner: Mutex<Option<String>>,
@@ -35,7 +35,7 @@ impl OrgMaterial for Material {
     async fn runtime_policy(
         &self,
         _org: &str,
-    ) -> anyhow::Result<Option<everruns_contracts::runtime::runtime_policy::RuntimePolicy>> {
+    ) -> anyhow::Result<Option<agentskit_contracts::runtime::runtime_policy::RuntimePolicy>> {
         anyhow::ensure!(
             !self
                 .policy_failed
@@ -80,7 +80,7 @@ impl UserConnectionResolver for Keys {
         &self,
         _session_id: SessionId,
         _provider: &str,
-    ) -> everruns_contracts::error::Result<Option<String>> {
+    ) -> agentskit_contracts::error::Result<Option<String>> {
         Ok(None)
     }
 
@@ -89,7 +89,7 @@ impl UserConnectionResolver for Keys {
         _session_id: SessionId,
         _provider: &str,
         _credential: &SessionSandboxCredential,
-    ) -> everruns_contracts::error::Result<Option<String>> {
+    ) -> agentskit_contracts::error::Result<Option<String>> {
         Ok(Some("sandbox-key".into()))
     }
 }
@@ -164,7 +164,7 @@ async fn a_shard_without_a_control_plane_answers_as_a_host_without_org_settings(
 /// protocol's typed operations can cross this boundary.
 #[test]
 fn only_credential_operations_can_be_named() {
-    use everruns_contracts::runtime::capabilities::injected::{CREDENTIAL_CALLS, CredentialCall};
+    use agentskit_contracts::runtime::capabilities::injected::{CREDENTIAL_CALLS, CredentialCall};
     for name in CREDENTIAL_CALLS {
         let operation: CredentialCall = serde_json::from_value(json!(name)).unwrap();
         assert_eq!(operation.as_str(), name);
@@ -200,13 +200,15 @@ async fn a_credential_adapter_refuses_a_session_that_no_longer_belongs_to_its_gr
 /// plane is down.
 #[tokio::test]
 async fn pushed_org_settings_are_read_without_asking_the_control_plane() {
-    use everruns_contracts::dataplane::web_search_key_secret;
+    use agentskit_contracts::dataplane::web_search_key_secret;
     let material = Arc::new(Material::default());
     let account = uuid::Uuid::new_v4();
-    *material.policy.lock() = Some(everruns_contracts::runtime::runtime_policy::RuntimePolicy {
-        approval: serde_json::from_value(json!({"allowed_modes":["normal"]})).unwrap(),
-        ..Default::default()
-    });
+    *material.policy.lock() = Some(
+        agentskit_contracts::runtime::runtime_policy::RuntimePolicy {
+            approval: serde_json::from_value(json!({"allowed_modes":["normal"]})).unwrap(),
+            ..Default::default()
+        },
+    );
     material
         .secrets
         .lock()
@@ -247,7 +249,7 @@ async fn pushed_org_settings_are_read_without_asking_the_control_plane() {
     assert_eq!(none_pushed.personal, Default::default());
 
     // The owner's own settings, pushed for them.
-    let personal = everruns_contracts::tool_approval_policy::PersonalToolApproval {
+    let personal = agentskit_contracts::tool_approval_policy::PersonalToolApproval {
         default_mode: Some("normal".into()),
         ..Default::default()
     };
@@ -268,7 +270,7 @@ async fn pushed_org_settings_are_read_without_asking_the_control_plane() {
 
 #[tokio::test]
 async fn pushed_egress_grants_are_enforced_and_nothing_is_granted_without_them() {
-    let org = everruns_contracts::typed_id::OrgId::new();
+    let org = agentskit_contracts::typed_id::OrgId::new();
     let material = Arc::new(Material::default());
     let weak: Arc<dyn OrgMaterial> = material.clone();
     // Not pushed yet, or no control plane: nothing granted.
@@ -278,13 +280,15 @@ async fn pushed_egress_grants_are_enforced_and_nothing_is_granted_without_them()
             .is_empty()
     );
     assert!(super::org_grant(None, &org).await.is_empty());
-    *material.policy.lock() = Some(everruns_contracts::runtime::runtime_policy::RuntimePolicy {
-        egress: everruns_contracts::runtime::runtime_policy::RuntimeEgressPolicy {
-            patterns: vec!["api.example.com".into()],
-            open: false,
+    *material.policy.lock() = Some(
+        agentskit_contracts::runtime::runtime_policy::RuntimePolicy {
+            egress: agentskit_contracts::runtime::runtime_policy::RuntimeEgressPolicy {
+                patterns: vec!["api.example.com".into()],
+                open: false,
+            },
+            ..Default::default()
         },
-        ..Default::default()
-    });
+    );
     let grant = super::org_grant(Some(Arc::downgrade(&weak)), &org).await;
     assert!(!grant.open);
     let extension = grant.extension.expect("granted");
@@ -298,11 +302,11 @@ mod credentials_server {
 
     use std::sync::Arc;
 
-    use everruns_contracts::runtime::capabilities::injected::CredentialCall;
-    use everruns_contracts::runtime::capabilities::injected::{
+    use agentskit_contracts::runtime::capabilities::injected::CredentialCall;
+    use agentskit_contracts::runtime::capabilities::injected::{
         CREDENTIAL_TOOL, CREDENTIALS, SessionActor,
     };
-    use everruns_contracts::typed_id::{MessageId, SessionId};
+    use agentskit_contracts::typed_id::{MessageId, SessionId};
     use serde_json::{Value, json};
 
     use crate::cluster::controller_fixture::Fixture;
@@ -402,7 +406,7 @@ mod credentials_server {
     /// is kept within the activation instead of crossing per check.
     #[tokio::test]
     async fn the_orgs_model_accounts_are_asked_for_no_one_and_only_for_the_own_session() {
-        use everruns_core::connection_services::{ProviderCredentialStore, SystemDecisionModel};
+        use agentskit_core::connection_services::{ProviderCredentialStore, SystemDecisionModel};
 
         let binding = json!({
             "model_id": "mdl_1", "provider_id": "prov_1", "provider_type": "openai",
@@ -456,7 +460,7 @@ mod credentials_server {
     /// the deployment answers decisions and tools find no key.
     #[tokio::test]
     async fn without_a_control_plane_the_deployment_decides_and_no_key_is_found() {
-        use everruns_core::connection_services::{ProviderCredentialStore, SystemDecisionModel};
+        use agentskit_core::connection_services::{ProviderCredentialStore, SystemDecisionModel};
 
         let material: Arc<dyn crate::providers::OrgMaterial> = Arc::new(super::Material::default());
         let session = SessionId::new();
@@ -487,10 +491,10 @@ mod credentials_server {
     /// of the message the invocation names; the values go back to the tool.
     #[tokio::test]
     async fn scoped_credentials_are_asked_as_the_sender_of_the_invocations_message() {
-        use everruns_contracts::runtime::credential_services::{
+        use agentskit_contracts::runtime::credential_services::{
             CredentialInvocation, CredentialService,
         };
-        use everruns_contracts::runtime::resource_access::CredentialUsage;
+        use agentskit_contracts::runtime::resource_access::CredentialUsage;
 
         let fixture = Fixture::new(CREDENTIALS, URL, &[(CREDENTIAL_TOOL, json!({ "ok": [] }))]);
         let session = SessionId::new();
@@ -673,7 +677,7 @@ async fn an_unreadable_runtime_policy_cannot_become_a_default_approval_or_search
     assert!(
         super::org_grant(
             Some(Arc::downgrade(&weak)),
-            &everruns_contracts::typed_id::OrgId::new()
+            &agentskit_contracts::typed_id::OrgId::new()
         )
         .await
         .is_empty()
@@ -683,10 +687,10 @@ async fn an_unreadable_runtime_policy_cannot_become_a_default_approval_or_search
 #[tokio::test]
 async fn a_sampled_discovery_input_does_not_borrow_a_newer_turn_actor() {
     use crate::cluster::controller_fixture::Fixture;
-    use everruns_contracts::runtime::capabilities::injected::{
+    use agentskit_contracts::runtime::capabilities::injected::{
         CREDENTIAL_TOOL, CREDENTIALS, SessionActor,
     };
-    use everruns_contracts::typed_id::MessageId;
+    use agentskit_contracts::typed_id::MessageId;
     let fixture = Fixture::new(
         CREDENTIALS,
         "https://93.184.215.14/credentials",

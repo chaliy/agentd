@@ -32,7 +32,7 @@
 
 use std::collections::VecDeque;
 
-use everruns_contracts::typed_id::MessageId;
+use agentskit_contracts::typed_id::MessageId;
 use serde::{Deserialize, Serialize};
 
 /// How many messages' senders a session keeps.

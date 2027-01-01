@@ -1,12 +1,12 @@
 //! Reading a child's outcome and answer from its events.
 
 use super::*;
-use everruns_core::events::EventContext;
+use agentskit_core::events::EventContext;
 use serde_json::Value;
 
 fn event(kind: &str, data: Value) -> Event {
     let mut event: Event = serde_json::from_value(serde_json::json!({
-        "id": everruns_contracts::typed_id::EventId::new(),
+        "id": agentskit_contracts::typed_id::EventId::new(),
         "type": kind,
         "ts": "2027-01-15T08:00:00Z",
         "session_id": SessionId::new(),
@@ -41,7 +41,7 @@ fn the_latest_finished_turn_is_the_outcome() {
 #[test]
 fn a_message_reads_as_its_text() {
     let said = |text: &str| {
-        let message = everruns_core::RuntimeMessage::assistant(text);
+        let message = agentskit_core::RuntimeMessage::assistant(text);
         event(
             "output.message.completed",
             serde_json::json!({ "message": message }),
@@ -57,7 +57,7 @@ fn recent_subagent_messages_stay_bounded_across_pages() {
         event(
             "output.message.completed",
             serde_json::json!({
-                "message": everruns_core::RuntimeMessage::assistant(text)
+                "message": agentskit_core::RuntimeMessage::assistant(text)
             }),
         )
     };

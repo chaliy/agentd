@@ -6,15 +6,15 @@ use crate::state::ShardState;
 const T0: i64 = 1_800_000_000_000;
 
 fn session() -> (ShardState, SessionId) {
-    use everruns::hosting::spi::session_commands::SessionCommand;
+    use agentskit::hosting::spi::session_commands::SessionCommand;
     let id = SessionId::new();
     let mut s = SessionState {
         tenant: Some("org".into()),
         ..Default::default()
     };
-    let binding = everruns::hosting::SessionBinding {
+    let binding = agentskit::hosting::SessionBinding {
         framework: 1,
-        behavior: everruns::hosting::AgentBuild::new("agent", "build-1"),
+        behavior: agentskit::hosting::AgentBuild::new("agent", "build-1"),
         harness: None,
         environment: None,
         metadata: json!(null),
@@ -185,7 +185,7 @@ fn a_renewed_lease_extends_the_same_one_and_a_release_keeps_it_visible() {
     let registered = &records.resources[&first_id.to_string()];
     assert_eq!(registered.status, SessionResourceStatus::Released);
     assert_eq!(
-        registered.metadata[everruns_contracts::runtime::LEASED_RESOURCE_EXTERNAL_ID_KEY],
+        registered.metadata[agentskit_contracts::runtime::LEASED_RESOURCE_EXTERNAL_ID_KEY],
         "sbx-1",
         "a lease registers a resource ownership checks find"
     );
@@ -257,7 +257,7 @@ fn legacy_maintenance_state_replays_but_has_no_local_scheduler() {
 
 #[test]
 fn a_subagent_is_reported_once_with_its_create() {
-    use everruns_contracts::dataplane::SubagentOrigin;
+    use agentskit_contracts::dataplane::SubagentOrigin;
     let (mut state, session) = session();
     let origin = SubagentOrigin {
         parent_session_id: SessionId::new().to_string(),
@@ -472,7 +472,7 @@ fn a_failed_or_abandoned_claim_comes_due_again() {
 
 #[test]
 fn code_journal_claims_are_fenced_private_and_survive_snapshot() {
-    use everruns_contracts::runtime::durability::ToolCallClaimResult;
+    use agentskit_contracts::runtime::durability::ToolCallClaimResult;
     let (mut state, session) = session();
     let token = uuid::Uuid::new_v4();
     let claim = || RecordOp::CodeClaim {
@@ -708,7 +708,7 @@ fn external_maintenance_boundary_has_no_native_runner_or_store_adapter() {
     assert!(!executor.contains("dreams_loop"));
     assert!(!executor.contains("maintain_dreaming"));
     assert!(!records.contains("impl DreamingStore for"));
-    assert!(!records.contains("everruns_core::dreaming"));
+    assert!(!records.contains("agentskit_core::dreaming"));
 }
 
 /// A helper's lineage comes from its create, since its shard cannot read
@@ -716,7 +716,7 @@ fn external_maintenance_boundary_has_no_native_runner_or_store_adapter() {
 #[test]
 fn lineage_is_read_from_what_the_create_recorded() {
     use crate::hosting::lineage;
-    use everruns_contracts::dataplane::SubagentOrigin;
+    use agentskit_contracts::dataplane::SubagentOrigin;
     let mut root = crate::state::SessionState::default();
     assert_eq!(lineage(&root), Some(Vec::new()));
 

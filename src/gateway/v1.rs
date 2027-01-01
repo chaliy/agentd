@@ -24,13 +24,13 @@
 
 use std::sync::Arc;
 
+use agentskit_contracts::typed_id::{MessageId, ScheduleId, SessionId};
+use agentskit_core::events::Event;
 use axum::extract::{Path, RawQuery, State};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get, post};
 use axum::{Json, Router};
-use everruns_contracts::typed_id::{MessageId, ScheduleId, SessionId};
-use everruns_core::events::Event;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -136,7 +136,7 @@ struct SendBody {
     #[serde(default)]
     metadata: Option<std::collections::HashMap<String, Value>>,
     #[serde(default)]
-    controls: Option<everruns_core::Controls>,
+    controls: Option<agentskit_core::Controls>,
 }
 
 /// An input message's parts, inline images written to the session's
@@ -146,7 +146,7 @@ async fn input_parts(
     gateway: &Gateway,
     session: SessionId,
     message: &Value,
-) -> Result<Vec<everruns_core::ContentPart>, Response> {
+) -> Result<Vec<agentskit_core::ContentPart>, Response> {
     use crate::gateway_input::{Part, Refused};
     let parts = match crate::gateway_input::parts(message) {
         Ok(parts) => parts,
@@ -221,9 +221,9 @@ async fn send(
         Err(error) => return (StatusCode::BAD_REQUEST, error.to_string()).into_response(),
     };
     let mut metadata = body.metadata;
-    everruns_core::message::strip_reserved_message_metadata(&mut metadata);
+    agentskit_core::message::strip_reserved_message_metadata(&mut metadata);
     let parts = match (body.text, &body.message) {
-        (Some(text), _) => vec![everruns_core::ContentPart::text(text)],
+        (Some(text), _) => vec![agentskit_core::ContentPart::text(text)],
         (None, Some(message)) => match input_parts(&gateway, session, message).await {
             Ok(parts) => parts,
             Err(refused) => return refused,
@@ -326,13 +326,13 @@ async fn read_events_page_of(
 pub(crate) async fn read_spend(
     gateway: &Arc<Gateway>,
     session: SessionId,
-) -> Result<everruns_contracts::runtime::session_spend::SpendInputs, ApiError> {
+) -> Result<agentskit_contracts::runtime::session_spend::SpendInputs, ApiError> {
     let gw = gateway.clone();
     gateway
         .with_shard(session, |shard| {
             let gw = gw.clone();
             async move {
-                gw.call::<Lookup<everruns_contracts::runtime::session_spend::SpendInputs>>(
+                gw.call::<Lookup<agentskit_contracts::runtime::session_spend::SpendInputs>>(
                     shard,
                     &format!("/shard/sessions/{session}/spend"),
                     None,
@@ -347,13 +347,13 @@ pub(crate) async fn read_spend(
 pub(crate) async fn read_cost(
     gateway: &Arc<Gateway>,
     session: SessionId,
-) -> Result<everruns_contracts::runtime::session_cost::SessionCostInputs, ApiError> {
+) -> Result<agentskit_contracts::runtime::session_cost::SessionCostInputs, ApiError> {
     let gw = gateway.clone();
     gateway
         .with_shard(session, |shard| {
             let gw = gw.clone();
             async move {
-                gw.call::<Lookup<everruns_contracts::runtime::session_cost::SessionCostInputs>>(
+                gw.call::<Lookup<agentskit_contracts::runtime::session_cost::SessionCostInputs>>(
                     shard,
                     &format!("/shard/sessions/{session}/cost"),
                     None,
@@ -369,13 +369,13 @@ pub(crate) async fn read_cost(
 pub(crate) async fn read_trace(
     gateway: &Arc<Gateway>,
     session: SessionId,
-) -> Result<everruns_contracts::dataplane::SessionTraceRows, ApiError> {
+) -> Result<agentskit_contracts::dataplane::SessionTraceRows, ApiError> {
     let gw = gateway.clone();
     gateway
         .with_shard(session, |shard| {
             let gw = gw.clone();
             async move {
-                gw.call::<Lookup<everruns_contracts::dataplane::SessionTraceRows>>(
+                gw.call::<Lookup<agentskit_contracts::dataplane::SessionTraceRows>>(
                     shard,
                     &format!("/shard/sessions/{session}/trace"),
                     None,
@@ -1237,7 +1237,7 @@ async fn create_push_config(
         ));
     }
     let session = parse(&session)?;
-    everruns_contracts::url_validation::validate_safe_url(&body.url).map_err(|error| {
+    agentskit_contracts::url_validation::validate_safe_url(&body.url).map_err(|error| {
         (
             StatusCode::BAD_REQUEST,
             format!("Invalid webhook URL: {error}"),
@@ -1287,8 +1287,10 @@ async fn seal_push_secret(
     session: SessionId,
     config: &str,
     secret: &str,
-) -> Result<everruns_contracts::dataplane::SealedSecret, ApiError> {
-    use everruns_contracts::dataplane_seal::{push_secret_id, random_nonce, seal, unwrap_data_key};
+) -> Result<agentskit_contracts::dataplane::SealedSecret, ApiError> {
+    use agentskit_contracts::dataplane_seal::{
+        push_secret_id, random_nonce, seal, unwrap_data_key,
+    };
     let refused = |reason: &str| (StatusCode::BAD_REQUEST, reason.to_owned());
     let dp_key = gateway
         .dp_key()
@@ -1306,7 +1308,7 @@ async fn seal_push_secret(
         )
         .await?;
     let wrapped = wrapped.ok_or_else(|| refused("the session's org has no data key yet"))?;
-    let unavailable = |error: everruns_contracts::dataplane_seal::SealError| {
+    let unavailable = |error: agentskit_contracts::dataplane_seal::SealError| {
         (StatusCode::SERVICE_UNAVAILABLE, error.to_string())
     };
     let key = unwrap_data_key(&dp_key, &org, &wrapped.data_key_id, &wrapped.wrapped)
@@ -1346,8 +1348,8 @@ async fn delete_push_config(
 }
 
 /// The public API's session routes against the declared plane table
-/// (`everruns_contracts::session_commands`): every route of a
-/// [`Plane::Shard`](everruns_contracts::session_commands::Plane::Shard)
+/// (`agentskit_contracts::session_commands`): every route of a
+/// [`Plane::Shard`](agentskit_contracts::session_commands::Plane::Shard)
 /// segment is served here, unless it is a declared gap, and every
 /// declared gap still answers "not available yet", so closing one fails
 /// until the table says so.
@@ -1356,11 +1358,11 @@ mod route_tests {
     use std::collections::BTreeMap;
     use std::time::Duration;
 
-    use axum::body::Body;
-    use axum::http::Request;
-    use everruns_contracts::session_commands::{
+    use agentskit_contracts::session_commands::{
         AGENTD_ROUTE_GAPS, MESSAGE_RECORD_ROUTES, Plane, plane,
     };
+    use axum::body::Body;
+    use axum::http::Request;
     use tower::ServiceExt as _;
 
     use super::*;

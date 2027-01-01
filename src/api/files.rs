@@ -25,14 +25,14 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
+use agentskit_contracts::error::AgentLoopError;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::session_file::{FileInfo, GrepMatch, GrepOptions, InitialFile, SessionFile};
+use agentskit_core::session_files::SessionFileSystem as _;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use everruns_contracts::error::AgentLoopError;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::session_file::{FileInfo, GrepMatch, GrepOptions, InitialFile, SessionFile};
-use everruns_core::session_files::SessionFileSystem as _;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -343,7 +343,7 @@ fn status_of(message: &str) -> StatusCode {
 /// (`fs/workspace/a.md`): rooted first, so the `/workspace` alias is the
 /// root as on the control plane's file API.
 fn path_of(input: &str) -> String {
-    everruns_core::session_path::to_session_path(&format!("/{}", input.trim_start_matches('/')))
+    agentskit_core::session_path::to_session_path(&format!("/{}", input.trim_start_matches('/')))
 }
 
 /// Only `/_` and below is reserved, for the API's actions.
@@ -362,7 +362,7 @@ async fn put(
     session: SessionId,
     change: impl FnOnce(crate::files::Content) -> Change,
     content: &str,
-) -> everruns_contracts::error::Result<Value> {
+) -> agentskit_contracts::error::Result<Value> {
     let staged = files.stage(session, content).await?;
     files.commit(session, vec![change(staged)]).await
 }
@@ -391,7 +391,7 @@ async fn run(
     files: &ShardFiles,
     session: SessionId,
     op: FsOp,
-) -> everruns_contracts::error::Result<FsResult> {
+) -> agentskit_contracts::error::Result<FsResult> {
     Ok(match op {
         FsOp::Get { path, recursive } => {
             let path = path_of(&path);

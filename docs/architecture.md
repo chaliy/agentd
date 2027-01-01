@@ -93,9 +93,9 @@ is already in the object store, so little is copied, and your app sees no gap.
 [Production](production.md) has the settings and [Kubernetes](kubernetes.md) the
 commands.
 
-## agentd and Everruns
+## Choosing between Agentskit, agentd and Everruns
 
-agentd is built on the open source [Everruns](https://everruns.com/docs/) engine.
-If you want agents inside a Rust program without a server, use the
-[Everruns framework](https://everruns.com/docs/framework/). If you want users, a
-web console and channels out of the box, use the Everruns platform.
+Use [Agentskit](https://github.com/everruns/agentskit) to run an agent inside
+a Rust program. agentd hosts the same libraries behind HTTP and takes care of
+durable sessions, recovery and routing. The [Everruns platform](https://everruns.com/docs/)
+adds users, a web console and channels.

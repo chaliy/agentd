@@ -464,7 +464,7 @@ impl Pressure {
 
 /// The new work `command` brings, if any.
 pub(crate) fn work_of(command: &Command) -> Option<Work> {
-    use everruns::hosting::spi::session_commands::SessionCommand;
+    use agentskit::hosting::spi::session_commands::SessionCommand;
     match command {
         Command::Host { command, .. } => match command {
             SessionCommand::Create { .. } => Some(Work::Session),

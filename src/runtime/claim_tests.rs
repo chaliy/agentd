@@ -1,6 +1,6 @@
 //! The state-machine fence also covers claims bypassing executor pull.
 use crate::state::{Command, Response, SessionState, ShardState};
-use everruns_contracts::typed_id::{EventId, SessionId};
+use agentskit_contracts::typed_id::{EventId, SessionId};
 use serde_json::json;
 fn required() -> serde_json::Value {
     json!({"capabilities":[{"ref":"injected:custom","config":{"runtime_services":{"cli":[{"root":"custom","tool":"execute","parameter":"commands"}]}}}]})
@@ -10,9 +10,9 @@ fn required_current_or_next_definition_refuses_legacy_claim_without_mutation() {
     for pending in [false, true] {
         let session = SessionId::new();
         let mut image = SessionState::default();
-        image.authority.binding = Some(everruns::hosting::SessionBinding {
+        image.authority.binding = Some(agentskit::hosting::SessionBinding {
             framework: 1,
-            behavior: everruns::hosting::AgentBuild::new("agent", "build-1"),
+            behavior: agentskit::hosting::AgentBuild::new("agent", "build-1"),
             harness: None,
             environment: None,
             metadata: serde_json::Value::Null,
@@ -75,7 +75,7 @@ fn declarations_and_moved_images_cannot_enter_protocol_four() {
 
 #[test]
 fn typed_policy_requires_protocol_five_before_persistence_or_emission() {
-    use everruns_contracts::dataplane::{ConfigChange, ConfigUpdate, INJECTED_RUNTIME_SERVICES};
+    use agentskit_contracts::dataplane::{ConfigChange, ConfigUpdate, INJECTED_RUNTIME_SERVICES};
     let update = ConfigUpdate {
         epoch: 1,
         version: 1,

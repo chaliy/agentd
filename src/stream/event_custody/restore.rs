@@ -5,12 +5,12 @@ use crate::{
     node::Node,
     state::{Command, Response, ShardId},
 };
+use agentskit_contracts::typed_id::SessionId;
 use axum::{
     Json,
     extract::{Path, State},
     http::StatusCode,
 };
-use everruns_contracts::typed_id::SessionId;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 

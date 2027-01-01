@@ -1,6 +1,6 @@
 # agentd
 
-Standalone Rust agent runtime and CLI built on Everruns Core. Keep the package,
+Standalone Rust agent runtime and CLI built on Agentskit. Keep the package,
 library and executable named `agentd`. Check for closer instructions in the
 subtree you edit.
 

@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::{Event, EventContext, SessionActivatedData};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::{Event, EventContext, SessionActivatedData};
 
 use super::*;
 use crate::state::{SessionState, ShardState};
@@ -14,8 +14,8 @@ fn events(session: SessionId, from: i32, to: i32) -> Vec<Event> {
                 Event::new(
                     session,
                     EventContext::default(),
-                    everruns_core::SessionStartedData {
-                        harness_id: everruns_contracts::typed_id::HarnessId::new(),
+                    agentskit_core::SessionStartedData {
+                        harness_id: agentskit_contracts::typed_id::HarnessId::new(),
                         agent_id: None,
                         model_id: None,
                     },
@@ -25,8 +25,8 @@ fn events(session: SessionId, from: i32, to: i32) -> Vec<Event> {
                     session,
                     EventContext::default(),
                     SessionActivatedData {
-                        turn_id: everruns_contracts::typed_id::TurnId::new(),
-                        input_message_id: everruns_contracts::typed_id::MessageId::new(),
+                        turn_id: agentskit_contracts::typed_id::TurnId::new(),
+                        input_message_id: agentskit_contracts::typed_id::MessageId::new(),
                     },
                 )
             };

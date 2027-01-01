@@ -1,13 +1,13 @@
 use super::*;
 use crate::packs::{PackBuilder, PackId};
-use everruns_core::events::{EventContext, InputMessageData};
+use agentskit_core::events::{EventContext, InputMessageData};
 use std::time::Duration;
 
 fn event(id: SessionId, sequence: i32, text: &str) -> Event {
     let mut event = Event::new(
         id,
         EventContext::empty(),
-        InputMessageData::new(everruns_core::RuntimeMessage::user(text)),
+        InputMessageData::new(agentskit_core::RuntimeMessage::user(text)),
     );
     event.sequence = Some(sequence);
     event

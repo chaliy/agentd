@@ -25,9 +25,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use everruns_contracts::dataplane::Record;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::{Event, EventData};
+use agentskit_contracts::dataplane::Record;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::{Event, EventData};
 
 use super::{Change, Command, Response, ShardState};
 
@@ -66,7 +66,7 @@ impl ShardState {
             let labels = record
                 .record
                 .session_id()
-                .and_then(|id| id.parse::<everruns_contracts::typed_id::SessionId>().ok())
+                .and_then(|id| id.parse::<agentskit_contracts::typed_id::SessionId>().ok())
                 .and_then(|id| sessions.get(&id))
                 .map(|s| &s.labels);
             if let Some(labels) = labels
@@ -95,7 +95,7 @@ impl ShardState {
                 continue;
             };
             let wanted =
-                event.event_type == everruns_contracts::runtime::events::CONVERSATION_MESSAGE
+                event.event_type == agentskit_contracts::runtime::events::CONVERSATION_MESSAGE
                     || self.orgs.taps.get(org).is_some_and(|types| {
                         types.iter().any(|t| t == "*" || *t == event.event_type)
                     });
@@ -167,8 +167,8 @@ mod tests {
     #![allow(clippy::unwrap_used)]
     use std::sync::Arc;
 
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::events::EventContext;
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::events::EventContext;
     use serde_json::json;
 
     use super::*;
@@ -177,9 +177,9 @@ mod tests {
     /// A `kind` event (`turn.started` or `turn.completed`) whose input is
     /// `input`.
     fn event(session: SessionId, kind: &str, input: &str) -> Event {
-        let turn = everruns_contracts::typed_id::TurnId::new();
+        let turn = agentskit_contracts::typed_id::TurnId::new();
         let data = json!({ "turn_id": turn, "iterations": 1, "input_content": input,
-                           "input_message_id": everruns_contracts::typed_id::MessageId::new() });
+                           "input_message_id": agentskit_contracts::typed_id::MessageId::new() });
         let data = match kind {
             "turn.completed" => EventData::TurnCompleted(serde_json::from_value(data).unwrap()),
             _ => EventData::TurnStarted(serde_json::from_value(data).unwrap()),
@@ -201,8 +201,8 @@ mod tests {
         let mut event = Event::new(
             session,
             EventContext::empty(),
-            everruns_contracts::runtime::events::ConversationMessageData {
-                message_id: everruns_contracts::typed_id::MessageId::new(),
+            agentskit_contracts::runtime::events::ConversationMessageData {
+                message_id: agentskit_contracts::typed_id::MessageId::new(),
                 text: "Editorial room is ready.".into(),
                 tool_call_id: "send-1".into(),
                 files: vec![],

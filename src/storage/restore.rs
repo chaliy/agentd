@@ -59,7 +59,7 @@ use openraft::storage::RaftLogStorage;
 use openraft::{BasicNode, EntryPayload, Membership, SnapshotMeta, StoredMembership};
 
 use crate::restore_points::SnapshotCopy;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 
 use crate::state::{Command, Response, SessionState, ShardId, ShardState};
 use crate::store::Store;
@@ -991,7 +991,7 @@ mod tests {
             fence: 7,
             expires_ms: i64::MAX,
         });
-        let id = everruns::SessionId::new();
+        let id = agentskit::SessionId::new();
         state.sessions.insert(id, session);
         renew(&mut state, 3);
         let a = &state.sessions[&id].authority;

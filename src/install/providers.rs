@@ -18,10 +18,10 @@
 //!   [`KEEP`], for exactly the provider record and secret revision they were
 //!   listed with, so a change of either asks again on every gateway.
 
-use everruns::hosting::services::DriverRegistry;
-use everruns_contracts::driver_registry::DriverDescriptor;
-use everruns_contracts::provider::{DriverId, ProviderRequestOptions};
-use everruns_contracts::runtime_provider::ProviderKey;
+use agentskit::hosting::services::DriverRegistry;
+use agentskit_contracts::driver_registry::DriverDescriptor;
+use agentskit_contracts::provider::{DriverId, ProviderRequestOptions};
+use agentskit_contracts::runtime_provider::ProviderKey;
 
 use super::*;
 use crate::model_listing::{Ask, ListedModel, Listing};

@@ -265,7 +265,7 @@ async fn a_failed_snapshot_install_keeps_the_live_state_and_applied_index() {
     use super::{Shared, StateMachine};
     use crate::state::{SessionState, ShardState};
     use crate::store::Store;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
     use openraft::storage::RaftStateMachine;
     use std::io::{Seek, Write};
 
@@ -339,7 +339,7 @@ async fn batch_changes_keep_their_own_log_indices() {
     use crate::state::{Command, SessionState};
     use crate::store::Store;
     use crate::types::Entry;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
     use openraft::EntryPayload;
     use openraft::storage::RaftStateMachine;
 
@@ -558,7 +558,7 @@ fn large_state(
     session.labels.insert("padding".into(), "x".repeat(bytes));
     state
         .sessions
-        .insert(everruns_contracts::typed_id::SessionId::new(), session);
+        .insert(agentskit_contracts::typed_id::SessionId::new(), session);
     state
 }
 
@@ -708,8 +708,8 @@ fn capture_reopen_and_move_preserve_mutable_recovery_quota_and_deletion_metadata
     use super::{Meta, Shared, StateMachine};
     use crate::state::{MutableCatalogSize, SessionState};
     use crate::store::{SegRef, Store};
-    use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
-    use everruns_core::events::{Event, EventContext, SessionActivatedData};
+    use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+    use agentskit_core::events::{Event, EventContext, SessionActivatedData};
     use std::sync::Arc;
 
     let id = SessionId::new();

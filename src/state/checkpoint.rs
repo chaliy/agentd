@@ -10,5 +10,5 @@ pub struct Checkpoint {
     pub provider_type: String,
     pub model: String,
     pub format_version: u32,
-    pub payload: everruns_core::CompactionCheckpointPayload,
+    pub payload: agentskit_core::CompactionCheckpointPayload,
 }

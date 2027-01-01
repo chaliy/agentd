@@ -1,5 +1,5 @@
 use super::*;
-use everruns_core::events::{EventContext, SessionActivatedData};
+use agentskit_core::events::{EventContext, SessionActivatedData};
 
 pub(super) fn events(n: i32) -> Vec<Event> {
     let session = SessionId::new();
@@ -9,7 +9,7 @@ pub(super) fn events(n: i32) -> Vec<Event> {
                 session,
                 EventContext::default(),
                 SessionActivatedData {
-                    turn_id: everruns_contracts::typed_id::TurnId::new(),
+                    turn_id: agentskit_contracts::typed_id::TurnId::new(),
                     input_message_id: MessageId::new(),
                 },
             );

@@ -230,8 +230,8 @@ impl Store {
 mod tests {
     use super::*;
     use crate::packs::{PackBuilder, PackId};
-    use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
-    use everruns_core::events::{Event, EventContext, SessionActivatedData};
+    use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+    use agentskit_core::events::{Event, EventContext, SessionActivatedData};
     #[tokio::test]
     async fn every_independent_page_seek_is_logarithmic_and_root_bound() {
         let store = Store::open("memory://").unwrap();

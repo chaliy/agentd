@@ -71,8 +71,8 @@ impl ObjectStore for PausedRead {
 #[tokio::test(flavor = "current_thread")]
 async fn an_inflight_old_branch_compaction_keeps_its_tag_and_cannot_attach_after_revert() {
     use crate::state::{Command, Response, SessionState};
-    use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
-    use everruns_core::events::{Event, EventContext, SessionActivatedData};
+    use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+    use agentskit_core::events::{Event, EventContext, SessionActivatedData};
     let id = SessionId::new();
     let mut store = crate::store::Store::open("memory://").unwrap();
     let mut segments = Vec::new();

@@ -37,12 +37,12 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
-use everruns_contracts::runtime::session_schedule::{
+use agentskit_contracts::runtime::session_schedule::{
     MAX_ACTIVE_SCHEDULES_PER_SESSION, ScheduleBudget, SessionSchedule, parse_session_cron,
     stop_reason,
 };
-use everruns_contracts::typed_id::{EventId, MessageId, ScheduleId, SessionId};
+use agentskit_contracts::typed_id::{EventId, MessageId, ScheduleId, SessionId};
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -65,7 +65,7 @@ pub struct Platform {
     pub tasks: BTreeMap<String, serde_json::Value>,
     /// Each task's message channel, oldest first.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub task_messages: BTreeMap<String, Vec<everruns_core::session_task::TaskMessage>>,
+    pub task_messages: BTreeMap<String, Vec<agentskit_core::session_task::TaskMessage>>,
     /// Each task's push configs made through the API, with their secrets
     /// (`tasks.rs`).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -102,7 +102,7 @@ pub struct Platform {
     /// The session that started it, when it is a subagent: set once, with
     /// its create, which reports it on the feed ([`Record::Subagent`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub origin: Option<everruns_contracts::dataplane::SubagentOrigin>,
+    pub origin: Option<agentskit_contracts::dataplane::SubagentOrigin>,
     /// The person who owns it, by the control plane's user id: whose own
     /// tool approval settings its turns take, from the org's pushed config
     /// (`dataplane::personal_approval_setting`). Set once, with the create.
@@ -114,7 +114,7 @@ pub struct Platform {
     pub approval_claim: Option<ApprovalClaim>,
     /// Its replies go to a channel conversation (Slack) the control plane
     /// holds: a schedule's fire goes on the feed
-    /// ([`everruns_contracts::dataplane::Record::ScheduleFire`])
+    /// ([`agentskit_contracts::dataplane::Record::ScheduleFire`])
     /// for the control plane to admit through the channel host, instead of
     /// being admitted here, where its turn's replies would reach no one.
     /// Set by the control plane ([`Op::ChannelDelivery`]).
@@ -152,7 +152,7 @@ impl Platform {
     /// Charge `micros` a committed model call cost to the schedule whose
     /// run it belongs to; the schedule stops when its cap is reached.
     /// Whether a schedule changed.
-    pub fn charge(&mut self, event: &everruns_core::events::Event, micros: i64) -> bool {
+    pub fn charge(&mut self, event: &agentskit_core::events::Event, micros: i64) -> bool {
         let Some(message) = event.context.input_message_id else {
             return false;
         };
@@ -248,7 +248,7 @@ pub enum Op {
     /// [`RECORDABLE`].
     Record {
         event_id: EventId,
-        request: Box<everruns_core::events::EventRequest>,
+        request: Box<agentskit_core::events::EventRequest>,
     },
     /// The trusted host checked the approval against this log snapshot. The
     /// comparison and consumption share the session's ordered state machine.
@@ -267,7 +267,7 @@ pub enum Op {
     /// The session is a subagent `origin` started ([`Platform::origin`]).
     /// Proposed once, with the create.
     Subagent {
-        origin: everruns_contracts::dataplane::SubagentOrigin,
+        origin: agentskit_contracts::dataplane::SubagentOrigin,
     },
     /// `user` sent input message `message` (`senders.rs`). Proposed by a
     /// trusted admission path before the message is admitted.
@@ -309,16 +309,16 @@ pub(crate) fn controller_url(
 /// and a voice call's traces (the call runs on the control plane, which
 /// holds the provider connection; its turns run here).
 pub const RECORDABLE: &[&str] = &[
-    everruns_core::MESSAGE_REACTION_ADDED,
-    everruns_core::MESSAGE_REACTION_REMOVED,
-    everruns_core::events::VOICE_SESSION_STARTED,
-    everruns_core::events::VOICE_INPUT_TRANSCRIPT_DELTA,
-    everruns_core::events::VOICE_INPUT_TRANSCRIPT_COMPLETED,
-    everruns_core::events::VOICE_OUTPUT_TRANSCRIPT_DELTA,
-    everruns_core::events::VOICE_OUTPUT_TRANSCRIPT_COMPLETED,
-    everruns_core::events::VOICE_SESSION_ENDED,
-    everruns_core::events::VOICE_SESSION_FAILED,
-    everruns_core::events::VOICE_OUTPUT_INTERRUPTED,
+    agentskit_core::MESSAGE_REACTION_ADDED,
+    agentskit_core::MESSAGE_REACTION_REMOVED,
+    agentskit_core::events::VOICE_SESSION_STARTED,
+    agentskit_core::events::VOICE_INPUT_TRANSCRIPT_DELTA,
+    agentskit_core::events::VOICE_INPUT_TRANSCRIPT_COMPLETED,
+    agentskit_core::events::VOICE_OUTPUT_TRANSCRIPT_DELTA,
+    agentskit_core::events::VOICE_OUTPUT_TRANSCRIPT_COMPLETED,
+    agentskit_core::events::VOICE_SESSION_ENDED,
+    agentskit_core::events::VOICE_SESSION_FAILED,
+    agentskit_core::events::VOICE_OUTPUT_INTERRUPTED,
 ];
 
 /// What a person or the agent changes on a schedule (the control plane's
@@ -507,7 +507,7 @@ impl ShardState {
                 changes.push(Change::Session(session));
                 if let Some(org) = state.tenant.clone() {
                     let index = self.last_applied.map_or(0, |l| l.index);
-                    let record = everruns_contracts::dataplane::Record::Subagent {
+                    let record = agentskit_contracts::dataplane::Record::Subagent {
                         session_id: session.to_string(),
                         origin,
                     };
@@ -755,7 +755,7 @@ impl ShardState {
 /// [`RECORDABLE`], of that session, with the data its type names.
 pub(crate) fn recordable(
     session: SessionId,
-    request: &everruns_core::events::EventRequest,
+    request: &agentskit_core::events::EventRequest,
 ) -> Result<(), String> {
     let kind = request.event_type.as_str();
     let external_metadata = request.is_background_metadata()
@@ -776,7 +776,7 @@ fn record(
     state: &mut SessionState,
     session: SessionId,
     event_id: EventId,
-    request: everruns_core::events::EventRequest,
+    request: agentskit_core::events::EventRequest,
     changes: &mut Vec<Change>,
 ) -> Response {
     if let Err(reason) = recordable(session, &request) {
@@ -812,10 +812,10 @@ fn fire(
     now_ms: i64,
     seed: EventId,
     changes: &mut Vec<Change>,
-    notices: &mut Vec<everruns_contracts::dataplane::Record>,
+    notices: &mut Vec<agentskit_contracts::dataplane::Record>,
     advance: bool,
 ) -> Response {
-    use everruns::hosting::spi::session_commands::SessionCommand;
+    use agentskit::hosting::spi::session_commands::SessionCommand;
     let now = at(now_ms);
     let ended = schedule.ends_at.is_some_and(|end| now >= end)
         || schedule
@@ -846,7 +846,7 @@ fn fire(
     };
     let mut fired = schedule.clone();
     fired.trigger_count = fired.trigger_count.saturating_add(1);
-    let mut input = everruns_core::InputMessage::user(schedule.description.clone());
+    let mut input = agentskit_core::InputMessage::user(schedule.description.clone());
     fired.fire_origin().write(&mut input.metadata);
     let refused = if state.platform.channel_delivery {
         // The control plane admits it through the channel host under this
@@ -857,7 +857,7 @@ fn fire(
         for (key, value) in input.metadata.iter().flatten() {
             metadata.insert(key.clone(), value.clone());
         }
-        notices.push(everruns_contracts::dataplane::Record::ScheduleFire {
+        notices.push(agentskit_contracts::dataplane::Record::ScheduleFire {
             session_id: session.to_string(),
             schedule_id: schedule.id.to_string(),
             message_id: occurrence.to_string(),
@@ -866,7 +866,7 @@ fn fire(
         });
         None
     } else {
-        let mut message = everruns_core::host::AcceptedTurnInput::new(input).into_message();
+        let mut message = agentskit_core::host::AcceptedTurnInput::new(input).into_message();
         message.id = occurrence;
         // Every replica builds the same message: no clock but the command's.
         message.created_at = now;

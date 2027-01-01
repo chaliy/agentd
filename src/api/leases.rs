@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
+use agentskit_contracts::runtime::LeasedResource;
+use agentskit_contracts::typed_id::SessionId;
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
-use everruns_contracts::runtime::LeasedResource;
-use everruns_contracts::typed_id::SessionId;
 
 use crate::node::Node;
 
@@ -16,7 +16,7 @@ pub(super) async fn due(
     if !node.is_leader() {
         return Err((StatusCode::MISDIRECTED_REQUEST, "not the leader"));
     }
-    let now = everruns_contracts::rt::utc_now();
+    let now = agentskit_contracts::rt::utc_now();
     let state = node.shared.state.read();
     Ok(Json(crate::lease_sweep::due(&state, now)))
 }

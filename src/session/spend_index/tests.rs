@@ -1,5 +1,5 @@
-use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
-use everruns_core::events::{Event, EventContext, LlmGenerationData, SessionActivatedData};
+use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+use agentskit_core::events::{Event, EventContext, LlmGenerationData, SessionActivatedData};
 use serde_json::json;
 
 use super::*;
@@ -197,9 +197,9 @@ async fn a_segment_checkpointed_on_write_is_never_decoded_for_spend() {
 /// earlier segment, and no stored event decoded once warm.
 #[tokio::test]
 async fn cost_inputs_from_checkpoints_match_the_whole_log() {
-    use everruns_contracts::runtime::session_cost::cost_inputs;
-    use everruns_core::RuntimeMessage;
-    use everruns_core::events::{InputMessageData, TurnStartedData};
+    use agentskit_contracts::runtime::session_cost::cost_inputs;
+    use agentskit_core::RuntimeMessage;
+    use agentskit_core::events::{InputMessageData, TurnStartedData};
 
     let session = SessionId::new();
     let mut events = Vec::new();
@@ -209,7 +209,7 @@ async fn cost_inputs_from_checkpoints_match_the_whole_log() {
     };
     for round in 0..6 {
         let mut message = RuntimeMessage::user("hi");
-        everruns_contracts::message_origin::MessageOrigin::schedule(
+        agentskit_contracts::message_origin::MessageOrigin::schedule(
             format!("sched_{round}"),
             "Check",
         )

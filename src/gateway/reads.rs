@@ -5,7 +5,7 @@
 //!
 //! Decisions:
 //! - The trace rows come from the control plane's own fold
-//!   (`everruns_core::session_trace`), run over the session's committed
+//!   (`agentskit_core::session_trace`), run over the session's committed
 //!   events on each read. A shard keeps no trace index, so an idle session
 //!   costs nothing, and the rows are small next to the events. The control
 //!   plane builds every Trace response from them, as it does for v1.
@@ -20,11 +20,11 @@
 use std::collections::VecDeque;
 use std::sync::Arc;
 
+use agentskit_contracts::dataplane::{SessionEventPage, SessionEventRow, SessionTraceRows};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
+use agentskit_core::session_trace::{TraceSnapshot, TraceWorkingSet, trace_event};
 use axum::http::StatusCode;
-use everruns_contracts::dataplane::{SessionEventPage, SessionEventRow, SessionTraceRows};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
-use everruns_core::session_trace::{TraceSnapshot, TraceWorkingSet, trace_event};
 use serde_json::Value;
 
 use crate::gateway::Gateway;
@@ -32,9 +32,9 @@ use crate::gateway::Gateway;
 type ApiError = (StatusCode, String);
 
 /// Events one `events` or `log` read returns at most.
-const MAX_EVENTS: usize = everruns_contracts::dataplane::SESSION_EVENTS_MAX_ROWS;
+const MAX_EVENTS: usize = agentskit_contracts::dataplane::SESSION_EVENTS_MAX_ROWS;
 /// Bytes of rows one `events` read returns at most.
-const MAX_BYTES: usize = everruns_contracts::dataplane::SESSION_EVENTS_MAX_BYTES;
+const MAX_BYTES: usize = agentskit_contracts::dataplane::SESSION_EVENTS_MAX_BYTES;
 
 /// A declared session read on `session`, its query as sent.
 pub async fn read(
@@ -65,7 +65,7 @@ pub async fn read(
             Ok(inputs) => json(serde_json::to_value(inputs)),
             Err(error) => {
                 tracing::debug!(%session, ?error, "cost checkpoints unavailable, walking the log");
-                let mut fold = everruns_contracts::runtime::session_cost::CostFold::default();
+                let mut fold = agentskit_contracts::runtime::session_cost::CostFold::default();
                 crate::gateway_v1::each_event_page_of(
                     gateway,
                     session,
@@ -104,7 +104,7 @@ pub async fn read(
                 Err(error) => {
                     tracing::debug!(%session, ?error, "spend index unavailable, walking the log");
                     let mut inputs =
-                        everruns_contracts::runtime::session_spend::SpendInputs::default();
+                        agentskit_contracts::runtime::session_spend::SpendInputs::default();
                     let mut trace = TraceFold::default();
                     crate::gateway_v1::each_event_page_of(
                         gateway,
@@ -114,7 +114,7 @@ pub async fn read(
                         &crate::spend_index::SPEND_TYPES,
                         |page| {
                             let part =
-                                everruns_contracts::runtime::session_spend::spend_inputs(&page);
+                                agentskit_contracts::runtime::session_spend::spend_inputs(&page);
                             inputs.calls.extend(part.calls);
                             inputs.turns.extend(part.turns);
                             inputs.image_results.extend(part.image_results);
@@ -137,7 +137,7 @@ pub async fn read(
             let canonical = read == "canonical-inputs";
             let mut range = Range::parse(query)?;
             if canonical {
-                range.types = vec![everruns_core::INPUT_MESSAGE.into()];
+                range.types = vec![agentskit_core::INPUT_MESSAGE.into()];
                 if range.preview_chars.is_some() {
                     return Err((
                         StatusCode::BAD_REQUEST,
@@ -638,8 +638,8 @@ where
 /// The id of the message an input or completed output event carries.
 fn message_id(event: &Event) -> Option<String> {
     match &event.data {
-        everruns_core::events::EventData::InputMessage(data) => Some(data.message.id.to_string()),
-        everruns_core::events::EventData::OutputMessageCompleted(data) => {
+        agentskit_core::events::EventData::InputMessage(data) => Some(data.message.id.to_string()),
+        agentskit_core::events::EventData::OutputMessageCompleted(data) => {
             Some(data.message.id.to_string())
         }
         _ => None,
@@ -653,7 +653,7 @@ fn row(e: &Event) -> Option<SessionEventRow> {
 }
 
 fn event_row(e: &Event, canonical: bool) -> Option<SessionEventRow> {
-    if canonical && !matches!(e.data, everruns_core::events::EventData::InputMessage(_)) {
+    if canonical && !matches!(e.data, agentskit_core::events::EventData::InputMessage(_)) {
         return None;
     }
     let mut public = serde_json::to_value(e.clone().into_public()).ok()?;
@@ -675,8 +675,8 @@ fn event_row(e: &Event, canonical: bool) -> Option<SessionEventRow> {
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
-    use everruns_contracts::typed_id::{MessageId, TurnId};
-    use everruns_core::events::EventContext;
+    use agentskit_contracts::typed_id::{MessageId, TurnId};
+    use agentskit_core::events::EventContext;
     use serde_json::json;
 
     use super::*;
@@ -685,12 +685,12 @@ mod tests {
         let data = json!({ "turn_id": turn, "iterations": 1, "duration_ms": 5,
                            "input_message_id": MessageId::new() });
         let data = match kind {
-            "turn.completed" => everruns_core::events::EventData::TurnCompleted(
+            "turn.completed" => agentskit_core::events::EventData::TurnCompleted(
                 serde_json::from_value(data).unwrap(),
             ),
-            _ => {
-                everruns_core::events::EventData::TurnStarted(serde_json::from_value(data).unwrap())
-            }
+            _ => agentskit_core::events::EventData::TurnStarted(
+                serde_json::from_value(data).unwrap(),
+            ),
         };
         let mut event = Event::new(session, EventContext::turn(turn, MessageId::new()), data);
         event.sequence = Some(sequence);
@@ -699,8 +699,8 @@ mod tests {
 
     #[test]
     fn canonical_input_preserves_the_sealed_body_without_broadening_public_rows() {
-        use everruns_contracts::runtime::message::RuntimeMessage;
-        use everruns_core::events::InputMessageData;
+        use agentskit_contracts::runtime::message::RuntimeMessage;
+        use agentskit_core::events::InputMessageData;
         let mut message = RuntimeMessage::user("reply in the earlier thread");
         message.metadata = Some(std::collections::HashMap::from([
             (
@@ -743,11 +743,11 @@ mod tests {
     }
 
     fn input(session: SessionId, sequence: i32) -> Event {
-        use everruns_contracts::runtime::message::RuntimeMessage;
+        use agentskit_contracts::runtime::message::RuntimeMessage;
         let mut event = Event::new(
             session,
             EventContext::empty(),
-            everruns_core::events::InputMessageData::new(RuntimeMessage::user("hi")),
+            agentskit_core::events::InputMessageData::new(RuntimeMessage::user("hi")),
         );
         event.sequence = Some(sequence);
         event

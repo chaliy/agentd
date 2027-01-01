@@ -120,7 +120,7 @@ async fn shard() -> Shard {
         cfg,
         Arc::new(
             crate::StandardHost::new()
-                .provider("llmsim", |_| Some(everruns::Model::simulated("done."))),
+                .provider("llmsim", |_| Some(agentskit::Model::simulated("done."))),
         ),
     )
     .await

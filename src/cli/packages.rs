@@ -17,9 +17,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use agentskit::{AgentPackage, PackageError, PackageFormat};
+use agentskit_cli_contract::ui;
 use anyhow::Result;
-use everruns::{AgentPackage, PackageError, PackageFormat};
-use everruns_cli_contract::ui;
 use serde_json::{Value, json};
 
 use super::output::{Failure, Output};

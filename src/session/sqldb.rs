@@ -15,7 +15,7 @@
 //!   bytes").
 //! - The SQLite work runs on a local working copy (`hosting_sqldb.rs`),
 //!   with the same executor, authorizer and limits as every other host
-//!   (`everruns::database`). A write commits its new file over the one it
+//!   (`agentskit::database`). A write commits its new file over the one it
 //!   started from (compare-and-set on the file's hash), so two writers can
 //!   never both win; the loser's copy is dropped and its call fails.
 //! - Writers are fenced as workspace writers are: an executor commits under
@@ -31,17 +31,17 @@
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::Arc;
 
+use agentskit::database::runtime::limits::{
+    MAX_DATABASES_PER_SESSION, MAX_SESSION_TOTAL_SIZE_BYTES, PAGE_SIZE,
+};
+use agentskit::database::runtime::validation::validate_database_name;
+use agentskit_contracts::error::AgentLoopError;
+use agentskit_contracts::session_sqldb::{DatabaseInfo, SessionSqlDbError, SessionSqlDbStore as _};
+use agentskit_contracts::typed_id::SessionId;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use everruns::database::runtime::limits::{
-    MAX_DATABASES_PER_SESSION, MAX_SESSION_TOTAL_SIZE_BYTES, PAGE_SIZE,
-};
-use everruns::database::runtime::validation::validate_database_name;
-use everruns_contracts::error::AgentLoopError;
-use everruns_contracts::session_sqldb::{DatabaseInfo, SessionSqlDbError, SessionSqlDbStore as _};
-use everruns_contracts::typed_id::SessionId;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -339,7 +339,7 @@ async fn run(
     store: &crate::hosting::sqldb::ShardSqlDb,
     session: SessionId,
     op: SqlOp,
-) -> everruns_contracts::error::Result<SqlResult> {
+) -> agentskit_contracts::error::Result<SqlResult> {
     // The session's whereabouts first: a missing or moved session answers
     // as one, never as a missing database.
     let entries = store.index(session).await?;

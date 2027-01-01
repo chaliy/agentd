@@ -23,11 +23,11 @@
 
 use std::sync::Arc;
 
+use agentskit_contracts::session_commands::{self, Kind};
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
-use everruns_contracts::session_commands::{self, Kind};
 
 use crate::control::AdminCommand;
 use crate::dp::{
@@ -43,7 +43,7 @@ use crate::node::{Node, now_ms};
 pub(crate) const COMMAND_MAX: usize = {
     let file = crate::api_files::FILE_MAX * 2;
     let database =
-        (everruns::database::runtime::limits::MAX_DB_SIZE_BYTES as usize) / 3 * 4 + (1 << 20);
+        (agentskit::database::runtime::limits::MAX_DB_SIZE_BYTES as usize) / 3 * 4 + (1 << 20);
     if file > database { file } else { database }
 };
 use crate::state::{Command, Response};
@@ -247,7 +247,7 @@ async fn config(
 struct OrgSession {
     /// The control plane's id for it, so its record and the data plane's
     /// session are one session; creating again is a no-op.
-    id: everruns_contracts::typed_id::SessionId,
+    id: agentskit_contracts::typed_id::SessionId,
     /// The person who owns it ([`crate::platform::Platform::owner`]).
     #[serde(default)]
     owner: Option<String>,
@@ -263,7 +263,7 @@ struct OrgSession {
     definition: Option<serde_json::Value>,
     /// The session's own starter files, written where absent.
     #[serde(default)]
-    initial_files: Vec<everruns_core::session_file::InitialFile>,
+    initial_files: Vec<agentskit_core::session_file::InitialFile>,
     /// The managed sandbox the control plane pinned for the session, as a
     /// `session_sandbox` capability entry (`sandbox.rs`). Its provider key
     /// is a sealed org secret, so the entry names no credential value.
@@ -310,7 +310,7 @@ async fn prepared(
 ) -> Result<
     (
         serde_json::Value,
-        Vec<everruns_core::session_file::InitialFile>,
+        Vec<agentskit_core::session_file::InitialFile>,
     ),
     ApiError,
 > {
@@ -411,8 +411,8 @@ async fn owned_session(
     gateway: &Gateway,
     org: &str,
     session: &str,
-) -> Result<everruns_contracts::typed_id::SessionId, ApiError> {
-    let session = everruns_contracts::typed_id::SessionId::parse(session)
+) -> Result<agentskit_contracts::typed_id::SessionId, ApiError> {
+    let session = agentskit_contracts::typed_id::SessionId::parse(session)
         .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
     // THREAT[TM-TENANT]: the link authenticates the control plane, not the
     // org; a session of another org reads as missing.
@@ -424,7 +424,7 @@ async fn owned_session(
 
 /// `POST /dp/v1/orgs/{org}/sessions/{session}/{command}`: one of
 /// a declared session command
-/// ([`everruns_contracts::session_commands::SESSION_COMMANDS`]) on one of
+/// ([`agentskit_contracts::session_commands::SESSION_COMMANDS`]) on one of
 /// the org's sessions. The shard checks each body.
 async fn org_session_command(
     State(gateway): State<Arc<Gateway>>,
@@ -471,7 +471,7 @@ async fn org_session_storage_batch(
 async fn redefinition(
     gateway: &Gateway,
     org: &str,
-    session: everruns_contracts::typed_id::SessionId,
+    session: agentskit_contracts::typed_id::SessionId,
     mut body: serde_json::Value,
 ) -> Result<serde_json::Value, ApiError> {
     body["id"] = serde_json::json!(session);
@@ -777,8 +777,8 @@ async fn export(
 /// One session in an export.
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct ExportedSession {
-    pub session: everruns_contracts::typed_id::SessionId,
-    pub events: Vec<everruns_core::events::Event>,
+    pub session: agentskit_contracts::typed_id::SessionId,
+    pub events: Vec<agentskit_core::events::Event>,
 }
 
 #[derive(serde::Deserialize)]
@@ -794,12 +794,12 @@ fn org_session_page_limit() -> usize {
 
 #[derive(serde::Serialize, serde::Deserialize)]
 struct OrgSessionIdsPage {
-    sessions: Vec<everruns_contracts::typed_id::SessionId>,
+    sessions: Vec<agentskit_contracts::typed_id::SessionId>,
     next_cursor: Option<String>,
 }
 
 fn page_org_session_ids(
-    ids: impl IntoIterator<Item = everruns_contracts::typed_id::SessionId>,
+    ids: impl IntoIterator<Item = agentskit_contracts::typed_id::SessionId>,
     after: Option<&str>,
     limit: usize,
 ) -> OrgSessionIdsPage {
@@ -832,7 +832,7 @@ mod export_page_tests {
     #[test]
     fn session_id_pages_cover_each_session_once() {
         let ids: Vec<_> = (0..300)
-            .map(|_| everruns_contracts::typed_id::SessionId::new())
+            .map(|_| agentskit_contracts::typed_id::SessionId::new())
             .collect();
         let mut seen = std::collections::HashSet::new();
         let mut cursor = None;
@@ -862,7 +862,7 @@ async fn shard_org_session_ids(
     let after = query
         .after
         .as_deref()
-        .map(everruns_contracts::typed_id::SessionId::parse)
+        .map(agentskit_contracts::typed_id::SessionId::parse)
         .transpose()
         .map_err(|error| (StatusCode::BAD_REQUEST, error.to_string()))?
         .map(|id| id.to_string());
@@ -1237,9 +1237,9 @@ impl SecretForExecutor {
     pub fn open(
         &self,
         org: &str,
-        dp_key: &everruns_contracts::dataplane_seal::Key,
-    ) -> Result<Vec<u8>, everruns_contracts::dataplane_seal::SealError> {
-        use everruns_contracts::dataplane_seal::{SealError, unseal, unwrap_data_key};
+        dp_key: &agentskit_contracts::dataplane_seal::Key,
+    ) -> Result<Vec<u8>, agentskit_contracts::dataplane_seal::SealError> {
+        use agentskit_contracts::dataplane_seal::{SealError, unseal, unwrap_data_key};
         if self.secret.data_key_id != self.data_key.data_key_id {
             return Err(SealError(format!(
                 "the secret is sealed under {}, the org's key is {}",
@@ -1288,7 +1288,7 @@ async fn shard_data_key(
 async fn shard_connection(
     State(node): State<Arc<Node>>,
     Path((org, connection)): Path<(String, String)>,
-) -> Result<Json<Option<everruns_contracts::dataplane::Connection>>, ApiError> {
+) -> Result<Json<Option<agentskit_contracts::dataplane::Connection>>, ApiError> {
     leader_only(&node)?;
     let state = node.shared.state.read();
     Ok(Json(
@@ -1306,7 +1306,7 @@ async fn shard_org_sessions(
     Path(org): Path<String>,
 ) -> Result<Json<Vec<ExportedSession>>, ApiError> {
     leader_only(&node)?;
-    let ids: Vec<everruns_contracts::typed_id::SessionId> = {
+    let ids: Vec<agentskit_contracts::typed_id::SessionId> = {
         let state = node.shared.state.read();
         state
             .sessions
@@ -1377,7 +1377,7 @@ mod session_definition_tests {
         let definition = with_oauth_server();
         // The import rules refuse it; that is what the route used to apply.
         assert!(
-            everruns::hosting::RuntimeAgent::new(definition.clone())
+            agentskit::hosting::RuntimeAgent::new(definition.clone())
                 .validate()
                 .is_err()
         );
@@ -1405,7 +1405,7 @@ mod session_definition_tests {
 
     fn check_body(definition: serde_json::Value) -> OrgSession {
         serde_json::from_value(serde_json::json!({
-            "id": everruns_contracts::typed_id::SessionId::new(),
+            "id": agentskit_contracts::typed_id::SessionId::new(),
             "agent_ref": "agent_main-ci-watcher",
             "definition": definition,
             "importing": true,
@@ -1451,7 +1451,7 @@ mod session_definition_tests {
 async fn shard_runtime_policy(
     State(node): State<Arc<Node>>,
     Path(org): Path<String>,
-) -> Result<Json<Option<everruns_contracts::runtime::runtime_policy::RuntimePolicy>>, ApiError> {
+) -> Result<Json<Option<agentskit_contracts::runtime::runtime_policy::RuntimePolicy>>, ApiError> {
     leader_only(&node)?;
     Ok(Json(
         node.shared

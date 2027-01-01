@@ -38,7 +38,7 @@ use clap::{Args, Subcommand};
 use serde_json::{Value, json};
 
 // The `everruns` CLI's terminal look, shared rather than copied.
-use everruns_cli_contract::ui;
+use agentskit_cli_contract::ui;
 
 fn published_chart(version: &str) -> &'static str {
     match version.trim_start_matches('v') {

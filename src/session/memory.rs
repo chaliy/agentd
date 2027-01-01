@@ -29,10 +29,10 @@
 
 use std::sync::Arc;
 
-use everruns_contracts::runtime::capabilities::injected::MEMORY_FILES;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::host::HostBackends;
-use everruns_core::session_files::SessionFileSystem;
+use agentskit_contracts::runtime::capabilities::injected::MEMORY_FILES;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::host::HostBackends;
+use agentskit_core::session_files::SessionFileSystem;
 
 use crate::providers::OrgMaterial;
 
@@ -52,7 +52,7 @@ impl SessionMemory {
     pub fn on_linked(
         self,
         material: Option<&std::sync::Weak<dyn crate::providers::OrgMaterial>>,
-        session: everruns_contracts::typed_id::SessionId,
+        session: agentskit_contracts::typed_id::SessionId,
     ) -> Self {
         let server = crate::platform::controller_url(material, session, MEMORY_FILES);
         Self {
@@ -67,7 +67,7 @@ impl SessionMemory {
             mounts: platform.memory.clone(),
             server: platform
                 .servers
-                .get(everruns_contracts::runtime::capabilities::injected::MEMORY_FILES)
+                .get(agentskit_contracts::runtime::capabilities::injected::MEMORY_FILES)
                 .cloned(),
         }
     }
@@ -94,7 +94,7 @@ pub fn allowed_mount(mount: &str) -> bool {
     MOUNTS.contains(&mount)
         || KNOWLEDGE_MOUNTS.contains(&mount)
         || mount.strip_prefix("/memory/").is_some_and(|label| {
-            everruns_contracts::runtime::memory::MemoryStoreKey::parse(label).is_ok()
+            agentskit_contracts::runtime::memory::MemoryStoreKey::parse(label).is_ok()
         })
 }
 
@@ -135,7 +135,7 @@ pub(crate) fn attach(
         backends.memory_mounts.push((
             mount.clone(),
             backend,
-            everruns_core::dreaming::DreamMemoryScope {
+            agentskit_core::dreaming::DreamMemoryScope {
                 key: format!("{session}:{mount}"),
                 private: mount == "/memory/user",
             },

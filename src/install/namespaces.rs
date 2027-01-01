@@ -193,14 +193,14 @@ pub(super) async fn put_setting(
     }
     let org = namespace_id(&ns)?;
     let change = if key == RUNTIME_SETTING {
-        let policy: everruns_contracts::runtime::runtime_policy::RuntimePolicy =
+        let policy: agentskit_contracts::runtime::runtime_policy::RuntimePolicy =
             serde_json::from_value(value.clone())
                 .map_err(|e| (StatusCode::BAD_REQUEST, format!("runtime: {e}")))?;
         ConfigChange::RuntimePolicy(policy)
     } else {
         ConfigChange::Connection(Connection {
             connection_id: setting_connection(&key),
-            kind: everruns_contracts::dataplane::ORG_SETTING.into(),
+            kind: agentskit_contracts::dataplane::ORG_SETTING.into(),
             settings: value.clone(),
             token_secret_id: String::new(),
             refresh_owner: Default::default(),
@@ -223,7 +223,7 @@ pub(super) fn setting_value(config: &OrgConfig, key: &str) -> Option<Value> {
     config
         .connections
         .get(&setting_connection(key))
-        .filter(|c| c.kind == everruns_contracts::dataplane::ORG_SETTING)
+        .filter(|c| c.kind == agentskit_contracts::dataplane::ORG_SETTING)
         .map(|c| c.settings.clone())
 }
 
@@ -247,7 +247,7 @@ pub(super) async fn list_settings(
     let mut keys: Vec<String> = config
         .connections
         .values()
-        .filter(|c| c.kind == everruns_contracts::dataplane::ORG_SETTING)
+        .filter(|c| c.kind == agentskit_contracts::dataplane::ORG_SETTING)
         .filter_map(|c| c.connection_id.strip_prefix("setting:").map(str::to_owned))
         .collect();
     if config.runtime_policy.is_some() {

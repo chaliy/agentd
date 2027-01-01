@@ -21,8 +21,8 @@ use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use everruns_contracts::dataplane::SecretSource;
-use everruns_core::{EgressRequest, EgressRequestKind, EgressService};
+use agentskit_contracts::dataplane::SecretSource;
+use agentskit_core::{EgressRequest, EgressRequestKind, EgressService};
 use futures::StreamExt;
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
@@ -138,7 +138,7 @@ impl Default for Resolver {
     fn default() -> Self {
         Self {
             egress: std::sync::Arc::new(
-                everruns_core::host::DirectEgressService::for_runtime_traffic_from_env(),
+                agentskit_core::host::DirectEgressService::for_runtime_traffic_from_env(),
             ),
             cache: Mutex::default(),
             breaker: Mutex::default(),
@@ -271,7 +271,7 @@ impl Resolver {
 mod tests {
     use super::*;
     use crate::install::SecretBody;
-    use everruns_core::{EgressResponse, EgressResult, EgressStreamResponse};
+    use agentskit_core::{EgressResponse, EgressResult, EgressStreamResponse};
 
     struct StubEgress {
         requests: Mutex<Vec<EgressRequest>>,
@@ -439,7 +439,7 @@ mod tests {
             assert!(error.to_string().contains("blocked"), "{url}: {error}");
         }
         resolver.egress = std::sync::Arc::new(
-            everruns_core::host::DirectEgressService::new().with_dns_resolver(
+            agentskit_core::host::DirectEgressService::new().with_dns_resolver(
                 |_, port| async move {
                     Ok(vec![
                         (std::net::Ipv4Addr::new(169, 254, 169, 254), port).into(),

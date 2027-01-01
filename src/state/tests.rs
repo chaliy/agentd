@@ -332,7 +332,7 @@ fn checkpoints_keep_the_newest_per_model() {
         provider_type: "llmsim".into(),
         model: model.into(),
         format_version: 1,
-        payload: everruns_core::CompactionCheckpointPayload::Summary {
+        payload: agentskit_core::CompactionCheckpointPayload::Summary {
             text: format!("up to {at}"),
         },
     };
@@ -425,9 +425,9 @@ fn bound_before_sha_keys(name: &str) -> (SessionState, std::sync::Arc<serde_json
         definition: definition.clone(),
         ..Default::default()
     };
-    s.authority.binding = Some(everruns::hosting::SessionBinding {
+    s.authority.binding = Some(agentskit::hosting::SessionBinding {
         framework: 1,
-        behavior: everruns::hosting::AgentBuild::new(
+        behavior: agentskit::hosting::AgentBuild::new(
             definitions::legacy_key(&definition),
             crate::hosting::BUILD_ID,
         ),

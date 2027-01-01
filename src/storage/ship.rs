@@ -311,9 +311,9 @@ impl Shipper {
 /// Whether `command` is answered only once it is shipped (see the module
 /// decisions).
 pub fn ships_first(command: &Command) -> bool {
-    use everruns::hosting::spi::session_commands::SessionCommand;
-    use everruns_contracts::runtime::events::EventData;
-    use everruns_contracts::tool_types::SideEffectClass;
+    use agentskit::hosting::spi::session_commands::SessionCommand;
+    use agentskit_contracts::runtime::events::EventData;
+    use agentskit_contracts::tool_types::SideEffectClass;
     match command {
         Command::Batch { commands } | Command::Chain { commands } => {
             commands.iter().any(ships_first)

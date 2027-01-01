@@ -6,24 +6,24 @@
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, OnceLock, Weak};
 
-use anyhow::Result;
-use async_trait::async_trait;
-use everruns_contracts::dataplane::Connection;
-use everruns_contracts::dataplane_seal::Key;
-use everruns_contracts::runtime::capabilities::injected::{
+use agentskit_contracts::dataplane::Connection;
+use agentskit_contracts::dataplane_seal::Key;
+use agentskit_contracts::runtime::capabilities::injected::{
     InjectedCapabilityDefinition, SessionActor, injected_capability_id,
 };
-use everruns_contracts::tools::ToolExecutionResult;
-use everruns_contracts::typed_id::{MessageId, SessionId};
-use everruns_core::mcp::injected_server::{
+use agentskit_contracts::tools::ToolExecutionResult;
+use agentskit_contracts::typed_id::{MessageId, SessionId};
+use agentskit_core::mcp::injected_server::{
     InjectedCapabilityService, VerifiedSession, handle_injected_request,
 };
-use everruns_core::mcp::session_token::{SessionTokenSigner, SessionTokenVerifier};
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::Tool;
-use everruns_core::{
+use agentskit_core::mcp::session_token::{SessionTokenSigner, SessionTokenVerifier};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::Tool;
+use agentskit_core::{
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
 };
+use anyhow::Result;
+use async_trait::async_trait;
 use parking_lot::Mutex;
 use serde_json::{Value, json};
 
@@ -110,9 +110,9 @@ impl InjectedCapabilityService for Service {
     async fn saved_scripts(
         &self,
         session: &VerifiedSession,
-        request: everruns_contracts::runtime::mcp_saved_scripts::SavedScriptsRequest,
-    ) -> Result<everruns_contracts::runtime::mcp_saved_scripts::SavedScriptsResponse> {
-        use everruns_contracts::runtime::mcp_saved_scripts::*;
+        request: agentskit_contracts::runtime::mcp_saved_scripts::SavedScriptsRequest,
+    ) -> Result<agentskit_contracts::runtime::mcp_saved_scripts::SavedScriptsResponse> {
+        use agentskit_contracts::runtime::mcp_saved_scripts::*;
         self.asked.lock().push((
             SAVED_SCRIPTS_METHOD.into(),
             serde_json::to_value(&request)?,
@@ -157,7 +157,7 @@ impl EgressService for Endpoint {
             .to_string();
         let Ok(claims) = self.verifier.verify(
             &bearer,
-            everruns_contracts::runtime::capabilities::injected::SESSION_TOKEN_AUDIENCE,
+            agentskit_contracts::runtime::capabilities::injected::SESSION_TOKEN_AUDIENCE,
             &injected_capability_id(&self.name),
         ) else {
             return Ok(EgressResponse {
@@ -216,7 +216,7 @@ impl OrgMaterial for Executor {
     }
     fn credential_mcp_hook(&self) -> Option<crate::turn_mcp::McpServiceHook> {
         self.credential_hook.lock().clone().or_else(|| {
-            (self.name == everruns_contracts::runtime::capabilities::injected::CREDENTIALS)
+            (self.name == agentskit_contracts::runtime::capabilities::injected::CREDENTIALS)
                 .then(|| format!("{}={}", self.name, self.url).parse().unwrap())
         })
     }
@@ -273,8 +273,8 @@ pub(crate) struct Fixture {
 impl Fixture {
     pub(crate) fn new(name: &str, url: &str, tools: &[(&str, Value)]) -> Self {
         let signer = SessionTokenSigner::from_pkcs8(
-            everruns_contracts::dataplane_seal::SESSION_TOKEN_ISSUER,
-            &everruns_contracts::dataplane_seal::session_token_pkcs8(&KEY),
+            agentskit_contracts::dataplane_seal::SESSION_TOKEN_ISSUER,
+            &agentskit_contracts::dataplane_seal::session_token_pkcs8(&KEY),
         )
         .unwrap();
         let asked = Arc::new(Mutex::new(Vec::new()));

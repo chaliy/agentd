@@ -15,7 +15,7 @@ fn with(capabilities: Value) -> Arc<Value> {
 /// plugin capabilities contribute.
 struct Scaffold;
 
-impl everruns_core::capabilities::Capability for Scaffold {
+impl agentskit_core::capabilities::Capability for Scaffold {
     fn id(&self) -> &str {
         "scaffold"
     }
@@ -28,8 +28,8 @@ impl everruns_core::capabilities::Capability for Scaffold {
         "Mounts a read-only scaffold."
     }
 
-    fn mounts(&self) -> Vec<everruns_core::capability_types::MountPoint> {
-        use everruns_core::capability_types::{MountDirectoryBuilder, MountPoint};
+    fn mounts(&self) -> Vec<agentskit_core::capability_types::MountPoint> {
+        use agentskit_core::capability_types::{MountDirectoryBuilder, MountPoint};
         let tree = MountDirectoryBuilder::new()
             .file("index.md", "# Index")
             .dir(
@@ -41,9 +41,9 @@ impl everruns_core::capabilities::Capability for Scaffold {
     }
 }
 
-fn registry() -> Arc<everruns_core::capabilities::CapabilityRegistry> {
-    let mut registry = everruns_capabilities::capabilities::hosted_capability_registry_for_grade(
-        everruns_core::DeploymentGrade::Prod,
+fn registry() -> Arc<agentskit_core::capabilities::CapabilityRegistry> {
+    let mut registry = agentskit_capabilities::capabilities::hosted_capability_registry_for_grade(
+        agentskit_core::DeploymentGrade::Prod,
     );
     registry.register(Scaffold);
     Arc::new(registry)
@@ -53,7 +53,7 @@ fn registry() -> Arc<everruns_core::capabilities::CapabilityRegistry> {
 async fn an_agent_without_mounting_capabilities_gets_nothing() {
     let definition = with(json!([{ "ref": "current_time" }]));
     let backends = super::attach(
-        everruns_core::host::HostBackends::in_memory(),
+        agentskit_core::host::HostBackends::in_memory(),
         &definition,
         &registry(),
     );

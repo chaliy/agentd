@@ -115,6 +115,15 @@ dependencies = [
 name = "agentd"
 version = "0.1.2"
 dependencies = [
+ "agentskit",
+ "agentskit-capabilities",
+ "agentskit-cli-contract",
+ "agentskit-coding",
+ "agentskit-contracts",
+ "agentskit-core",
+ "agentskit-drivers",
+ "agentskit-integrations",
+ "agentskit-llmsim",
  "anyhow",
  "async-trait",
  "axum",
@@ -126,15 +135,6 @@ dependencies = [
  "console",
  "crc32fast",
  "dialoguer",
- "everruns",
- "everruns-capabilities",
- "everruns-cli-contract",
- "everruns-coding",
- "everruns-contracts",
- "everruns-core",
- "everruns-drivers",
- "everruns-integrations",
- "everruns-llmsim",
  "futures",
  "hex",
  "hmac",
@@ -173,6 +173,312 @@ dependencies = [
  "uuid",
  "zstd",
 ]
+
+[[package]]
+name = "agentskit"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/everruns/agentskit?rev=ae6144e9511c71820e60cd1dff9fe2393f1fead0#ae6144e9511c71820e60cd1dff9fe2393f1fead0"
+dependencies = [
+ "agentskit-capabilities",
+ "agentskit-contracts",
+ "agentskit-core",
+ "agentskit-drivers",
+ "agentskit-integrations",
+ "agentskit-llmsim",
+ "agentskit-macros",
+ "agentskit-runner",
+ "anyhow",
+ "async-trait",
+ "base64 0.23.1",
+ "chrono",
+ "rusqlite",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "agentskit-capabilities"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/everruns/agentskit?rev=ae6144e9511c71820e60cd1dff9fe2393f1fead0#ae6144e9511c71820e60cd1dff9fe2393f1fead0"
+dependencies = [
+ "agentskit-contracts",
+ "agentskit-core",
+ "agentskit-integrations",
+ "anyhow",
+ "async-trait",
+ "chrono",
+ "futures-util",
+ "inventory",
+ "jsonschema 0.67.0",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "agentskit-cli-contract"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/everruns/agentskit?rev=ae6144e9511c71820e60cd1dff9fe2393f1fead0#ae6144e9511c71820e60cd1dff9fe2393f1fead0"
+dependencies = [
+ "clap",
+ "console",
+ "dialoguer",
+ "indicatif",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "agentskit-coding"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/everruns/agentskit?rev=ae6144e9511c71820e60cd1dff9fe2393f1fead0#ae6144e9511c71820e60cd1dff9fe2393f1fead0"
+dependencies = [
+ "agentskit-contracts",
+ "anyhow",
+ "ast-grep-core",
+ "ast-grep-language",
+ "async-trait",
+ "base64 0.23.1",
+ "flate2",
+ "serde",
+ "serde_json",
+ "tar",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tree-sitter",
+ "tree-sitter-bash",
+ "tree-sitter-c",
+ "tree-sitter-cpp",
+ "tree-sitter-css",
+ "tree-sitter-go",
+ "tree-sitter-html",
+ "tree-sitter-java",
+ "tree-sitter-javascript",
+ "tree-sitter-python",
+ "tree-sitter-rust",
+ "tree-sitter-typescript",
+]
+
+[[package]]
+name = "agentskit-contracts"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/everruns/agentskit?rev=ae6144e9511c71820e60cd1dff9fe2393f1fead0#ae6144e9511c71820e60cd1dff9fe2393f1fead0"
+dependencies = [
+ "aes-gcm",
+ "aho-corasick",
+ "anyhow",
+ "async-trait",
+ "base64 0.23.1",
+ "bytes",
+ "chrono",
+ "cron",
+ "eventsource-stream",
+ "futures",
+ "getrandom 0.3.4",
+ "getrandom 0.4.4",
+ "globset",
+ "gloo-timers",
+ "hex",
+ "http",
+ "hyper-util",
+ "icu_segmenter",
+ "inventory",
+ "jsonschema 0.67.0",
+ "rand 0.10.5",
+ "regex",
+ "reqwest",
+ "rustls",
+ "schemars 1.2.3",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
+ "sha2 0.11.3",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-tungstenite",
+ "tokio-util",
+ "toml",
+ "tracing",
+ "unicode-normalization",
+ "url",
+ "uuid",
+ "wasm-bindgen-futures",
+ "web-time",
+]
+
+[[package]]
+name = "agentskit-core"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/everruns/agentskit?rev=ae6144e9511c71820e60cd1dff9fe2393f1fead0#ae6144e9511c71820e60cd1dff9fe2393f1fead0"
+dependencies = [
+ "a2a-client-lf",
+ "a2a-lf",
+ "agentskit-contracts",
+ "anyhow",
+ "async-trait",
+ "base64 0.23.1",
+ "chrono",
+ "chrono-tz",
+ "ed25519-dalek",
+ "fs2",
+ "futures",
+ "futures-util",
+ "globset",
+ "ignore",
+ "jsonschema 0.67.0",
+ "jsonwebtoken",
+ "libc",
+ "rand 0.10.5",
+ "regex",
+ "reqwest",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
+ "serde_urlencoded",
+ "sha2 0.11.3",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "toml",
+ "tracing",
+ "url",
+ "uuid",
+ "web-time",
+ "zip",
+]
+
+[[package]]
+name = "agentskit-drivers"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/everruns/agentskit?rev=ae6144e9511c71820e60cd1dff9fe2393f1fead0#ae6144e9511c71820e60cd1dff9fe2393f1fead0"
+dependencies = [
+ "agentskit-contracts",
+ "anyhow",
+ "async-trait",
+ "aws-credential-types",
+ "aws-sigv4",
+ "aws-smithy-eventstream",
+ "aws-smithy-types",
+ "base64 0.23.1",
+ "chrono",
+ "eventsource-stream",
+ "futures",
+ "jsonwebtoken",
+ "rand 0.10.5",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-stream",
+ "tokio-tungstenite",
+ "tracing",
+ "uuid",
+ "web-time",
+]
+
+[[package]]
+name = "agentskit-integrations"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/everruns/agentskit?rev=ae6144e9511c71820e60cd1dff9fe2393f1fead0#ae6144e9511c71820e60cd1dff9fe2393f1fead0"
+dependencies = [
+ "agentskit-cli-contract",
+ "agentskit-contracts",
+ "agentskit-drivers",
+ "anyhow",
+ "async-trait",
+ "axum",
+ "base64 0.23.1",
+ "bashkit",
+ "buffa",
+ "bytes",
+ "chrono",
+ "clap",
+ "connectrpc",
+ "connectrpc-build",
+ "fetchkit",
+ "flate2",
+ "futures",
+ "futures-util",
+ "globset",
+ "hex",
+ "http",
+ "http-body",
+ "hyper-util",
+ "image",
+ "inventory",
+ "k8s-openapi",
+ "libc",
+ "monty-pool",
+ "monty-types",
+ "openapiv3",
+ "progenitor",
+ "progenitor-client",
+ "prost",
+ "protox",
+ "reqwest",
+ "rustls",
+ "rustls-native-certs",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
+ "sha2 0.11.3",
+ "similar",
+ "tar",
+ "tokio",
+ "tokio-tungstenite",
+ "tonic",
+ "tonic-prost",
+ "tonic-prost-build",
+ "tracing",
+ "url",
+ "urlencoding",
+ "uuid",
+]
+
+[[package]]
+name = "agentskit-llmsim"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/everruns/agentskit?rev=ae6144e9511c71820e60cd1dff9fe2393f1fead0#ae6144e9511c71820e60cd1dff9fe2393f1fead0"
+dependencies = [
+ "agentskit-contracts",
+ "anyhow",
+ "async-trait",
+ "futures",
+ "llmsim",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "agentskit-macros"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/everruns/agentskit?rev=ae6144e9511c71820e60cd1dff9fe2393f1fead0#ae6144e9511c71820e60cd1dff9fe2393f1fead0"
+dependencies = [
+ "proc-macro-crate",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
+name = "agentskit-runner"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/everruns/agentskit?rev=ae6144e9511c71820e60cd1dff9fe2393f1fead0#ae6144e9511c71820e60cd1dff9fe2393f1fead0"
 
 [[package]]
 name = "ahash"
@@ -2059,305 +2365,6 @@ dependencies = [
  "futures-core",
  "nom 7.1.3",
  "pin-project-lite",
-]
-
-[[package]]
-name = "everruns"
-version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
-dependencies = [
- "anyhow",
- "async-trait",
- "base64 0.23.1",
- "chrono",
- "everruns-capabilities",
- "everruns-contracts",
- "everruns-core",
- "everruns-drivers",
- "everruns-integrations",
- "everruns-llmsim",
- "everruns-macros",
- "rusqlite",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "everruns-capabilities"
-version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
-dependencies = [
- "anyhow",
- "async-trait",
- "chrono",
- "everruns-contracts",
- "everruns-core",
- "everruns-integrations",
- "futures-util",
- "inventory",
- "jsonschema 0.67.0",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "everruns-cli-contract"
-version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
-dependencies = [
- "clap",
- "console",
- "dialoguer",
- "indicatif",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "everruns-coding"
-version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
-dependencies = [
- "anyhow",
- "ast-grep-core",
- "ast-grep-language",
- "async-trait",
- "base64 0.23.1",
- "everruns-contracts",
- "flate2",
- "serde",
- "serde_json",
- "tar",
- "tempfile",
- "tokio",
- "tracing",
- "tree-sitter",
- "tree-sitter-bash",
- "tree-sitter-c",
- "tree-sitter-cpp",
- "tree-sitter-css",
- "tree-sitter-go",
- "tree-sitter-html",
- "tree-sitter-java",
- "tree-sitter-javascript",
- "tree-sitter-python",
- "tree-sitter-rust",
- "tree-sitter-typescript",
-]
-
-[[package]]
-name = "everruns-contracts"
-version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
-dependencies = [
- "aes-gcm",
- "aho-corasick",
- "anyhow",
- "async-trait",
- "base64 0.23.1",
- "bytes",
- "chrono",
- "cron",
- "eventsource-stream",
- "futures",
- "getrandom 0.3.4",
- "getrandom 0.4.4",
- "globset",
- "gloo-timers",
- "hex",
- "http",
- "hyper-util",
- "icu_segmenter",
- "inventory",
- "jsonschema 0.67.0",
- "rand 0.10.5",
- "regex",
- "reqwest",
- "rustls",
- "schemars 1.2.3",
- "serde",
- "serde-saphyr",
- "serde_json",
- "sha2 0.11.3",
- "thiserror 2.0.21",
- "tokio",
- "tokio-tungstenite",
- "tokio-util",
- "toml",
- "tracing",
- "unicode-normalization",
- "url",
- "uuid",
- "wasm-bindgen-futures",
- "web-time",
-]
-
-[[package]]
-name = "everruns-core"
-version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
-dependencies = [
- "a2a-client-lf",
- "a2a-lf",
- "anyhow",
- "async-trait",
- "base64 0.23.1",
- "chrono",
- "chrono-tz",
- "ed25519-dalek",
- "everruns-contracts",
- "fs2",
- "futures",
- "futures-util",
- "globset",
- "ignore",
- "jsonschema 0.67.0",
- "jsonwebtoken",
- "libc",
- "rand 0.10.5",
- "regex",
- "reqwest",
- "serde",
- "serde-saphyr",
- "serde_json",
- "serde_urlencoded",
- "sha2 0.11.3",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "toml",
- "tracing",
- "url",
- "uuid",
- "web-time",
- "zip",
-]
-
-[[package]]
-name = "everruns-drivers"
-version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
-dependencies = [
- "anyhow",
- "async-trait",
- "aws-credential-types",
- "aws-sigv4",
- "aws-smithy-eventstream",
- "aws-smithy-types",
- "base64 0.23.1",
- "chrono",
- "eventsource-stream",
- "everruns-contracts",
- "futures",
- "jsonwebtoken",
- "rand 0.10.5",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "thiserror 2.0.21",
- "tokio",
- "tokio-stream",
- "tokio-tungstenite",
- "tracing",
- "uuid",
- "web-time",
-]
-
-[[package]]
-name = "everruns-integrations"
-version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
-dependencies = [
- "anyhow",
- "async-trait",
- "axum",
- "base64 0.23.1",
- "bashkit",
- "buffa",
- "bytes",
- "chrono",
- "clap",
- "connectrpc",
- "connectrpc-build",
- "everruns-cli-contract",
- "everruns-contracts",
- "everruns-drivers",
- "fetchkit",
- "flate2",
- "futures",
- "futures-util",
- "globset",
- "hex",
- "http",
- "http-body",
- "hyper-util",
- "image",
- "inventory",
- "k8s-openapi",
- "libc",
- "monty-pool",
- "monty-types",
- "openapiv3",
- "progenitor",
- "progenitor-client",
- "prost",
- "protox",
- "reqwest",
- "rustls",
- "rustls-native-certs",
- "serde",
- "serde-saphyr",
- "serde_json",
- "sha2 0.11.3",
- "similar",
- "tar",
- "tokio",
- "tokio-tungstenite",
- "tonic",
- "tonic-prost",
- "tonic-prost-build",
- "tracing",
- "url",
- "urlencoding",
- "uuid",
-]
-
-[[package]]
-name = "everruns-llmsim"
-version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
-dependencies = [
- "anyhow",
- "async-trait",
- "everruns-contracts",
- "futures",
- "llmsim",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "everruns-macros"
-version = "0.55.0"
-source = "git+https://github.com/everruns/everruns?rev=2020d7c72f74f2f840bbd439698efb80e70b3484#2020d7c72f74f2f840bbd439698efb80e70b3484"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.10",
 ]
 
 [[package]]

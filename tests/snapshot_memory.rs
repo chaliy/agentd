@@ -17,8 +17,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use agentd::sm::{Shared, StateMachine};
 use agentd::state::SessionState;
 use agentd::store::Store;
-use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
-use everruns_core::events::{Event, EventContext, SessionActivatedData};
+use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+use agentskit_core::events::{Event, EventContext, SessionActivatedData};
 use openraft::RaftSnapshotBuilder;
 use openraft::storage::RaftStateMachine;
 

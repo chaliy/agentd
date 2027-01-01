@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use openraft::error::RaftError;
 use openraft::{BasicNode, Config, SnapshotPolicy};
 use parking_lot::Mutex;
@@ -128,20 +128,20 @@ pub fn engine(
     hosting: crate::hosting::RaftHosting,
     host: Arc<dyn Host>,
     orgs: Option<crate::host::OrgServices>,
-) -> everruns::Engine {
+) -> agentskit::Engine {
     hosting.set_host_services(host.as_ref());
     hosting.set_capability_registry(host.capability_registry());
     if let Some(catalog) = host.capability_catalog() {
         hosting.set_capability_catalog(catalog);
     }
-    everruns::Engine::builder()
+    agentskit::Engine::builder()
         .hosting(hosting.clone())
         .definition_environment(hosting.files())
-        .hydrator(move |definition: &everruns::hosting::AgentDefinition| {
+        .hydrator(move |definition: &agentskit::hosting::AgentDefinition| {
             let definition = &definition.runtime_agent.agent;
             let agent = crate::host::hydrate(&*host, definition, orgs.as_ref())
-                .map_err(everruns_contracts::error::AgentLoopError::config)?;
-            Ok(everruns::hosting::Hydrated {
+                .map_err(agentskit_contracts::error::AgentLoopError::config)?;
+            Ok(agentskit::hosting::Hydrated {
                 agent,
                 harness: None,
             })
@@ -180,7 +180,7 @@ pub struct Node {
     /// Engine's session authority, backed by this shard.
     pub hosting: crate::hosting::RaftHosting,
     /// The Everruns Engine this node runs sessions with.
-    pub engine: everruns::Engine,
+    pub engine: agentskit::Engine,
     /// Running turns per executor and tenant, recounted at most every 100 ms.
     load: Mutex<Option<LoadCounts>>,
     batcher: crate::batch::Batcher,

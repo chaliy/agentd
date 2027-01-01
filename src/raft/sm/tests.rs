@@ -25,7 +25,7 @@ const GB: u64 = 1 << 30;
 fn local_indexes_sweep_departed_sessions_but_keep_recent_publications() {
     use crate::state::{Change, SessionState};
     use crate::store::Store;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
 
     let shared = super::Shared::new(Store::open("memory://").unwrap(), 0);
     let live = SessionId::new();
@@ -67,8 +67,8 @@ fn local_indexes_sweep_departed_sessions_but_keep_recent_publications() {
 fn the_shard_wide_channel_holds_no_events() {
     use crate::state::Change;
     use crate::store::Store;
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::events::{Event, EventContext, SessionActivatedData};
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::events::{Event, EventContext, SessionActivatedData};
     let shared = super::Shared::new(Store::open("memory://").unwrap(), 0);
     let mut scheduler = shared.changes.subscribe();
     let session = SessionId::new();
@@ -76,8 +76,8 @@ fn the_shard_wide_channel_holds_no_events() {
         session,
         EventContext::default(),
         SessionActivatedData {
-            turn_id: everruns_contracts::typed_id::TurnId::new(),
-            input_message_id: everruns_contracts::typed_id::MessageId::new(),
+            turn_id: agentskit_contracts::typed_id::TurnId::new(),
+            input_message_id: agentskit_contracts::typed_id::MessageId::new(),
         },
     ));
     shared.publish(Change::Event(session, event.clone()));
@@ -95,8 +95,8 @@ fn the_shard_wide_channel_holds_no_events() {
 async fn applied_sampling_uses_stable_identity_and_preserves_the_ema_weight() {
     use crate::state::{Change, SessionState};
     use crate::store::Store;
-    use everruns_contracts::typed_id::{EventId, SessionId};
-    use everruns_core::events::{Event, EventContext, SessionActivatedData};
+    use agentskit_contracts::typed_id::{EventId, SessionId};
+    use agentskit_core::events::{Event, EventContext, SessionActivatedData};
     use std::sync::Arc;
 
     let shared = super::Shared::new(Store::open("memory://").unwrap(), 0);
@@ -105,8 +105,8 @@ async fn applied_sampling_uses_stable_identity_and_preserves_the_ema_weight() {
         session,
         EventContext::default(),
         SessionActivatedData {
-            turn_id: everruns_contracts::typed_id::TurnId::new(),
-            input_message_id: everruns_contracts::typed_id::MessageId::new(),
+            turn_id: agentskit_contracts::typed_id::TurnId::new(),
+            input_message_id: agentskit_contracts::typed_id::MessageId::new(),
         },
     );
     event.id = EventId::from_uuid(uuid::Uuid::from_u128(127));
@@ -159,18 +159,18 @@ async fn applied_sampling_uses_stable_identity_and_preserves_the_ema_weight() {
 fn shedding_drops_only_stored_events() {
     use crate::state::{SessionState, ShardState};
     use crate::store::{SegRef, Store};
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::events::{EventContext, SessionActivatedData};
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::events::{EventContext, SessionActivatedData};
 
     fn session(id: SessionId, events: i32, stored: i32) -> SessionState {
         let events: Vec<_> = (1..=events)
             .map(|seq| {
-                let mut event = everruns_core::events::Event::new(
+                let mut event = agentskit_core::events::Event::new(
                     id,
                     EventContext::default(),
                     SessionActivatedData {
-                        turn_id: everruns_contracts::typed_id::TurnId::new(),
-                        input_message_id: everruns_contracts::typed_id::MessageId::new(),
+                        turn_id: agentskit_contracts::typed_id::TurnId::new(),
+                        input_message_id: agentskit_contracts::typed_id::MessageId::new(),
                     },
                 );
                 event.sequence = Some(seq);
@@ -244,17 +244,17 @@ async fn jumbo_calibration_yields_and_busy_sampling_does_not_queue_payloads_or_c
 {
     use crate::state::{Change, SessionState};
     use crate::store::Store;
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::events::{Event, EventContext, InputMessageData};
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::events::{Event, EventContext, InputMessageData};
     use std::sync::Arc;
     let shared = super::Shared::new(Store::open("memory://").unwrap(), 0);
     let id = SessionId::new();
     let mut event = Event::new(
         id,
         EventContext::empty(),
-        InputMessageData::new(everruns_core::RuntimeMessage::user("x".repeat(32 << 20))),
+        InputMessageData::new(agentskit_core::RuntimeMessage::user("x".repeat(32 << 20))),
     );
-    event.id = everruns_contracts::typed_id::EventId::from_uuid(uuid::Uuid::from_u128(127));
+    event.id = agentskit_contracts::typed_id::EventId::from_uuid(uuid::Uuid::from_u128(127));
     let event = Arc::new(event);
     shared.state.write().sessions.insert(
         id,
@@ -363,8 +363,8 @@ fn concurrent_results_keep_the_newest_order_without_losing_admitted_updates() {
 #[tokio::test]
 async fn admitted_history_estimates_match_across_batching_shipping_and_leadership() {
     use crate::state::{Change, SessionState};
-    use everruns_contracts::typed_id::{EventId, SessionId};
-    use everruns_core::events::{Event, EventContext, InputMessageData};
+    use agentskit_contracts::typed_id::{EventId, SessionId};
+    use agentskit_core::events::{Event, EventContext, InputMessageData};
     use std::sync::Arc;
     let id = SessionId::new();
     let history: Vec<Event> = (0..12)
@@ -372,7 +372,7 @@ async fn admitted_history_estimates_match_across_batching_shipping_and_leadershi
             let mut event = Event::new(
                 id,
                 EventContext::empty(),
-                InputMessageData::new(everruns_core::RuntimeMessage::user(
+                InputMessageData::new(agentskit_core::RuntimeMessage::user(
                     "x".repeat(if index % 4 == 0 { 16384 } else { 64 }),
                 )),
             );

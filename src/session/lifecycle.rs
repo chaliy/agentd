@@ -153,7 +153,7 @@ pub(crate) async fn deleted(
 pub(crate) async fn confirm_members(
     topology: &crate::cluster::Topology,
     http: &crate::api::shard_http::ShardHttp,
-    session: everruns_contracts::typed_id::SessionId,
+    session: agentskit_contracts::typed_id::SessionId,
 ) -> Result<(), ApiError> {
     for (&shard, members) in &topology.shards {
         for addr in members.values() {
@@ -210,7 +210,7 @@ mod tests {
             reqwest::Client::builder().no_proxy().build().unwrap(),
             None,
         );
-        let session = everruns_contracts::typed_id::SessionId::new();
+        let session = agentskit_contracts::typed_id::SessionId::new();
         assert_eq!(
             confirm_members(&topology, &http, session)
                 .await

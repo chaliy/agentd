@@ -6,17 +6,17 @@ use std::str::FromStr;
 use std::sync::{Arc, LazyLock, Weak};
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::mcp_discovery::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::mcp_discovery::{
     MAX_TURN_MCP_CAPABILITIES, MAX_TURN_MCP_CONTEXT_BYTES, MAX_TURN_MCP_SERVERS, TURN_MCP_TOOL,
     TurnMcpContext, validate_discovered_servers,
 };
-use everruns_contracts::typed_id::{MessageId, SessionId};
-use everruns_core::ScopedMcpServers;
-use everruns_core::host::{HostBackends, TurnMcpServers};
-use everruns_core::session::ExecutionSession;
-use everruns_core::session_mcp_servers::{SESSION_MCP_SERVER_KV_PREFIX, SessionMcpServer};
+use agentskit_contracts::typed_id::{MessageId, SessionId};
+use agentskit_core::ScopedMcpServers;
+use agentskit_core::host::{HostBackends, TurnMcpServers};
+use agentskit_core::session::ExecutionSession;
+use agentskit_core::session_mcp_servers::{SESSION_MCP_SERVER_KV_PREFIX, SessionMcpServer};
+use async_trait::async_trait;
 use parking_lot::Mutex;
 use serde_json::{Value, json};
 

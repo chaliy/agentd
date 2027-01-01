@@ -1,9 +1,9 @@
 use super::*;
 use crate::cluster::controller_fixture::Fixture;
-use everruns_contracts::runtime::capabilities::injected::{
+use agentskit_contracts::runtime::capabilities::injected::{
     CREDENTIAL_TOOL, CREDENTIALS, SessionActor,
 };
-use everruns_contracts::typed_id::MessageId;
+use agentskit_contracts::typed_id::MessageId;
 
 const URL: &str = "https://93.184.215.14/api/v1/injected/credentials/mcp";
 
@@ -262,15 +262,15 @@ impl UserConnectionResolver for SandboxOnlyKeys {
     async fn roles(
         &self,
         _session: SessionId,
-        _request: everruns_contracts::roles::RolesQuery,
-    ) -> Result<Option<everruns_contracts::roles::RolesResponse>> {
+        _request: agentskit_contracts::roles::RolesQuery,
+    ) -> Result<Option<agentskit_contracts::roles::RolesResponse>> {
         panic!("roles must use the declared credential port, never sandbox keys")
     }
 }
 
 #[tokio::test]
 async fn role_authority_uses_the_bound_speaker_through_the_host_adapter() {
-    use everruns_contracts::roles::{RolesQuery, RolesRequest, RolesResponse};
+    use agentskit_contracts::roles::{RolesQuery, RolesRequest, RolesResponse};
     let fixture = Fixture::new(
         "custom_roles",
         "https://93.184.215.14/operator/role-authority/mcp",
@@ -335,7 +335,7 @@ async fn role_authority_uses_the_bound_speaker_through_the_host_adapter() {
 
 #[tokio::test]
 async fn querying_an_approver_never_substitutes_the_turns_signed_actor() {
-    use everruns_contracts::roles::{RolesQuery, RolesRequest};
+    use agentskit_contracts::roles::{RolesQuery, RolesRequest};
     let fixture = Fixture::new(
         CREDENTIALS,
         URL,
@@ -380,7 +380,7 @@ async fn querying_an_approver_never_substitutes_the_turns_signed_actor() {
 
 #[tokio::test]
 async fn an_unattended_role_lookup_keeps_its_input_without_borrowing_the_open_person() {
-    use everruns_contracts::roles::{RolesQuery, RolesRequest};
+    use agentskit_contracts::roles::{RolesQuery, RolesRequest};
     let fixture = Fixture::new(
         CREDENTIALS,
         URL,
@@ -420,7 +420,7 @@ async fn an_unattended_role_lookup_keeps_its_input_without_borrowing_the_open_pe
 
 #[tokio::test]
 async fn a_role_port_cannot_be_reused_for_another_session() {
-    use everruns_contracts::roles::{RolesQuery, RolesRequest};
+    use agentskit_contracts::roles::{RolesQuery, RolesRequest};
     let fixture = Fixture::new(CREDENTIALS, URL, &[(CREDENTIAL_TOOL, json!({"ok": null}))]);
     let session = SessionId::new();
     let connection = resolver(&fixture, session)
@@ -442,7 +442,7 @@ async fn a_role_port_cannot_be_reused_for_another_session() {
 
 #[tokio::test]
 async fn a_role_port_refusal_never_falls_back_to_another_authority() {
-    use everruns_contracts::roles::{RolesQuery, RolesRequest};
+    use agentskit_contracts::roles::{RolesQuery, RolesRequest};
     for answer in [
         json!({"error": {"kind": 2, "message": "role request refused"}}),
         json!({"error": {"kind": 999, "message": "role service unavailable"}}),

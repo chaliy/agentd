@@ -158,7 +158,7 @@ fn unknown_recovered_branch_cannot_emit_mutable_records_before_proof() {
             action: crate::platform::Op::Records(
                 crate::session_records::RecordOp::ResourceStatus {
                     resource_id: "missing".into(),
-                    status:everruns_contracts::runtime::session_resource::SessionResourceStatus::Active,
+                    status:agentskit_contracts::runtime::session_resource::SessionResourceStatus::Active,
                 },
             ),
             now_ms: 1,
@@ -194,7 +194,7 @@ fn pending_cleanup_is_local_and_does_not_publish_an_unauthorized_projection() {
 
 #[test]
 fn cp_initiated_first_proof_keeps_oversized_legacy_catalog_cleanup_available() {
-    use everruns_contracts::runtime::session_resource::{
+    use agentskit_contracts::runtime::session_resource::{
         SessionResourceEntry, SessionResourceStatus,
     };
     let (mut state, id) = session();

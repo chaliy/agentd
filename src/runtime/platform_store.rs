@@ -5,16 +5,16 @@
 
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use chrono::{DateTime, Utc};
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::session_schedule::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::session_schedule::{
     BackgroundLimits, ScheduleBounds, ScheduleLimitError, SessionSchedule,
     resolve_agent_schedule_bounds, validate_cron_min_interval,
 };
-use everruns_contracts::runtime::session_services::SessionScheduleStore;
-use everruns_contracts::typed_id::{EventId, PrincipalId, ScheduleId, SessionId};
-use everruns_core::host::HostBackends;
+use agentskit_contracts::runtime::session_services::SessionScheduleStore;
+use agentskit_contracts::typed_id::{EventId, PrincipalId, ScheduleId, SessionId};
+use agentskit_core::host::HostBackends;
+use async_trait::async_trait;
+use chrono::{DateTime, Utc};
 
 use crate::hosting::Port;
 use crate::platform::{Op, ScheduleChange, next_cron};

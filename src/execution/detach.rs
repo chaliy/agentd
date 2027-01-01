@@ -26,12 +26,12 @@ use std::collections::HashMap;
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::{EventId, SessionId, TurnId};
+use agentskit_core::engine::tool_detach::{Detached, DetachedToolCall, DetachedWork, ToolDetacher};
+use agentskit_core::events::{Event, EventContext, EventRequest};
+use agentskit_core::host::HostBackends;
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::{EventId, SessionId, TurnId};
-use everruns_core::engine::tool_detach::{Detached, DetachedToolCall, DetachedWork, ToolDetacher};
-use everruns_core::events::{Event, EventContext, EventRequest};
-use everruns_core::host::HostBackends;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tokio::sync::watch;
@@ -499,8 +499,11 @@ struct CallEmitter {
 }
 
 #[async_trait]
-impl everruns_core::event_emitter::EventEmitter for CallEmitter {
-    fn turn_causal_context(&self, _context: &EventContext) -> everruns_core::causal::CausalContext {
+impl agentskit_core::event_emitter::EventEmitter for CallEmitter {
+    fn turn_causal_context(
+        &self,
+        _context: &EventContext,
+    ) -> agentskit_core::causal::CausalContext {
         Default::default()
     }
 

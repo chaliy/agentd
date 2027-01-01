@@ -2,7 +2,7 @@
 //! independently at two session shards. Uncertain writes keep their reservation.
 
 use crate::state::{Command, Response, ShardId, ShardState};
-use everruns_contracts::typed_id::{EventId, ScheduleId, SessionId};
+use agentskit_contracts::typed_id::{EventId, ScheduleId, SessionId};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -87,7 +87,7 @@ pub enum DirectoryOp {
 }
 
 pub(crate) fn cap(config: &crate::control::OrgConfig) -> Result<usize, String> {
-    use everruns_contracts::runtime::session_schedule::DEFAULT_MAX_SCHEDULES_PER_ORG;
+    use agentskit_contracts::runtime::session_schedule::DEFAULT_MAX_SCHEDULES_PER_ORG;
     let value = &config.policy.limits["max_session_schedules_per_org"];
     let limit = if value.is_null() {
         DEFAULT_MAX_SCHEDULES_PER_ORG as u64

@@ -4,7 +4,7 @@ use std::io::{self, Write};
 use super::*;
 use crate::state::{Assembly, Command, SessionState, ShardState};
 use crate::store::SegRef;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 
 fn pack(index: u64) -> PackId {
     PackId {

@@ -30,20 +30,20 @@
 
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use chrono::{DateTime, Utc};
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::{EventId, MessageId, SessionId};
-use everruns_core::session_task::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::{EventId, MessageId, SessionId};
+use agentskit_core::session_task::{
     CreateSessionTask, NewTaskMessage, SessionTask, SessionTaskFilter, SessionTaskRegistry,
     SessionTaskState, SessionTaskUpdate, TaskMessage, TaskMessageDirection, apply_task_update,
     generate_task_message_id, new_session_task,
 };
-use everruns_core::task_observer::TaskTransition;
+use agentskit_core::task_observer::TaskTransition;
+use async_trait::async_trait;
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use everruns_contracts::dataplane::{PushTarget, Record};
+use agentskit_contracts::dataplane::{PushTarget, Record};
 
 use crate::hosting::Port;
 use crate::state::{Change, Command, Response, SessionState};
@@ -102,7 +102,7 @@ pub struct PushConfig {
     /// Its signing secret, sealed with the org's data key by the edge that
     /// took it (`PushTarget::sealed`); never shown.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub sealed_secret: Option<everruns_contracts::dataplane::SealedSecret>,
+    pub sealed_secret: Option<agentskit_contracts::dataplane::SealedSecret>,
     pub event_filter: Vec<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -461,19 +461,19 @@ fn wake(
     seed: EventId,
     changes: &mut Vec<Change>,
 ) {
-    use everruns::hosting::spi::session_commands::SessionCommand;
-    let Some(text) = everruns_core::wake_queue::wake_text_for(task, transition) else {
+    use agentskit::hosting::spi::session_commands::SessionCommand;
+    let Some(text) = agentskit_core::wake_queue::wake_text_for(task, transition) else {
         return;
     };
     let identity = format!(
         "{}:{}:{}:{:?}:{}",
         task.session_id, task.id, task.attempt, transition, task.state
     );
-    let mut message = everruns_core::RuntimeMessage::user(text);
+    let mut message = agentskit_core::RuntimeMessage::user(text);
     message.id = MessageId::from_uuid(uuid::Uuid::new_v5(&WAKE, identity.as_bytes()));
     message.created_at = at(now_ms);
-    message.metadata = Some(everruns_core::message::task_wake_message_metadata());
-    everruns_core::causal::task_causal_context(task).write_metadata(&mut message.metadata);
+    message.metadata = Some(agentskit_core::message::task_wake_message_metadata());
+    agentskit_core::causal::task_causal_context(task).write_metadata(&mut message.metadata);
     let admit = SessionCommand::Admit {
         message: Box::new(message),
         cancelled: false,
@@ -531,7 +531,7 @@ pub struct ApiWrite {
     #[serde(default)]
     pub text: Option<String>,
     #[serde(default)]
-    pub content: Option<Vec<everruns_core::session_task::TaskMessagePart>>,
+    pub content: Option<Vec<agentskit_core::session_task::TaskMessagePart>>,
     #[serde(default)]
     pub in_reply_to: Option<String>,
 }
@@ -551,7 +551,7 @@ pub(crate) fn kind_of(state: &SessionState, task: &str) -> Option<String> {
 /// parent agent and an assignment through its thread, and a message needs
 /// content. A person's message applies whatever the task's attempt.
 pub fn api_op(write: ApiWrite, kind: &str) -> std::result::Result<TaskOp, String> {
-    use everruns_core::session_task::{
+    use agentskit_core::session_task::{
         TASK_KIND_AGENT_HANDOFF, TASK_KIND_ASSIGNMENT, TASK_KIND_SUBAGENT, TaskMessagePart,
     };
     if write.cancel {

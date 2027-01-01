@@ -4,7 +4,7 @@
 use super::*;
 
 #[async_trait]
-impl everruns_core::execution_loading::SessionStore for Ports {
+impl agentskit_core::execution_loading::SessionStore for Ports {
     async fn get_session(&self, session: SessionId) -> Result<Option<ExecutionSession>> {
         // Another session reads as missing, not as a failed turn: a child's
         // turn-tool lookups (`finish` for a spawned agent) read its parent's
@@ -29,7 +29,7 @@ impl everruns_core::execution_loading::SessionStore for Ports {
             return Ok(None);
         };
         let mut record: ExecutionSession = serde_json::from_value(record).map_err(store_err)?;
-        let configuration: everruns::hosting::SessionConfiguration =
+        let configuration: agentskit::hosting::SessionConfiguration =
             serde_json::from_value(configuration).map_err(store_err)?;
         configuration.apply(&mut record);
         // Decision: a child's parent is the one its create named
@@ -113,7 +113,7 @@ impl SessionMutator for Ports {
 impl Ports {
     async fn data_key(
         &self,
-    ) -> Result<Option<(everruns_contracts::dataplane_seal::Key, String, String)>> {
+    ) -> Result<Option<(agentskit_contracts::dataplane_seal::Key, String, String)>> {
         let material = self
             .inner
             .material
@@ -134,7 +134,7 @@ impl Ports {
         let Some((key, key_id, org)) = self.data_key().await? else {
             return Ok(value.to_owned());
         };
-        everruns_contracts::dataplane_seal::seal_session_secret(
+        agentskit_contracts::dataplane_seal::seal_session_secret(
             &key,
             &key_id,
             &org,
@@ -149,7 +149,7 @@ impl Ports {
         let Some((key, key_id, org)) = self.data_key().await? else {
             return Ok(stored.to_owned());
         };
-        everruns_contracts::dataplane_seal::open_session_secret(
+        agentskit_contracts::dataplane_seal::open_session_secret(
             &key,
             &key_id,
             &org,
@@ -176,7 +176,7 @@ impl SessionStorageStore for Ports {
     /// credentials server; a standalone shard has none.
     fn credential_service(
         &self,
-    ) -> Option<Arc<dyn everruns_contracts::runtime::credential_services::CredentialService>> {
+    ) -> Option<Arc<dyn agentskit_contracts::runtime::credential_services::CredentialService>> {
         let material = self.inner.material.get()?.clone();
         Some(Arc::new(crate::lookups::ShardCredentials { material }))
     }
@@ -200,7 +200,7 @@ impl SessionStorageStore for Ports {
         let reply = self
             .write(WriteOp::TakeValue {
                 key: key.to_owned(),
-                op_id: Some(everruns_contracts::typed_id::EventId::new()),
+                op_id: Some(agentskit_contracts::typed_id::EventId::new()),
             })
             .await?;
         Ok(reply.as_str().map(str::to_owned))
@@ -225,7 +225,7 @@ impl SessionStorageStore for Ports {
     async fn set_secret(&self, session: SessionId, name: &str, value: &str) -> Result<()> {
         self.scope(session)?;
         let mut stored = self.seal_secret(name, value).await?;
-        if name == everruns_contracts::session_sandbox::SESSION_SANDBOX_SECRET_NAME {
+        if name == agentskit_contracts::session_sandbox::SESSION_SANDBOX_SECRET_NAME {
             stored = crate::sandbox_mount::bind_secret(value, stored).map_err(store_err)?;
         }
         self.write(WriteOp::SetSecret {

@@ -40,7 +40,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use everruns_contracts::dataplane_seal as seal;
+use agentskit_contracts::dataplane_seal as seal;
 
 use crate::host::Host;
 use crate::install::single_node::SingleNode;

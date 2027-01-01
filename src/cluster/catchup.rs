@@ -114,7 +114,7 @@ impl CatchUp {
 
 impl crate::node::Node {
     /// Whether this node's copy has `session`, here or as moved away.
-    pub fn knows(&self, session: everruns_contracts::typed_id::SessionId) -> bool {
+    pub fn knows(&self, session: agentskit_contracts::typed_id::SessionId) -> bool {
         let state = self.shared.state.read();
         state.sessions.contains_key(&session) || state.forwarded.contains_key(&session)
     }
@@ -181,7 +181,7 @@ pub async fn guard(
         let (session, command) = rest.split_once('/').unwrap_or((rest, ""));
         if command != "create"
             && !node.is_leader()
-            && let Ok(id) = everruns_contracts::typed_id::SessionId::parse(session)
+            && let Ok(id) = agentskit_contracts::typed_id::SessionId::parse(session)
             && !node.knows(id)
         {
             return (

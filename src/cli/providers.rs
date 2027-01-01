@@ -7,8 +7,8 @@
 
 use std::io::{IsTerminal, Read};
 
+use agentskit_cli_contract::ui;
 use anyhow::Result;
-use everruns_cli_contract::ui;
 use reqwest::Method;
 use serde_json::{Map, Value, json};
 

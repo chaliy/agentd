@@ -45,7 +45,7 @@ fn unavailable(error: impl std::fmt::Display) -> ApiError {
 /// The session as this replica holds it once it applied `index`.
 async fn delta_at(
     node: &Node,
-    session: everruns_contracts::typed_id::SessionId,
+    session: agentskit_contracts::typed_id::SessionId,
     since: Option<i32>,
     files: Option<&crate::files::Mark>,
     index: u64,

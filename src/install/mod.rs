@@ -61,11 +61,11 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
+use agentskit_contracts::dataplane_seal as seal;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
-use everruns_contracts::dataplane_seal as seal;
 use futures::StreamExt;
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
@@ -520,7 +520,7 @@ pub struct AgentEntry {
 
 /// A pushed agent: its package, and optionally how the namespace's other
 /// agents find it by the controller's own ids (`catalog`: a card, see
-/// `everruns_contracts::dataplane::AgentCard`). A body without
+/// `agentskit_contracts::dataplane::AgentCard`). A body without
 /// `definition` is the package itself.
 fn agent_body(body: Value) -> Result<(Value, Option<Value>), ApiError> {
     match body {
@@ -747,7 +747,7 @@ impl SecretValue {
         match self {
             Self::Text(text) => Ok(text.clone()),
             Self::Fields(fields) => {
-                everruns_contracts::credential_schema::assemble_credential_document(fields)
+                agentskit_contracts::credential_schema::assemble_credential_document(fields)
                     .ok_or_else(|| "`value` has no field with a value".into())
             }
         }
@@ -899,7 +899,7 @@ impl Install {
             request_options,
         }) = body.bind
         {
-            let key = everruns_contracts::runtime_provider::ProviderKey::new(&provider);
+            let key = agentskit_contracts::runtime_provider::ProviderKey::new(&provider);
             let settings = crate::providers::Settings {
                 provider_key: key.as_str().to_owned(),
                 provider_type: provider_type.unwrap_or_else(|| key.as_str().to_owned()),
@@ -1076,8 +1076,8 @@ async fn default_delete_agent_secret(
 async fn session_namespace(
     gateway: &Gateway,
     session: &str,
-) -> Result<(String, everruns_contracts::typed_id::SessionId), ApiError> {
-    let id: everruns_contracts::typed_id::SessionId = session.parse().map_err(|_| {
+) -> Result<(String, agentskit_contracts::typed_id::SessionId), ApiError> {
+    let id: agentskit_contracts::typed_id::SessionId = session.parse().map_err(|_| {
         (
             StatusCode::BAD_REQUEST,
             format!("{session:?} is not a session id"),
@@ -1172,13 +1172,13 @@ pub struct CreateBody {
     pub labels: BTreeMap<String, String>,
     /// The controller's id for it; creating again is a no-op.
     #[serde(default)]
-    pub id: Option<everruns_contracts::typed_id::SessionId>,
+    pub id: Option<agentskit_contracts::typed_id::SessionId>,
     /// The session's namespace, on the short path.
     #[serde(default)]
     pub namespace: Option<String>,
     /// Starter files, written where absent.
     #[serde(default)]
-    pub initial_files: Vec<everruns_core::session_file::InitialFile>,
+    pub initial_files: Vec<agentskit_core::session_file::InitialFile>,
     /// A sandbox pinned for the session, as a `session_sandbox` capability
     /// entry (`sandbox.rs`); it replaces the agent's other compute.
     #[serde(default)]
@@ -1366,7 +1366,7 @@ fn parse_list_cursor(value: &str) -> Result<(i64, String), ApiError> {
             "cursor has an invalid timestamp".into(),
         )
     })?;
-    everruns_contracts::typed_id::SessionId::parse(id).map_err(|_| {
+    agentskit_contracts::typed_id::SessionId::parse(id).map_err(|_| {
         (
             StatusCode::BAD_REQUEST,
             "cursor has an invalid session id".into(),

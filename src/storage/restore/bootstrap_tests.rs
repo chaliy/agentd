@@ -4,10 +4,10 @@ use crate::dp::{MutableAuthority, MutableRecoveryStep};
 use crate::platform::Op;
 use crate::session_records::RecordOp;
 use crate::wal::tests::append_durable;
-use everruns_contracts::runtime::session_resource::{
+use agentskit_contracts::runtime::session_resource::{
     RegisterSessionResource, SessionResourceStatus,
 };
-use everruns_contracts::typed_id::EventId;
+use agentskit_contracts::typed_id::EventId;
 use std::collections::BTreeSet;
 
 fn fixture() -> (SessionId, Vec<Entry>) {

@@ -24,7 +24,7 @@ fn only_a_session_sandbox_entry_is_taken() {
 /// sandbox" on every moved session, 2026-12-02).
 #[test]
 fn a_session_with_a_managed_sandbox_gets_the_sandbox_workspace() {
-    use everruns_contracts::runtime::sandbox_workspace::SandboxWorkspaceExt;
+    use agentskit_contracts::runtime::sandbox_workspace::SandboxWorkspaceExt;
     let definition = |capabilities: Value| {
         json!({
             "schema_version": 1,
@@ -39,8 +39,8 @@ fn a_session_with_a_managed_sandbox_gets_the_sandbox_workspace() {
     ]));
     let capabilities = workspace_capabilities(&sandboxed);
     assert_eq!(capabilities.len(), 1);
-    let mut extensions = everruns_core::tool_context::ToolContextExtensions::default();
-    everruns_capabilities::capabilities::install_sandbox_workspace(&mut extensions, &capabilities);
+    let mut extensions = agentskit_core::tool_context::ToolContextExtensions::default();
+    agentskit_capabilities::capabilities::install_sandbox_workspace(&mut extensions, &capabilities);
     assert!(extensions.get::<SandboxWorkspaceExt>().is_some());
 
     let plain = definition(json!([{ "ref": "github" }]));
@@ -52,7 +52,7 @@ fn a_session_with_a_managed_sandbox_gets_the_sandbox_workspace() {
 fn the_providers_are_linked() {
     for provider in ["daytona", "e2b", "boxd", "modal", "kubernetes"] {
         assert!(
-            everruns_capabilities::session_sandbox::create_session_sandbox_provider(provider)
+            agentskit_capabilities::session_sandbox::create_session_sandbox_provider(provider)
                 .is_some(),
             "{provider} is registered"
         );
@@ -73,7 +73,7 @@ impl OrgMaterial for OneKey {
         &self,
         _: &str,
         _: &str,
-    ) -> anyhow::Result<Option<everruns_contracts::dataplane::Connection>> {
+    ) -> anyhow::Result<Option<agentskit_contracts::dataplane::Connection>> {
         Ok(None)
     }
     async fn secret(&self, _: &str, _: &str) -> anyhow::Result<Vec<u8>> {

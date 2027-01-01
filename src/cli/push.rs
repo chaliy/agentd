@@ -241,18 +241,18 @@ pub async fn push(
         }
         for p in &done {
             for warning in &p.warnings {
-                everruns_cli_contract::ui::warn(format!("{}: {warning}", p.id));
+                agentskit_cli_contract::ui::warn(format!("{}: {warning}", p.id));
             }
         }
         let mut warnings = done.iter().flat_map(|p| &p.warnings);
         if warnings.any(|warning| warning.contains("no provider")) {
-            everruns_cli_contract::ui::detail("Create a provider with `agentd providers set`");
+            agentskit_cli_contract::ui::detail("Create a provider with `agentd providers set`");
         }
         for source in sources {
             packages::warn_ignored(&source.id, &source.ignored());
         }
         if options.dry_run && result.is_ok() {
-            everruns_cli_contract::ui::note("Dry run: nothing was changed");
+            agentskit_cli_contract::ui::note("Dry run: nothing was changed");
         }
     } else if result.is_ok() || !done.is_empty() {
         output.print(&json!({ "dry_run": options.dry_run, "agents": done }));

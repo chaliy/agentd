@@ -31,8 +31,8 @@ use tokio::sync::{broadcast, watch};
 use crate::state::{Change, Command, Response, SessionState, ShardId, ShardState};
 use crate::store::{SegRef, Store};
 use crate::types::{Entry, LogId, NodeId, StorageError, TypeConfig};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
 use futures::stream::{self, StreamExt};
 
 /// The shard state shared between the Raft state machine and the node's

@@ -16,27 +16,27 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, RwLock, Weak};
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns::hosting::spi::actor::{
+use agentskit::hosting::spi::actor::{
     ActorFence, ActorJournal, ActorRelease, ActorRenewal, LeasedActor, SessionActorStore,
     actor_lease_lost,
 };
-use everruns::hosting::spi::session_commands::SessionCommand;
-use everruns::hosting::{
+use agentskit::hosting::spi::session_commands::SessionCommand;
+use agentskit::hosting::{
     AdmissionReceipt, AgentBuild, AgentDefinition, AgentDefinitions, HostingStatus, RuntimeAgent,
     SessionActivation, SessionBinding, SessionEpoch, SessionHosting, SessionQuerySnapshot,
 };
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::{EventId, MessageId, SessionId};
-use everruns_core::events::{Event, EventRequest};
-use everruns_core::host::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::{EventId, MessageId, SessionId};
+use agentskit_core::events::{Event, EventRequest};
+use agentskit_core::host::{
     EventCursor, EventDurability, EventLog, EventLogError, EventPage, EventReadRequest,
     EventReader, HostBackends, RuntimeSessionStore, SessionMutator,
 };
-use everruns_core::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
-use everruns_core::{
+use agentskit_core::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
+use agentskit_core::{
     CompactionCheckpoint, CompactionCheckpointStore, ExecutionSession, ProactiveCompactionAttempt,
 };
+use async_trait::async_trait;
 use serde_json::Value;
 
 use crate::authority::{ProactiveAttempt, WriteOp};
@@ -56,19 +56,19 @@ pub const BUILD_ID: &str = "definition-v1";
 
 /// The build every session of this host runs as: the definition's key, and
 /// the definition format (`build_id`) that turns it into an Agent.
-pub fn build_for(definition: &Value, build_id: &str) -> everruns::hosting::AgentBuild {
-    everruns::hosting::AgentBuild::new(crate::state::definitions::key(definition), build_id)
+pub fn build_for(definition: &Value, build_id: &str) -> agentskit::hosting::AgentBuild {
+    agentskit::hosting::AgentBuild::new(crate::state::definitions::key(definition), build_id)
 }
 
 struct Inner {
     source: Source,
     lease_cleanup: std::sync::OnceLock<Arc<dyn crate::host::LeasedResourceCleanup>>,
     decision_executor: std::sync::OnceLock<
-        Arc<dyn everruns_contracts::runtime::connection_services::DecisionModelExecutor>,
+        Arc<dyn agentskit_contracts::runtime::connection_services::DecisionModelExecutor>,
     >,
-    capabilities: std::sync::OnceLock<Arc<everruns_core::capabilities::CapabilityRegistry>>,
+    capabilities: std::sync::OnceLock<Arc<agentskit_core::capabilities::CapabilityRegistry>>,
     catalog: std::sync::OnceLock<
-        Arc<everruns_contracts::runtime::capability_catalog::CapabilityCatalog>,
+        Arc<agentskit_contracts::runtime::capability_catalog::CapabilityCatalog>,
     >,
     /// Per session, the newest log index this node wrote: reads wait for it.
     fences: parking_lot::Mutex<HashMap<SessionId, u64>>,
@@ -113,8 +113,8 @@ pub struct RaftHosting {
 /// boundary, which enforces that org's egress grants (`lookups.rs`).
 fn org_id(tenant: Option<&str>) -> i64 {
     tenant
-        .and_then(|tenant| tenant.parse::<everruns_contracts::typed_id::OrgId>().ok())
-        .map(everruns_contracts::runtime::organization::org_internal_id_from_public)
+        .and_then(|tenant| tenant.parse::<agentskit_contracts::typed_id::OrgId>().ok())
+        .map(agentskit_contracts::runtime::organization::org_internal_id_from_public)
         .unwrap_or(1)
 }
 
@@ -460,10 +460,10 @@ impl SessionHosting for RaftHosting {
 
     async fn prepare_activation_for_epoch(
         &self,
-        _engine: &everruns::Engine,
+        _engine: &agentskit::Engine,
         session: SessionId,
         fence: u64,
-        _environment: &everruns::Environment,
+        _environment: &agentskit::Environment,
         backends: HostBackends,
     ) -> Result<HostBackends> {
         let backends = actors::with_allowance(self.inner.clone(), session, backends);
@@ -659,7 +659,7 @@ impl SessionHosting for RaftHosting {
                     node: self.inner.holder_id()?,
                     ttl_ms: ttl.as_millis() as i64,
                     now_ms: now_ms(),
-                    claim_id: Some(everruns_contracts::typed_id::EventId::new()),
+                    claim_id: Some(agentskit_contracts::typed_id::EventId::new()),
                 },
             )
             .await?;
@@ -726,7 +726,7 @@ impl SessionHosting for RaftHosting {
 struct Epoch {
     fence: u64,
     /// Where this epoch's live deltas go (see `hosting_deltas.rs`).
-    deltas: Arc<dyn everruns::hosting::LiveDeltaSink>,
+    deltas: Arc<dyn agentskit::hosting::LiveDeltaSink>,
     actor_fence: RwLock<ActorFence>,
     hand_off: Arc<AtomicBool>,
     /// Stored history this activation already paged in (sparse: context
@@ -1254,7 +1254,7 @@ impl SessionEpoch for Ports {
     fn hand_off(&self) -> Option<Arc<AtomicBool>> {
         self.epoch.as_ref().map(|e| e.hand_off.clone())
     }
-    fn live_deltas(&self) -> Option<Arc<dyn everruns::hosting::LiveDeltaSink>> {
+    fn live_deltas(&self) -> Option<Arc<dyn agentskit::hosting::LiveDeltaSink>> {
         self.epoch.as_ref().map(|e| e.deltas.clone())
     }
     // Decision: the shard implements Engine's step 1 shortcuts as the
@@ -1320,7 +1320,7 @@ impl SessionEpoch for Ports {
         // External maintenance owns persistence and wakeups. Never fall back to
         // the portable host's process-local maintenance defaults.
         backends.dreaming_store =
-            Arc::new(everruns_core::engine::dreaming::UnsupportedDreamingStore);
+            Arc::new(agentskit_core::engine::dreaming::UnsupportedDreamingStore);
         backends.event_log = Arc::new(self.clone());
         backends.session_store = Arc::new(self.clone());
         backends.storage_store = Arc::new(self.clone());
@@ -1329,7 +1329,7 @@ impl SessionEpoch for Ports {
         // shell, as on the control plane's worker. Without a dispatcher every
         // hook is a no-op on cells.
         backends.bash_hook_dispatcher_factory = Some(Arc::new(|files| {
-            Arc::new(everruns_integrations::bashkit::BashkitShellHookDispatcher::new(files))
+            Arc::new(agentskit_integrations::bashkit::BashkitShellHookDispatcher::new(files))
         }));
         // An activation attaches the session's Memory from its caught-up
         // record (`prepare_activation`); reader ports, which a dream sweep
@@ -1418,7 +1418,7 @@ use actors::scopeguard;
 mod org_tests {
     #[test]
     fn a_session_runs_as_its_tenants_org_or_the_standalone_org() {
-        let public = everruns_contracts::runtime::organization::org_public_id_from_internal(42);
+        let public = agentskit_contracts::runtime::organization::org_public_id_from_internal(42);
         assert_eq!(super::org_id(Some(&public)), 42);
         assert_eq!(super::org_id(Some("org-a")), 1);
         assert_eq!(super::org_id(None), 1);

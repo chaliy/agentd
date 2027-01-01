@@ -1,15 +1,15 @@
 //! Public transport boundaries must not publish the journal's replay or authority data.
 #![allow(clippy::unwrap_used)]
 use super::*;
-use everruns_core::events::{
+use agentskit_core::events::{
     EventContext, EventData, InputMessageData, OutputMessageCompletedData,
 };
 
 fn private_message_event(output: bool) -> Event {
     let mut message = if output {
-        everruns_core::RuntimeMessage::assistant("visible answer")
+        agentskit_core::RuntimeMessage::assistant("visible answer")
     } else {
-        everruns_core::RuntimeMessage::user("visible question")
+        agentskit_core::RuntimeMessage::user("visible question")
     };
     message.metadata = Some(
         serde_json::from_value(json!({
@@ -22,8 +22,8 @@ fn private_message_event(output: bool) -> Event {
     );
     message
         .content
-        .push(everruns_core::ContentPart::ProviderOpaque(
-            everruns_contracts::ProviderOpaqueContent::new(
+        .push(agentskit_core::ContentPart::ProviderOpaque(
+            agentskit_contracts::ProviderOpaqueContent::new(
                 "anthropic",
                 json!({"signature":"PRIVATE-REPLAY"}),
             ),

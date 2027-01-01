@@ -5,9 +5,9 @@ use super::*;
 
 use std::collections::BTreeMap;
 
+use agentskit_contracts::typed_id::WorkspaceId;
 use axum::body::Body;
 use axum::http::{Method, Request, header};
-use everruns_contracts::typed_id::WorkspaceId;
 use tower::ServiceExt as _;
 
 use crate::cluster::{Topology, TopologySource};
@@ -50,7 +50,7 @@ async fn shard() -> Shard {
         cfg,
         Arc::new(
             crate::StandardHost::new()
-                .provider("llmsim", |_| Some(everruns::Model::simulated("done."))),
+                .provider("llmsim", |_| Some(agentskit::Model::simulated("done."))),
         ),
     )
     .await
@@ -481,7 +481,7 @@ fn the_root_lists_where_memory_hangs() {
 /// reviewer, 2026-12-11: a 4,300-file checkout was 4,300 commits).
 #[tokio::test]
 async fn write_files_commits_a_batch_at_once() {
-    use everruns_core::session_files::SessionFileSystem;
+    use agentskit_core::session_files::SessionFileSystem;
 
     let shard = shard().await;
     let files = shard._node.hosting.workspace_api();

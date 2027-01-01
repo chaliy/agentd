@@ -124,13 +124,13 @@ async fn large_snapshot_stream_rewinds_after_creation_part_and_completion_faults
 #[tokio::test]
 async fn actual_pack_upload_retries_503_429_and_lost_put_reply_without_changing_ranges() {
     use crate::packs::{PackBuilder, PackId};
-    use everruns_core::events::{EventContext, InputMessageData};
+    use agentskit_core::events::{EventContext, InputMessageData};
     let (store, faults, _) = faulted("put:packs/:503:1,put:packs/:429:1,put:packs/:lost_ack:1");
     let session = SessionId::new();
     let mut event = Event::new(
         session,
         EventContext::empty(),
-        InputMessageData::new(everruns_core::RuntimeMessage::user("pack retry identity")),
+        InputMessageData::new(agentskit_core::RuntimeMessage::user("pack retry identity")),
     );
     event.sequence = Some(1);
     let id = event.id;

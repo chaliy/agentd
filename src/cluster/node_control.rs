@@ -74,7 +74,7 @@ pub struct ControlPlane {
 
 /// The data plane's key, kept out of `Debug` output.
 #[derive(Clone)]
-pub struct DpKey(pub everruns_contracts::dataplane_seal::Key);
+pub struct DpKey(pub agentskit_contracts::dataplane_seal::Key);
 
 impl std::fmt::Debug for DpKey {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

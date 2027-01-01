@@ -5,7 +5,7 @@ fn pages_do_not_skip_sessions_with_equal_timestamps() {
     let sessions: Vec<Listed> = [20, 20, 20, 19, 18]
         .into_iter()
         .map(|created_ms| Listed {
-            id: everruns_contracts::typed_id::SessionId::new().to_string(),
+            id: agentskit_contracts::typed_id::SessionId::new().to_string(),
             agent: "test".into(),
             namespace: None,
             title: None,

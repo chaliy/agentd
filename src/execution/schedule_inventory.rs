@@ -2,7 +2,7 @@
 //! Rows are rebuilt outside Raft apply on snapshot decode; only causal org
 //! versions persist, so a restart cannot reuse a pre-change inventory token.
 use crate::state::SessionState;
-use everruns_contracts::typed_id::{ScheduleId, SessionId};
+use agentskit_contracts::typed_id::{ScheduleId, SessionId};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use uuid::Uuid;

@@ -23,22 +23,22 @@
 
 use std::sync::Arc;
 
-use everruns_core::capability_types::{MountPoint, MountSource, VirtualFileTree};
-use everruns_core::host::HostBackends;
-use everruns_core::host::virtual_files::TreeFiles;
-use everruns_core::session_file::InitialFile;
-use everruns_core::session_files::SessionFileSystem;
+use agentskit_core::capability_types::{MountPoint, MountSource, VirtualFileTree};
+use agentskit_core::host::HostBackends;
+use agentskit_core::host::virtual_files::TreeFiles;
+use agentskit_core::session_file::InitialFile;
+use agentskit_core::session_files::SessionFileSystem;
 use serde_json::Value;
 
 /// The mounts `definition`'s capabilities (and their dependencies) bring.
 fn mounts(
     definition: &Value,
-    registry: &everruns_core::capabilities::CapabilityRegistry,
+    registry: &agentskit_core::capabilities::CapabilityRegistry,
 ) -> Vec<MountPoint> {
     let Ok(package) = crate::host::package(definition) else {
         return Vec::new();
     };
-    let Ok(resolved) = everruns_core::capabilities::resolve_capability_configs(
+    let Ok(resolved) = agentskit_core::capabilities::resolve_capability_configs(
         &package.manifest().capabilities,
         registry,
     ) else {
@@ -61,13 +61,13 @@ fn mounts(
 /// shared definition (`state::definitions`), not at every activation.
 fn trees(
     definition: &Arc<Value>,
-    registry: &Arc<everruns_core::capabilities::CapabilityRegistry>,
+    registry: &Arc<agentskit_core::capabilities::CapabilityRegistry>,
 ) -> Arc<Vec<(String, Arc<VirtualFileTree>)>> {
     type Cache = std::collections::HashMap<
         (usize, usize),
         (
             std::sync::Weak<Value>,
-            std::sync::Weak<everruns_core::capabilities::CapabilityRegistry>,
+            std::sync::Weak<agentskit_core::capabilities::CapabilityRegistry>,
             Arc<Vec<(String, Arc<VirtualFileTree>)>>,
         ),
     >;
@@ -115,7 +115,7 @@ fn trees(
 pub(crate) fn attach(
     mut backends: HostBackends,
     definition: &Arc<Value>,
-    registry: &Arc<everruns_core::capabilities::CapabilityRegistry>,
+    registry: &Arc<agentskit_core::capabilities::CapabilityRegistry>,
 ) -> HostBackends {
     for (root, tree) in trees(definition, registry).iter() {
         let root = root.clone();
@@ -135,7 +135,7 @@ pub(crate) fn attach(
 /// `definition`'s inline capability files, as starter files.
 pub(crate) fn starter_files(
     definition: &Value,
-    registry: &everruns_core::capabilities::CapabilityRegistry,
+    registry: &agentskit_core::capabilities::CapabilityRegistry,
 ) -> Vec<InitialFile> {
     let mut files = Vec::new();
     for mount in mounts(definition, registry) {

@@ -1,9 +1,9 @@
 //! One explicitly declared CLI spelling. The enclosing runtime-service
 //! definition owns the server/tool; command arguments select no authority.
 use super::*;
-use everruns_contracts::runtime::mcp_saved_scripts::RuntimeCli;
-use everruns_contracts::runtime::tools::{CliSpelling, Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolHints;
+use agentskit_contracts::runtime::mcp_saved_scripts::RuntimeCli;
+use agentskit_contracts::runtime::tools::{CliSpelling, Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
 use serde_json::json;
 
 pub(super) struct CliTool {
@@ -21,7 +21,7 @@ impl CliTool {
         declared: RuntimeCli,
     ) -> Self {
         let name =
-            everruns_contracts::runtime::mcp_server::mcp_tool_name(&binding.name, &declared.tool);
+            agentskit_contracts::runtime::mcp_server::mcp_tool_name(&binding.name, &declared.tool);
         Self {
             material,
             session,

@@ -100,7 +100,7 @@ impl Command {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::typed_id::{EventId, ScheduleId, SessionId};
+    use agentskit_contracts::typed_id::{EventId, ScheduleId, SessionId};
 
     #[test]
     fn leader_stamps_nested_lease_commands_without_changing_their_identity() {
@@ -141,9 +141,9 @@ mod tests {
 
         let session = SessionId::new();
         let mut owned = SessionState::default();
-        owned.authority.binding = Some(everruns::hosting::SessionBinding {
+        owned.authority.binding = Some(agentskit::hosting::SessionBinding {
             framework: 1,
-            behavior: everruns::hosting::AgentBuild::new("agent", "build-1"),
+            behavior: agentskit::hosting::AgentBuild::new("agent", "build-1"),
             harness: None,
             environment: None,
             metadata: serde_json::Value::Null,

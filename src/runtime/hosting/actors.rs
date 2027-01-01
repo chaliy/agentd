@@ -14,7 +14,7 @@ pub(super) fn with_allowance(
     session: SessionId,
     mut backends: HostBackends,
 ) -> HostBackends {
-    let checker: Arc<dyn everruns_contracts::runtime::tool_execution::BudgetChecker> =
+    let checker: Arc<dyn agentskit_contracts::runtime::tool_execution::BudgetChecker> =
         Arc::new(ShardBudget { inner, session });
     backends.extensions.authorities.budget = Some(Arc::new(move |_| Some(checker.clone())));
     if backends.extensions.composition.utility_llm.is_none() {
@@ -31,12 +31,12 @@ pub(super) fn with_allowance(
 /// (`worker/src/platform.rs`): auto approval review, guardrail checks and
 /// titles need it, and without one auto review asks a person every time.
 /// It is the deployment's own key, not an org's, as on v1.
-fn utility_llm() -> Option<Arc<dyn everruns_core::UtilityLlmService>> {
-    static SERVICE: std::sync::OnceLock<Option<Arc<dyn everruns_core::UtilityLlmService>>> =
+fn utility_llm() -> Option<Arc<dyn agentskit_core::UtilityLlmService>> {
+    static SERVICE: std::sync::OnceLock<Option<Arc<dyn agentskit_core::UtilityLlmService>>> =
         std::sync::OnceLock::new();
     SERVICE
         .get_or_init(|| {
-            use everruns::utility_llm::SystemUtilityLlmConfig;
+            use agentskit::utility_llm::SystemUtilityLlmConfig;
             match SystemUtilityLlmConfig::from_env() {
                 SystemUtilityLlmConfig::Disabled => None,
                 config => Some(config.into_service()),
@@ -51,11 +51,11 @@ struct ShardBudget {
 }
 
 #[async_trait]
-impl everruns_contracts::runtime::tool_execution::BudgetChecker for ShardBudget {
+impl agentskit_contracts::runtime::tool_execution::BudgetChecker for ShardBudget {
     async fn check_budgets(
         &self,
         _session_id: &str,
-    ) -> Result<everruns_contracts::runtime::budget::BudgetToolResponse> {
+    ) -> Result<agentskit_contracts::runtime::budget::BudgetToolResponse> {
         // Decision: an unmetered session (no tenant) answers from the
         // replica or mirror, as the shard would, without a round trip. Its
         // tenant is set once, before it takes input, so the epoch that
@@ -120,7 +120,7 @@ impl ShardBudget {
     async fn wait_for_grant(
         &self,
         mut reading: serde_json::Value,
-    ) -> Result<everruns_contracts::runtime::budget::BudgetToolResponse> {
+    ) -> Result<agentskit_contracts::runtime::budget::BudgetToolResponse> {
         // A rate rule's note came with the first reading and was given out
         // then: keep it for whichever reading ends the wait.
         let steer = reading.get("steer").cloned();
@@ -386,7 +386,7 @@ impl Ports {
                 hand_off,
                 receipts: self.riding(),
                 now_ms: now_ms(),
-                release_id: Some(everruns_contracts::typed_id::EventId::new()),
+                release_id: Some(agentskit_contracts::typed_id::EventId::new()),
             })
             .await?;
         match response {

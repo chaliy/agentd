@@ -1,7 +1,7 @@
 //! One-way projection opt-in; legacy writes continue until a modern CP is proven.
 use crate::node::{Node, now_ms};
 use crate::state::Command;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 

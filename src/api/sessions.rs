@@ -8,13 +8,13 @@
 
 use std::sync::Arc;
 
+use agentskit::hosting::SessionHosting as _;
+use agentskit_contracts::execution_api::ToolApprovalAnswer;
+use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use everruns::hosting::SessionHosting as _;
-use everruns_contracts::execution_api::ToolApprovalAnswer;
-use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -30,7 +30,7 @@ type ApiError = (StatusCode, String);
 pub(crate) async fn prepare_initial_model(
     node: &Node,
     id: SessionId,
-    handle: &everruns::Session,
+    handle: &agentskit::Session,
 ) -> Result<(), ShardReply> {
     let Lookup::Here(Some((org, agent_ref))) = crate::api::lookup(node, id, |state| {
         if !state.definition["model"].is_null()
@@ -50,12 +50,12 @@ pub(crate) async fn prepare_initial_model(
         .agent_revision(&org, &agent_ref)
         .await
         .map_err(|(_, error)| reply_of(error))?;
-    let binding: everruns_contracts::ModelBinding =
+    let binding: agentskit_contracts::ModelBinding =
         serde_json::from_value(definition.package["model"].clone())
             .map_err(|_| reply_of(crate::providers::MODEL_NOT_CONFIGURED))?;
     handle
         .set_model_with_defaults(
-            everruns::Model::on(binding.spec.provider.as_str(), binding.spec.model),
+            agentskit::Model::on(binding.spec.provider.as_str(), binding.spec.model),
             binding.request_defaults,
         )
         .await
@@ -109,7 +109,7 @@ fn parse(session: &str) -> Result<SessionId, ApiError> {
 }
 
 /// The session through this node's Engine, or why not.
-pub(crate) async fn resume(node: &Node, id: SessionId) -> Result<everruns::Session, ShardReply> {
+pub(crate) async fn resume(node: &Node, id: SessionId) -> Result<agentskit::Session, ShardReply> {
     match node.engine.resume(id).await {
         Ok(handle) => Ok(handle),
         // Engine folds authority errors into `Unavailable`; ask the replica
@@ -199,7 +199,7 @@ async fn tool_results(
                 .ok_or_else(|| ShardReply::Refused {
                     reason: format!("no pending tool call {}", result.tool_call_id),
                 })?;
-            answers.push(everruns::ToolAnswer {
+            answers.push(agentskit::ToolAnswer {
                 tool_call_id: result.tool_call_id,
                 tool_name: call.name.clone(),
                 result: result.result.unwrap_or(Value::Null),
@@ -261,7 +261,7 @@ async fn cancel_turn(
 struct Seed {
     /// The command's own id (retry-safe).
     command: uuid::Uuid,
-    messages: Vec<everruns_core::RuntimeMessage>,
+    messages: Vec<agentskit_core::RuntimeMessage>,
 }
 
 /// Record `messages` as the session's prior conversation, only while it has
@@ -315,7 +315,7 @@ async fn redefine(
 
 #[derive(Deserialize)]
 struct SetModel {
-    model: everruns_contracts::ModelBinding,
+    model: agentskit_contracts::ModelBinding,
 }
 
 /// Select the model the control plane resolved after a person changed the
@@ -340,7 +340,7 @@ async fn set_model(
     // executor running the next turn reads.
     let reply = match handle
         .set_model_with_defaults(
-            everruns::Model::on(binding.spec.provider.as_str(), binding.spec.model),
+            agentskit::Model::on(binding.spec.provider.as_str(), binding.spec.model),
             binding.request_defaults,
         )
         .await
@@ -432,7 +432,7 @@ pub(crate) async fn platform(
         session: id,
         action,
         now_ms: crate::node::now_ms(),
-        seed: everruns_contracts::typed_id::EventId::new(),
+        seed: agentskit_contracts::typed_id::EventId::new(),
     };
     proposed(node, command).await
 }
@@ -482,8 +482,8 @@ async fn claim_approval(
 #[derive(Deserialize)]
 struct Record {
     /// The event's id, which makes a retry find it.
-    event_id: everruns_contracts::typed_id::EventId,
-    event: everruns_core::events::EventRequest,
+    event_id: agentskit_contracts::typed_id::EventId,
+    event: agentskit_core::events::EventRequest,
 }
 
 /// Record an event the control plane produced on the session (a reaction,
@@ -736,7 +736,7 @@ enum PushConfigs {
         /// Its signing secret, sealed with the org's data key by the edge
         /// (`gateway_v1.rs`); this node keeps only the ciphertext.
         #[serde(default)]
-        sealed: Option<everruns_contracts::dataplane::SealedSecret>,
+        sealed: Option<agentskit_contracts::dataplane::SealedSecret>,
     },
     Delete {
         task: String,
@@ -786,8 +786,10 @@ async fn push_configs(
             sealed,
         } => {
             if let Some(sealed) = sealed {
-                let expected =
-                    everruns_contracts::dataplane_seal::push_secret_id(&id.to_string(), &config.id);
+                let expected = agentskit_contracts::dataplane_seal::push_secret_id(
+                    &id.to_string(),
+                    &config.id,
+                );
                 if sealed.secret_id != expected {
                     return Ok(Json(ShardReply::Refused {
                         reason: "the signing secret is sealed for another config".into(),
@@ -814,7 +816,7 @@ async fn push_configs(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_core::events::{
+    use agentskit_core::events::{
         EventContext, EventRequest, TurnCompletedData, TurnSealedData, TurnStartedData,
     };
 
@@ -835,7 +837,7 @@ mod tests {
         };
         state.journal(
             EventRequest::new(session, EventContext::default(), started(first, a)),
-            everruns_contracts::typed_id::EventId::new(),
+            agentskit_contracts::typed_id::EventId::new(),
         );
         assert_eq!(
             state.authority.open.and(state.authority.open_input),
@@ -850,12 +852,12 @@ mod tests {
                     ..Default::default()
                 },
             ),
-            everruns_contracts::typed_id::EventId::new(),
+            agentskit_contracts::typed_id::EventId::new(),
         );
         assert_eq!(state.authority.open.and(state.authority.open_input), None);
         state.journal(
             EventRequest::new(session, EventContext::default(), started(second, b)),
-            everruns_contracts::typed_id::EventId::new(),
+            agentskit_contracts::typed_id::EventId::new(),
         );
         assert_eq!(
             state.authority.open.and(state.authority.open_input),
@@ -873,7 +875,7 @@ mod tests {
                     usage: None,
                 },
             ),
-            everruns_contracts::typed_id::EventId::new(),
+            agentskit_contracts::typed_id::EventId::new(),
         );
         assert_eq!(state.authority.open.and(state.authority.open_input), None);
     }

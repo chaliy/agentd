@@ -38,7 +38,7 @@ fn session(id: SessionId) -> ShardState {
     state.schedule_inventory.rebuild(&state.sessions);
     state
 }
-fn schedule(id: SessionId) -> everruns_contracts::runtime::session_schedule::SessionSchedule {
+fn schedule(id: SessionId) -> agentskit_contracts::runtime::session_schedule::SessionSchedule {
     crate::platform_store::build(
         id,
         "later".into(),
@@ -79,7 +79,7 @@ fn taken(response: Response) -> Permit {
 fn admit(
     state: &mut ShardState,
     permit: Permit,
-    schedule: everruns_contracts::runtime::session_schedule::SessionSchedule,
+    schedule: agentskit_contracts::runtime::session_schedule::SessionSchedule,
 ) -> Response {
     apply(
         state,

@@ -137,7 +137,7 @@ pub(crate) fn serve_fleet_token(data: &std::path::Path) -> anyhow::Result<String
     }
     use base64::Engine as _;
     let token = base64::engine::general_purpose::URL_SAFE_NO_PAD
-        .encode(everruns_contracts::dataplane_seal::random_key());
+        .encode(agentskit_contracts::dataplane_seal::random_key());
     // Publish only a complete, synced mode-0600 file. A disk error or crash
     // while creating it cannot leave a partial authoritative token behind.
     let mut temporary = tempfile::Builder::new()

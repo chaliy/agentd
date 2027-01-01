@@ -120,8 +120,9 @@ Existing installations keep writing plain archives without a migration.
 
 This is an independent copy of [the standalone Everruns runtime](https://github.com/everruns/everruns/tree/dcb14685fbc7006e06912f12dc2117675c39ff66/crates/agentd)
 under the [MIT license](LICENSE). The package, library and binary are named
-`agentd`. The engine, contracts, capabilities, integrations and drivers are
-pinned together in [Cargo.toml](Cargo.toml). Everruns still uses its in-tree
+`agentd`. The engine, contracts, capabilities, integrations and drivers all
+come from [Agentskit](https://github.com/everruns/agentskit) at one revision
+in [Cargo.toml](Cargo.toml). Everruns still uses its in-tree
 implementation. This repository publishes both the container image and the
 [standalone Kubernetes chart](docs/kubernetes.md).
 

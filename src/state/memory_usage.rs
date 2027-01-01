@@ -240,7 +240,7 @@ mod tests {
     use super::*;
     #[test]
     fn empty_high_water_vectors_are_visible_without_inventing_payload_bytes() {
-        let id = everruns_contracts::typed_id::SessionId::new();
+        let id = agentskit_contracts::typed_id::SessionId::new();
         let mut state = ShardState::default();
         let mut session = crate::state::SessionState::default();
         session.events.reserve(8192);
@@ -256,7 +256,7 @@ mod tests {
         assert_eq!(measured.events.items, 0);
         assert_eq!(
             measured.events.backing_bytes,
-            event_capacity as u64 * std::mem::size_of::<everruns_core::events::Event>() as u64
+            event_capacity as u64 * std::mem::size_of::<agentskit_core::events::Event>() as u64
         );
         assert_eq!(measured.events.slack_bytes, measured.events.backing_bytes);
         assert_eq!(

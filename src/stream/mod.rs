@@ -37,14 +37,14 @@ use std::convert::Infallible;
 use std::sync::{Arc, LazyLock, Weak};
 use std::time::Duration;
 
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
 use axum::extract::{Path, RawQuery, State};
 use axum::http::StatusCode;
 use axum::response::sse::{Event as SseEvent, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
 use futures::Stream;
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
@@ -300,10 +300,10 @@ impl LiveHub {
     }
 }
 
-/// The stream an event belongs to (`everruns::hosting::LiveAttempt`'s
+/// The stream an event belongs to (`agentskit::hosting::LiveAttempt`'s
 /// `stream`, the same rule the Engine's delta tee applies).
 pub fn stream_of(event: &Event) -> Option<String> {
-    use everruns_core::events::EventData;
+    use agentskit_core::events::EventData;
     match &event.data {
         EventData::OutputMessageDelta(data) => Some(data.message_id.to_string()),
         EventData::OutputMessageCompleted(data) => Some(data.message.id.to_string()),
@@ -315,7 +315,7 @@ pub fn stream_of(event: &Event) -> Option<String> {
 
 /// A committed event that ends the attempt it belongs to.
 fn ends_stream(event: &Event) -> bool {
-    use everruns_core::events::EventData;
+    use agentskit_core::events::EventData;
     matches!(
         event.data,
         EventData::OutputMessageCompleted(_)
@@ -325,7 +325,7 @@ fn ends_stream(event: &Event) -> bool {
 }
 
 fn ends_turn(event: &Event) -> bool {
-    use everruns_core::events::EventData;
+    use agentskit_core::events::EventData;
     matches!(
         event.data,
         EventData::TurnCompleted(_)
@@ -1064,14 +1064,14 @@ mod tests {
 
     #[test]
     fn a_sealed_turn_closes_its_live_deltas() {
-        use everruns_core::events::{EventContext, TurnSealedData};
+        use agentskit_core::events::{EventContext, TurnSealedData};
 
         let session = SessionId::new();
         let event = Event::new(
             session,
             EventContext::default(),
             TurnSealedData {
-                turn_id: everruns_contracts::typed_id::TurnId::new(),
+                turn_id: agentskit_contracts::typed_id::TurnId::new(),
                 reason: "no_progress".into(),
                 detail: None,
                 iterations: None,
@@ -1131,7 +1131,7 @@ mod tests {
     }
 
     fn delta(seq: u64, stream: &str) -> LiveItem {
-        use everruns_core::events::{EventContext, OutputMessageDeltaData};
+        use agentskit_core::events::{EventContext, OutputMessageDeltaData};
         let session = SessionId::new();
         LiveItem {
             stream: stream.into(),
@@ -1140,10 +1140,10 @@ mod tests {
                 session,
                 EventContext::default(),
                 OutputMessageDeltaData {
-                    message_id: everruns_contracts::typed_id::MessageId::new(),
+                    message_id: agentskit_contracts::typed_id::MessageId::new(),
                     delta: "x".into(),
                     accumulated: "x".into(),
-                    turn_id: everruns_contracts::typed_id::TurnId::new(),
+                    turn_id: agentskit_contracts::typed_id::TurnId::new(),
                     phase: None,
                 },
             ),

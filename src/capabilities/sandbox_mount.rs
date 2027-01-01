@@ -27,10 +27,10 @@
 
 use std::time::Duration;
 
-use everruns_capabilities::session_sandbox::{
+use agentskit_capabilities::session_sandbox::{
     MOUNT_KEY, SessionSandboxState, save_session_sandbox_state,
 };
-use everruns_core::tools::ToolExecutionResult;
+use agentskit_core::tools::ToolExecutionResult;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -135,7 +135,7 @@ pub fn binding(sandbox: &str, generation: uuid::Uuid) -> uuid::Uuid {
 /// same SetSecret replaces both atomically. A control-plane overwrite,
 /// pause, failed first mount, or deletion drops the binding automatically.
 pub(crate) fn bind_secret(plain: &str, stored: String) -> serde_json::Result<String> {
-    use everruns_capabilities::session_sandbox::SessionSandboxStatus;
+    use agentskit_capabilities::session_sandbox::SessionSandboxStatus;
     let state = serde_json::from_str::<SessionSandboxState>(plain)?;
     let mut envelope: serde_json::Value = serde_json::from_str(&stored)?;
     if let Some(obj) = envelope.as_object_mut() {
@@ -381,19 +381,19 @@ impl Call<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_capabilities::session_sandbox::{
+    use agentskit_capabilities::session_sandbox::{
         SessionSandboxConfig, SessionSandboxContext, SessionSandboxExecRequest,
         SessionSandboxExecResponse, SessionSandboxInstance, SessionSandboxProvider,
         SessionSandboxReadFileResponse, SessionSandboxStatusResponse,
         SessionSandboxWriteFileResponse,
     };
-    use everruns_core::tool_context::ToolContext;
+    use agentskit_core::tool_context::ToolContext;
 
     fn state(external_id: &str, metadata: serde_json::Value) -> SessionSandboxState {
         SessionSandboxState {
             sandbox: None,
             provider: "daytona".into(),
-            status: everruns_capabilities::session_sandbox::SessionSandboxStatus::Running,
+            status: agentskit_capabilities::session_sandbox::SessionSandboxStatus::Running,
             instance: SessionSandboxInstance {
                 external_id: external_id.into(),
                 display_name: None,
@@ -511,8 +511,8 @@ mod tests {
 
     fn context() -> ToolContext {
         ToolContext::with_storage_store(
-            everruns_contracts::typed_id::SessionId::new(),
-            std::sync::Arc::new(everruns_core::host::InMemorySessionStorageStore::new()),
+            agentskit_contracts::typed_id::SessionId::new(),
+            std::sync::Arc::new(agentskit_core::host::InMemorySessionStorageStore::new()),
         )
     }
 
@@ -637,7 +637,7 @@ mod tests {
 
     #[test]
     fn a_sealed_state_only_exposes_the_current_mount_binding() {
-        use everruns_contracts::dataplane_seal as seal;
+        use agentskit_contracts::dataplane_seal as seal;
         let generation = uuid::Uuid::new_v4();
         let mut current = state(
             "sbx-1",
@@ -671,7 +671,7 @@ mod tests {
         current.instance.external_id = "sbx-2".into();
         assert_eq!(store(&current), None);
         current.instance.external_id = "sbx-1".into();
-        current.status = everruns_capabilities::session_sandbox::SessionSandboxStatus::Paused;
+        current.status = agentskit_capabilities::session_sandbox::SessionSandboxStatus::Paused;
         assert_eq!(store(&current), None);
     }
 

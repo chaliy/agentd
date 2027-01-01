@@ -34,7 +34,7 @@ use std::sync::LazyLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use everruns_core::events::Event;
+use agentskit_core::events::Event;
 use futures::TryStreamExt;
 use object_store::ObjectStoreExt;
 use object_store::path::Path;
@@ -302,7 +302,7 @@ impl Store {
     /// snapshot. Only an explicit custody erase may release this pin.
     pub(crate) async fn pin_deleted_history(
         &self,
-        session: everruns_contracts::typed_id::SessionId,
+        session: agentskit_contracts::typed_id::SessionId,
         segment: SegRef,
     ) -> anyhow::Result<()> {
         let pack = segment

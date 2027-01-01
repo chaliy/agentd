@@ -166,7 +166,7 @@ impl SessionState {
     /// no invocation, so a service-acting server (the GitHub MCP on an
     /// agent's GitHub App) failed discovery and was dropped from every turn
     /// (prod, 2026-12-04).
-    pub fn turn_input(&self) -> Option<everruns_contracts::typed_id::MessageId> {
+    pub fn turn_input(&self) -> Option<agentskit_contracts::typed_id::MessageId> {
         if let Some(input) = self.authority.open.and(self.authority.open_input) {
             return Some(input);
         }
@@ -218,14 +218,14 @@ impl SessionState {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::runtime::RuntimeMessage;
-    use everruns_contracts::runtime::events::InputMessageData;
-    use everruns_core::events::EventContext;
+    use agentskit_contracts::runtime::RuntimeMessage;
+    use agentskit_contracts::runtime::events::InputMessageData;
+    use agentskit_core::events::EventContext;
 
     fn input(
         session: SessionId,
         sequence: i32,
-    ) -> (Event, everruns_contracts::typed_id::MessageId) {
+    ) -> (Event, agentskit_contracts::typed_id::MessageId) {
         let message = RuntimeMessage::user("check the repo");
         let id = message.id;
         let mut event = Event::new(
@@ -252,7 +252,7 @@ mod tests {
         assert_eq!(s.turn_from(), 40_013);
 
         // A turn still open resumes from its own start.
-        s.authority.open = Some(everruns_contracts::typed_id::TurnId::new());
+        s.authority.open = Some(agentskit_contracts::typed_id::TurnId::new());
         assert_eq!(s.turn_from(), 4);
     }
 
@@ -277,7 +277,7 @@ mod tests {
         assert_eq!(s.turn_input(), Some(second_id));
 
         // An open turn names its own input.
-        s.authority.open = Some(everruns_contracts::typed_id::TurnId::new());
+        s.authority.open = Some(agentskit_contracts::typed_id::TurnId::new());
         s.authority.open_input = Some(first_id);
         assert_eq!(s.turn_input(), Some(first_id));
     }

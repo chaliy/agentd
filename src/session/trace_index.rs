@@ -23,9 +23,9 @@ use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, LazyLock, Mutex};
 
-use everruns_contracts::dataplane::SessionTraceRows;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
+use agentskit_contracts::dataplane::SessionTraceRows;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
 
 use crate::gateway_reads::{TraceFold, TraceFoldSnapshot};
 use crate::sm::Shared;
@@ -33,7 +33,7 @@ use crate::store::SegRef;
 
 /// Event types the trace fold reads (`TraceFold::push`).
 fn traced(event_type: &str) -> bool {
-    everruns_core::session_trace::TRACE_EVENT_TYPES.contains(&event_type)
+    agentskit_core::session_trace::TRACE_EVENT_TYPES.contains(&event_type)
 }
 
 /// Newest checkpoint per session, in memory. The cap bounds a node that

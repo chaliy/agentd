@@ -26,6 +26,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use agentskit_contracts::typed_id::SessionId;
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode, header};
@@ -33,7 +34,6 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use base64::Engine as _;
-use everruns_contracts::typed_id::SessionId;
 use hmac::{KeyInit, Mac};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -218,10 +218,10 @@ fn path_of(raw: &str) -> Result<String, ApiError> {
 /// workspace exclusions.
 // THREAT[TM-FS-027]: creation and both sides of rename need the same checks.
 fn writable(raw: &str) -> Result<String, ApiError> {
-    static POLICY: std::sync::LazyLock<everruns_core::WorkspacePolicy> =
-        std::sync::LazyLock::new(everruns_core::WorkspacePolicy::read_write);
+    static POLICY: std::sync::LazyLock<agentskit_core::WorkspacePolicy> =
+        std::sync::LazyLock::new(agentskit_core::WorkspacePolicy::read_write);
     let path = path_of(raw)?;
-    let canonical = everruns_core::session_path::to_session_path(&path);
+    let canonical = agentskit_core::session_path::to_session_path(&path);
     if !POLICY.permits_write(&path)
         || canonical
             .split('/')
@@ -289,7 +289,7 @@ async fn read(
         content
     } else {
         Bytes::from(
-            everruns_core::SessionFile::decode_content(text, &entry.encoding)
+            agentskit_core::SessionFile::decode_content(text, &entry.encoding)
                 .map_err(|_| (StatusCode::BAD_GATEWAY, "invalid stored encoding".into()))?,
         )
     };
@@ -335,7 +335,7 @@ async fn write(
     });
     let _permit = fsd.permits(body.len() * 2).await?;
     let size = body.len() as u64;
-    let (content, encoding) = everruns_core::SessionFile::encode_content(&body);
+    let (content, encoding) = agentskit_core::SessionFile::encode_content(&body);
     drop(body);
     let content = if content.len() <= INLINE_MAX {
         Content::Inline { data: content }

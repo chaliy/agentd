@@ -1,7 +1,7 @@
 //! Fleet-authenticated generic task registry, scoped by the gateway's org.
 use super::*;
-use everruns_contracts::session_commands::TaskStateRequest as Request;
-use everruns_core::session_task::{SessionTask, SessionTaskRegistry};
+use agentskit_contracts::session_commands::TaskStateRequest as Request;
+use agentskit_core::session_task::{SessionTask, SessionTaskRegistry};
 fn task(task: SessionTask) -> Value {
     let mut value = json!(task);
     value["spec"] = task.spec;
@@ -17,11 +17,11 @@ pub(super) async fn call(
         .await
         .map_err(|error| (StatusCode::SERVICE_UNAVAILABLE, error.to_string()))?;
     let registry = node.hosting.external_tasks();
-    let result: everruns_contracts::error::Result<Value> = async {
+    let result: agentskit_contracts::error::Result<Value> = async {
         Ok(match request {
             Request::Create { input } => {
                 if input.session_id != id {
-                    return Err(everruns_contracts::error::AgentLoopError::config(
+                    return Err(agentskit_contracts::error::AgentLoopError::config(
                         "another session's task",
                     ));
                 }
@@ -41,7 +41,7 @@ pub(super) async fn call(
                 registry
                     .list(
                         id,
-                        Some(&everruns_core::session_task::SessionTaskFilter { kind, state }),
+                        Some(&agentskit_core::session_task::SessionTaskFilter { kind, state }),
                     )
                     .await?
                     .into_iter()

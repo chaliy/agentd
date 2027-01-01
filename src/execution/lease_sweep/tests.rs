@@ -5,8 +5,8 @@ use crate::node::{Node, NodeConfig, now_ms};
 use crate::session_records::{RecordOp, apply};
 use crate::state::{Response, SessionState};
 use crate::store::Store;
-use everruns_contracts::runtime::{LeasedResourceStatus, UpsertLeasedResource};
-use everruns_contracts::typed_id::{EventId, LeasedResourceId};
+use agentskit_contracts::runtime::{LeasedResourceStatus, UpsertLeasedResource};
+use agentskit_contracts::typed_id::{EventId, LeasedResourceId};
 use serde_json::json;
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -46,9 +46,9 @@ async fn fixture(host: Arc<dyn Host>) -> (tempfile::TempDir, Arc<Node>, SessionI
     .expect("leader");
     let session = SessionId::new();
     let mut state = SessionState::default();
-    let binding = everruns::hosting::SessionBinding {
+    let binding = agentskit::hosting::SessionBinding {
         framework: 1,
-        behavior: everruns::hosting::AgentBuild::new("fixture", "build-1"),
+        behavior: agentskit::hosting::AgentBuild::new("fixture", "build-1"),
         harness: None,
         environment: None,
         metadata: json!(null),
@@ -56,7 +56,7 @@ async fn fixture(host: Arc<dyn Host>) -> (tempfile::TempDir, Arc<Node>, SessionI
     state
         .command(
             session,
-            everruns::hosting::spi::session_commands::SessionCommand::Create {
+            agentskit::hosting::spi::session_commands::SessionCommand::Create {
                 binding: serde_json::to_value(binding).expect("binding"),
             },
             now_ms() - 120_000,
@@ -141,8 +141,8 @@ impl LeasedResourceCleanup for Cleaner {
     fn cleanup<'a>(
         &'a self,
         resource: &'a LeasedResource,
-        resolver: &'a dyn everruns_core::UserConnectionResolver,
-        storage: &'a dyn everruns_core::session_services::SessionStorageStore,
+        resolver: &'a dyn agentskit_core::UserConnectionResolver,
+        storage: &'a dyn agentskit_core::session_services::SessionStorageStore,
     ) -> futures::future::BoxFuture<'a, anyhow::Result<String>> {
         Box::pin(async move {
             self.0.fetch_add(1, Ordering::SeqCst);

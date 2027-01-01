@@ -11,8 +11,8 @@
 
 use std::fmt;
 
+use agentskit_cli_contract::ui;
 use clap::ValueEnum;
-use everruns_cli_contract::ui;
 use serde_json::{Value, json};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, ValueEnum)]

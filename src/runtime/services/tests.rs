@@ -1,6 +1,6 @@
 use super::*;
 use crate::cluster::controller_fixture::Fixture;
-use everruns_contracts::runtime::saved_scripts::{SavedScript, SavedScriptStore};
+use agentskit_contracts::runtime::saved_scripts::{SavedScript, SavedScriptStore};
 use serde_json::json;
 
 const NAME: &str = "custom_script_library";
@@ -88,7 +88,7 @@ async fn a_custom_script_service_uses_signed_session_and_exact_turn_authority() 
         .insert(input, "original-sender".into());
     fixture.executor.open.lock().insert(
         session,
-        everruns_contracts::runtime::capabilities::injected::SessionActor {
+        agentskit_contracts::runtime::capabilities::injected::SessionActor {
             sub: "later-sender".into(),
             turn: Some(MessageId::new().uuid().to_string()),
         },
@@ -116,7 +116,7 @@ async fn a_custom_script_service_uses_signed_session_and_exact_turn_authority() 
     let asked = fixture.asked.lock();
     assert_eq!(
         asked[0].0,
-        everruns_contracts::runtime::mcp_saved_scripts::SAVED_SCRIPTS_METHOD
+        agentskit_contracts::runtime::mcp_saved_scripts::SAVED_SCRIPTS_METHOD
     );
     assert!(
         asked[0].2.is_none(),

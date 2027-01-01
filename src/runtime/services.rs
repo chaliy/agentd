@@ -2,16 +2,16 @@
 //! No hosted server name, URL or command catalog is compiled into this adapter.
 use crate::mcp::{Acting, ControllerServer};
 use crate::providers::OrgMaterial;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::capabilities::DeclarativeCapabilityDefinition;
+use agentskit_contracts::runtime::capabilities::injected::parse_injected_capability_id;
+use agentskit_contracts::runtime::mcp_saved_scripts::{SavedScriptsRequest, SavedScriptsResponse};
+use agentskit_contracts::runtime::saved_scripts::SavedScripts;
+use agentskit_contracts::typed_id::{MessageId, SessionId};
+use agentskit_core::host::HostBackends;
+use agentskit_core::mcp::saved_scripts::{McpSavedScripts, SavedScriptsTransport};
+use agentskit_core::tool_context::{ExecutionServices, ExecutionServicesExt, ToolContext};
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::capabilities::DeclarativeCapabilityDefinition;
-use everruns_contracts::runtime::capabilities::injected::parse_injected_capability_id;
-use everruns_contracts::runtime::mcp_saved_scripts::{SavedScriptsRequest, SavedScriptsResponse};
-use everruns_contracts::runtime::saved_scripts::SavedScripts;
-use everruns_contracts::typed_id::{MessageId, SessionId};
-use everruns_core::host::HostBackends;
-use everruns_core::mcp::saved_scripts::{McpSavedScripts, SavedScriptsTransport};
-use everruns_core::tool_context::{ExecutionServices, ExecutionServicesExt, ToolContext};
 use serde_json::Value;
 use std::sync::{Arc, Weak};
 
@@ -47,7 +47,7 @@ fn declared_services(
 ) -> std::result::Result<
     Vec<(
         Binding,
-        everruns_contracts::runtime::mcp_saved_scripts::RuntimeServices,
+        agentskit_contracts::runtime::mcp_saved_scripts::RuntimeServices,
     )>,
     String,
 > {
@@ -88,7 +88,7 @@ fn declared_services(
             .as_ref()
             .and_then(|servers| servers.get(name))
             .ok_or("runtime service must name its own MCP server")?;
-        if server.auth_mode != everruns_core::McpServerAuthMode::SessionToken {
+        if server.auth_mode != agentskit_core::McpServerAuthMode::SessionToken {
             return Err("runtime service requires session-token authentication".into());
         }
         if config.runtime_services.conversation_sender && std::mem::replace(&mut conversation, true)
@@ -250,7 +250,7 @@ pub(crate) fn attach(
                     "readonly runtime files require a configured MCP session-token signer",
                 )
             })?;
-            let files: Arc<dyn everruns_core::session_files::SessionFileSystem> = Arc::new(
+            let files: Arc<dyn agentskit_core::session_files::SessionFileSystem> = Arc::new(
                 crate::capabilities::mcp_files::McpFiles::new(server, session, root.clone(), true)
                     .with_grep(),
             );
@@ -265,7 +265,7 @@ pub(crate) fn attach(
                 session,
                 binding.clone(),
                 command,
-            )) as Arc<dyn everruns_core::tools::Tool>);
+            )) as Arc<dyn agentskit_core::tools::Tool>);
         }
     }
     let backends =
@@ -288,12 +288,12 @@ pub(crate) fn attach(
         }
         if !commands.is_empty() {
             let mut declared = extensions
-                .get::<everruns_contracts::runtime::tools::RuntimeCliTools>()
+                .get::<agentskit_contracts::runtime::tools::RuntimeCliTools>()
                 .map(|tools| tools.0.clone())
                 .unwrap_or_default();
             declared.extend(commands.iter().cloned());
             extensions.insert(Arc::new(
-                everruns_contracts::runtime::tools::RuntimeCliTools(declared),
+                agentskit_contracts::runtime::tools::RuntimeCliTools(declared),
             ));
         }
         extensions

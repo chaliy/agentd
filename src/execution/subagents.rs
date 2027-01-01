@@ -40,21 +40,21 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use async_trait::async_trait;
-use everruns_capabilities::{
+use agentskit_capabilities::{
     PlatformCreateSessionRequest, PlatformHostBackendsExt, PlatformMessage, PlatformStore,
 };
-use everruns_contracts::dataplane::SubagentOrigin;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::{
+use agentskit_contracts::dataplane::SubagentOrigin;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::{
     AgentId, HarnessId, MessageId, SessionId, SessionParticipantId,
 };
-use everruns_core::events::Event;
-use everruns_core::host::{HostBackends, SessionBuilder};
-use everruns_core::session::ExecutionSession;
-use everruns_core::{AgentDefinition, HarnessDefinition};
+use agentskit_core::events::Event;
+use agentskit_core::host::{HostBackends, SessionBuilder};
+use agentskit_core::session::ExecutionSession;
+use agentskit_core::{AgentDefinition, HarnessDefinition};
+use async_trait::async_trait;
 
-use everruns_contracts::runtime::runtime_authority::{PrepareChild, RuntimeAuthority};
+use agentskit_contracts::runtime::runtime_authority::{PrepareChild, RuntimeAuthority};
 
 use crate::api::{Lookup, SessionView};
 use crate::gateway::Gateway;
@@ -113,9 +113,9 @@ pub(crate) async fn attach(session: SessionId, backends: HostBackends, port: Por
         backends.extensions.authorities.session_creation = Some(authority);
     }
     // Bind delegation identity to the exact input, independently of model tools.
-    let binding = Arc::new(everruns_core::tool_context::ExecutionServicesExt(Arc::new(
-        BindDelegationStore(store),
-    )));
+    let binding = Arc::new(agentskit_core::tool_context::ExecutionServicesExt(
+        Arc::new(BindDelegationStore(store)),
+    ));
     let inner = backends.tool_context_extensions_factory.take();
     backends.tool_context_extensions_factory = Some(Arc::new(move |org, session| {
         let mut extensions = inner
@@ -129,12 +129,12 @@ pub(crate) async fn attach(session: SessionId, backends: HostBackends, port: Por
 }
 
 struct BindDelegationStore(Arc<dyn PlatformStore>);
-impl everruns_core::tool_context::ExecutionServices for BindDelegationStore {
-    fn bind(&self, context: &mut everruns_core::tool_context::ToolContext, input: uuid::Uuid) {
+impl agentskit_core::tool_context::ExecutionServices for BindDelegationStore {
+    fn bind(&self, context: &mut agentskit_core::tool_context::ToolContext, input: uuid::Uuid) {
         if let Some(store) = self.0.for_execution(input) {
             context
                 .extensions
-                .insert(Arc::new(everruns_capabilities::PlatformStoreExt(store)));
+                .insert(Arc::new(agentskit_capabilities::PlatformStoreExt(store)));
         }
     }
 }
@@ -302,10 +302,10 @@ impl ShardPlatformStore {
     async fn helper_model(
         &self,
         parent: &Parent,
-        helper: &everruns_core::helper_models::SpawnHelperModel,
+        helper: &agentskit_core::helper_models::SpawnHelperModel,
     ) -> Result<Option<serde_json::Value>> {
-        use everruns_contracts::runtime::helper_models::resolve_helper_binding;
-        use everruns_core::helper_models::HelperModelTarget;
+        use agentskit_contracts::runtime::helper_models::resolve_helper_binding;
+        use agentskit_core::helper_models::HelperModelTarget;
         if helper.target == HelperModelTarget::Same {
             return Ok(parent.definition.get("model").cloned());
         }
@@ -451,13 +451,13 @@ impl ShardSessionCreation {
 }
 
 #[async_trait]
-impl everruns_contracts::runtime::delegation_services::SessionCreationAuthority
+impl agentskit_contracts::runtime::delegation_services::SessionCreationAuthority
     for ShardSessionCreation
 {
     fn for_execution(
         &self,
         input_message_id: uuid::Uuid,
-    ) -> Option<Arc<dyn everruns_contracts::runtime::delegation_services::SessionCreationAuthority>>
+    ) -> Option<Arc<dyn agentskit_contracts::runtime::delegation_services::SessionCreationAuthority>>
     {
         Some(Arc::new(Self {
             session: self.session,
@@ -523,11 +523,11 @@ fn collect_messages(messages: &mut VecDeque<PlatformMessage>, page: Vec<Event>, 
 fn outcome(mut status: Option<&'static str>, events: &[Event]) -> Option<&'static str> {
     for event in events {
         status = match event.event_type.as_str() {
-            everruns_core::TURN_STARTED => None,
-            everruns_core::TURN_COMPLETED => Some("completed"),
-            everruns_core::TURN_FAILED => Some("failed"),
-            everruns_core::TURN_CANCELLED => Some("cancelled"),
-            everruns_core::TURN_SEALED => Some("sealed"),
+            agentskit_core::TURN_STARTED => None,
+            agentskit_core::TURN_COMPLETED => Some("completed"),
+            agentskit_core::TURN_FAILED => Some("failed"),
+            agentskit_core::TURN_CANCELLED => Some("cancelled"),
+            agentskit_core::TURN_SEALED => Some("sealed"),
             _ => continue,
         };
     }
@@ -604,7 +604,7 @@ impl PlatformStore for ShardPlatformStore {
         if request.blueprint_id.is_some() {
             return Err(unsupported("blueprint subagents"));
         }
-        if request.seed != everruns_core::session::SessionSeedMode::Fresh {
+        if request.seed != agentskit_core::session::SessionSeedMode::Fresh {
             return Err(unsupported("forked and workspace-seeded subagents"));
         }
         let parent = self.parent().await?;

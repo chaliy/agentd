@@ -10,9 +10,9 @@ fn held() -> (ShardState, SessionId) {
     let session = SessionId::new();
     let mut state = ShardState::default();
     let mut s = SessionState::default();
-    s.authority.binding = Some(everruns::hosting::SessionBinding {
+    s.authority.binding = Some(agentskit::hosting::SessionBinding {
         framework: 1,
-        behavior: everruns::hosting::AgentBuild::new("agent", "build-1"),
+        behavior: agentskit::hosting::AgentBuild::new("agent", "build-1"),
         harness: None,
         environment: None,
         metadata: json!(null),
@@ -157,7 +157,7 @@ fn a_call_appends_only_after_its_turn_parked() {
         request: Box::new(EventRequest::new(
             session,
             EventContext::default(),
-            everruns_core::events::TurnCompletedData::default(),
+            agentskit_core::events::TurnCompletedData::default(),
         )),
     };
     let id = EventId::new();
@@ -205,7 +205,7 @@ fn an_expired_call_cannot_append_an_event() {
         request: Box::new(EventRequest::new(
             session,
             EventContext::default(),
-            everruns_core::events::TurnCompletedData::default(),
+            agentskit_core::events::TurnCompletedData::default(),
         )),
     };
     assert!(matches!(

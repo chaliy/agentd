@@ -5,7 +5,7 @@
 //! Decisions:
 //! - SQLite runs on a working copy in a local directory of this process,
 //!   one per session, with the shared executor, authorizer and limits
-//!   (`everruns::database::runtime::LocalSqlDbStore`, opened per session so
+//!   (`agentskit::database::runtime::LocalSqlDbStore`, opened per session so
 //!   a slow query of one session never waits on another's lock). Before a
 //!   call the copy is brought to the index: a file whose hash the index no
 //!   longer names is dropped, and the database the call names is fetched
@@ -25,10 +25,10 @@ use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
-use everruns::database::runtime::LocalSqlDbStore;
-use everruns::database::runtime::limits::MAX_DB_SIZE_BYTES;
-use everruns::database::runtime::validation::validate_database_name;
-use everruns_contracts::session_sqldb::{
+use agentskit::database::runtime::LocalSqlDbStore;
+use agentskit::database::runtime::limits::MAX_DB_SIZE_BYTES;
+use agentskit::database::runtime::validation::validate_database_name;
+use agentskit_contracts::session_sqldb::{
     DatabaseInfo, SessionSqlDbError, SessionSqlDbStore, SqlExecuteResult, SqlQueryResult,
     TableSchema,
 };
@@ -38,7 +38,7 @@ use crate::sqldb::{CONFLICT, Database, LIMIT, SqlChange};
 /// Attach this session's SQL databases for the `sql_database` tools on every
 /// shard, with or without a control plane.
 pub(super) fn attach_databases(mut backends: HostBackends, databases: ShardSqlDb) -> HostBackends {
-    use everruns_contracts::session_sqldb::SessionSqlDbStoreExt;
+    use agentskit_contracts::session_sqldb::SessionSqlDbStoreExt;
     let store = Arc::new(SessionSqlDbStoreExt(Arc::new(databases)));
     let embedder = backends.tool_context_extensions_factory.take();
     backends.tool_context_extensions_factory = Some(Arc::new(move |org, session| {
@@ -483,7 +483,7 @@ impl ShardSqlDb {
 #[async_trait]
 impl SessionSqlDbStore for ShardSqlDb {
     async fn create_database(&self, session: SessionId, name: &str) -> SqlResult<DatabaseInfo> {
-        everruns::database::runtime::validation::validate_database_name(name)
+        agentskit::database::runtime::validation::validate_database_name(name)
             .map_err(SessionSqlDbError::from)?;
         if self.index_sql(session).await?.contains_key(name) {
             return Err(SessionSqlDbError::DatabaseAlreadyExists(name.to_owned()));

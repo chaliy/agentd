@@ -25,8 +25,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 use std::time::Duration;
 
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::Event;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::Event;
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 
@@ -369,7 +369,7 @@ impl Remote {
     pub async fn due_leases(
         &self,
         shard: ShardId,
-    ) -> anyhow::Result<Vec<(SessionId, everruns_contracts::runtime::LeasedResource)>> {
+    ) -> anyhow::Result<Vec<(SessionId, agentskit_contracts::runtime::LeasedResource)>> {
         self.post(shard, "/shard/leases/due", &(), ATTEMPT).await
     }
 
@@ -802,15 +802,15 @@ impl Remote {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_core::events::{EventContext, SessionActivatedData};
+    use agentskit_core::events::{EventContext, SessionActivatedData};
 
     fn event(session: SessionId, seq: i32) -> Event {
         let mut event = Event::new(
             session,
             EventContext::default(),
             SessionActivatedData {
-                turn_id: everruns_contracts::typed_id::TurnId::new(),
-                input_message_id: everruns_contracts::typed_id::MessageId::new(),
+                turn_id: agentskit_contracts::typed_id::TurnId::new(),
+                input_message_id: agentskit_contracts::typed_id::MessageId::new(),
             },
         );
         event.sequence = Some(seq);

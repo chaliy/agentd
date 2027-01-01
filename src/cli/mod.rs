@@ -192,7 +192,7 @@ where
 }
 
 async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
-    everruns_cli_contract::ui::init(cli.color);
+    agentskit_cli_contract::ui::init(cli.color);
     init_tracing();
     let output = cli.output;
     let host: Arc<dyn Host> = Arc::new(host);
@@ -204,7 +204,7 @@ async fn execute(host: impl Host, cli: Cli) -> anyhow::Result<()> {
     if let Ok(control_plane) = std::env::var("AGENTD_CONTROL_PLANE")
         && !control_plane.is_empty()
     {
-        everruns_core::mcp::trust_controller_origin(&control_plane);
+        agentskit_core::mcp::trust_controller_origin(&control_plane);
     }
     // Any mode may be part of an install: executors then look up a group's
     // secrets in the install's too, and read environment-sourced ones when
@@ -1087,7 +1087,7 @@ async fn inspect(topology: Topology, output: Output, what: Inspect) -> anyhow::R
     let target = match what {
         Inspect::Shards => Target::Shards,
         Inspect::Session { id } => {
-            Target::Session(everruns::SessionId::parse(&client::session_id(&id)?)?)
+            Target::Session(agentskit::SessionId::parse(&client::session_id(&id)?)?)
         }
         Inspect::Moves => Target::Moves,
     };

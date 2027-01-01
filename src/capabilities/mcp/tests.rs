@@ -1,9 +1,9 @@
 use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use everruns_contracts::dataplane::{Connection, RefreshOwner};
-use everruns_contracts::dataplane_seal::{Key, random_nonce, seal, unseal};
-use everruns_core::{
+use agentskit_contracts::dataplane::{Connection, RefreshOwner};
+use agentskit_contracts::dataplane_seal::{Key, random_nonce, seal, unseal};
+use agentskit_core::{
     EgressError, EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
     McpServerAuthMode,
 };
@@ -73,9 +73,9 @@ impl OrgMaterial for Directory {
     fn turn_actor(
         &self,
         session: SessionId,
-    ) -> Option<everruns_contracts::runtime::capabilities::injected::SessionActor> {
+    ) -> Option<agentskit_contracts::runtime::capabilities::injected::SessionActor> {
         let sub = self.senders.lock().get(&session).cloned()?;
-        Some(everruns_contracts::runtime::capabilities::injected::SessionActor { sub, turn: None })
+        Some(agentskit_contracts::runtime::capabilities::injected::SessionActor { sub, turn: None })
     }
 
     async fn connection(&self, org: &str, id: &str) -> anyhow::Result<Option<Connection>> {
@@ -210,7 +210,7 @@ fn crm(id: &str) -> Bindings {
 
 #[test]
 fn placeholders_leave_the_definition_and_literal_headers_stay() {
-    let mut servers: everruns_core::ScopedMcpServers = serde_json::from_value(serde_json::json!({
+    let mut servers: agentskit_core::ScopedMcpServers = serde_json::from_value(serde_json::json!({
         "docs": {
             "url": "https://docs.example/mcp",
             "headers": {
@@ -255,7 +255,7 @@ fn placeholders_leave_the_definition_and_literal_headers_stay() {
 /// another person's.
 #[tokio::test]
 async fn a_person_acting_server_asks_for_the_open_turns_token_each_time() {
-    let mut servers: everruns_core::ScopedMcpServers = serde_json::from_value(serde_json::json!({
+    let mut servers: agentskit_core::ScopedMcpServers = serde_json::from_value(serde_json::json!({
         "My Notes": {
             "url": "https://notes.example/mcp",
             "auth_mode": "oauth",
@@ -271,7 +271,7 @@ async fn a_person_acting_server_asks_for_the_open_turns_token_each_time() {
         Some(&PerTurnGrant {
             input: None,
             provider: "mcp_oauth_notes".into(),
-            acts_as: everruns_core::McpServerActsAs::User,
+            acts_as: agentskit_core::McpServerActsAs::User,
         })
     );
     let notes = &servers["My Notes"];
@@ -301,7 +301,7 @@ async fn a_person_acting_server_asks_for_the_open_turns_token_each_time() {
     assert_eq!(required.provider, "mcp_oauth_notes");
     assert_eq!(
         required.subject,
-        Some(everruns_contracts::ConnectionRequiredSubject::User)
+        Some(agentskit_contracts::ConnectionRequiredSubject::User)
     );
     assert_eq!(required.setup_url, None);
     // A server with no login of anyone's asks nobody.
@@ -320,7 +320,7 @@ fn an_agent_acting_server_asks_the_agents_managers() {
     assert_eq!(required.provider, GRANT);
     assert_eq!(
         required.subject,
-        Some(everruns_contracts::ConnectionRequiredSubject::Agent)
+        Some(agentskit_contracts::ConnectionRequiredSubject::Agent)
     );
     assert_eq!(required.setup_url, None);
 }
@@ -431,10 +431,10 @@ async fn a_fresh_grant_is_used_without_a_refresh_and_a_missing_one_gives_nothing
 
 #[tokio::test]
 async fn an_injected_capabilitys_server_gets_a_session_token_naming_the_session_and_its_org() {
-    use everruns_core::mcp::session_token::SessionTokenVerifier;
+    use agentskit_core::mcp::session_token::SessionTokenVerifier;
     const URL: &str = "https://cp.example/api/v1/injected/knowledge_base/mcp";
     const CAP: &str = "injected:knowledge_base";
-    use everruns_contracts::runtime::capabilities::injected::SESSION_TOKEN_AUDIENCE as AUDIENCE;
+    use agentskit_contracts::runtime::capabilities::injected::SESSION_TOKEN_AUDIENCE as AUDIENCE;
     let directory = Arc::new(Directory::default());
     let session = SessionId::new();
     directory.sessions.lock().insert(session, ORG.into());
@@ -460,8 +460,8 @@ async fn an_injected_capabilitys_server_gets_a_session_token_naming_the_session_
         .expect("a bearer token");
     // What the control plane derives from the same data plane key.
     let signer = SessionTokenSigner::from_pkcs8(
-        everruns_contracts::dataplane_seal::SESSION_TOKEN_ISSUER,
-        &everruns_contracts::dataplane_seal::session_token_pkcs8(&KEY),
+        agentskit_contracts::dataplane_seal::SESSION_TOKEN_ISSUER,
+        &agentskit_contracts::dataplane_seal::session_token_pkcs8(&KEY),
     )
     .unwrap();
     let verifier =

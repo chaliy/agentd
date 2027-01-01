@@ -11,29 +11,29 @@
 use std::sync::{Arc, Once, Weak};
 
 use crate::security::credential_resolver::{McpConnections, call_secret};
-use async_trait::async_trait;
-use everruns_contracts::dataplane::web_search_key_secret;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::capabilities::injected::{
+use agentskit_contracts::dataplane::web_search_key_secret;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::capabilities::injected::{
     CREDENTIAL_TOOL, CredentialCall, CredentialError,
 };
-use everruns_contracts::runtime::credential_services::{
+use agentskit_contracts::runtime::credential_services::{
     CapturePlan, CapturePreparation, CapturedCredential, CredentialInfo, CredentialInvocation,
     CredentialService, ResolvedCredential,
 };
-use everruns_contracts::runtime::organization::org_public_id_from_internal;
-use everruns_contracts::runtime::resource_access::CredentialUsage;
-use everruns_contracts::runtime::web_search::WebSearchOrgSettings;
-use everruns_contracts::runtime::{OrgEgressAllowlist, OrgEgressGrant};
-use everruns_contracts::session_sandbox::SessionSandboxCredential;
-use everruns_contracts::tool_approval_policy::{PersonalToolApproval, SessionToolApprovalPolicy};
-use everruns_contracts::typed_id::{MessageId, OrgId, SessionId};
-use everruns_core::connection_services::{
+use agentskit_contracts::runtime::organization::org_public_id_from_internal;
+use agentskit_contracts::runtime::resource_access::CredentialUsage;
+use agentskit_contracts::runtime::web_search::WebSearchOrgSettings;
+use agentskit_contracts::runtime::{OrgEgressAllowlist, OrgEgressGrant};
+use agentskit_contracts::session_sandbox::SessionSandboxCredential;
+use agentskit_contracts::tool_approval_policy::{PersonalToolApproval, SessionToolApprovalPolicy};
+use agentskit_contracts::typed_id::{MessageId, OrgId, SessionId};
+use agentskit_core::connection_services::{
     DecisionModelBinding, GitHubAccess, ImageModelBinding, McpResolvedCredential,
     ProviderCredentialStore, ProviderCredentials, ServiceApiKeyConnection, SystemDecisionModel,
     UserConnectionResolver,
 };
-use everruns_core::host::HostBackends;
+use agentskit_core::host::HostBackends;
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -183,7 +183,7 @@ async fn credential(
             tracing::warn!(call = call.as_str(), %error, "credential lookup failed");
             AgentLoopError::store(format!(
                 "the credential service could not be reached for this lookup {}",
-                everruns_contracts::dependency_outage::OUTAGE_MARKER
+                agentskit_contracts::dependency_outage::OUTAGE_MARKER
             ))
         })?;
     let answer: Value = serde_json::from_str(&text)
@@ -205,7 +205,7 @@ impl OrgLookups {
     /// Whole controller-owned typed policy. A failed lookup remains an error.
     pub(crate) async fn policy(
         &self,
-    ) -> Result<Option<everruns_contracts::runtime::runtime_policy::RuntimePolicy>> {
+    ) -> Result<Option<agentskit_contracts::runtime::runtime_policy::RuntimePolicy>> {
         let material = self
             .material
             .upgrade()
@@ -432,7 +432,7 @@ pub fn attach(
     // cell's default one, so the control plane's orphan scan finds them.
     if let Some(lookups) = &lookups {
         let owner = Arc::new(
-            everruns_contracts::runtime::sandbox_context::ResourceOwnerOrg(lookups.org.clone()),
+            agentskit_contracts::runtime::sandbox_context::ResourceOwnerOrg(lookups.org.clone()),
         );
         let embedder = backends.tool_context_extensions_factory.take();
         backends.tool_context_extensions_factory = Some(Arc::new(move |org, session| {
@@ -599,7 +599,7 @@ pub fn serve_org_egress(material: Weak<dyn OrgMaterial>) {
     executors.push(material);
     drop(executors);
     INSTALLED.call_once(|| {
-        everruns_core::host::install_runtime_org_egress_allowlist(Arc::new(ShardOrgEgress));
+        agentskit_core::host::install_runtime_org_egress_allowlist(Arc::new(ShardOrgEgress));
     });
 }
 
@@ -625,14 +625,14 @@ async fn org_grant(material: Option<Weak<dyn OrgMaterial>>, org_id: &OrgId) -> O
     let Some(material) = material else {
         return OrgEgressGrant::default();
     };
-    let org = everruns_contracts::runtime::organization::org_internal_id_from_public(*org_id);
+    let org = agentskit_contracts::runtime::organization::org_internal_id_from_public(*org_id);
     let lookups = OrgLookups {
         material,
         org: org_public_id_from_internal(org),
         session: None,
     };
     match lookups.policy().await {
-        Ok(Some(policy)) => everruns_contracts::runtime::org_egress_grant(
+        Ok(Some(policy)) => agentskit_contracts::runtime::org_egress_grant(
             policy.egress.open,
             true,
             &policy.egress.patterns,
@@ -741,8 +741,8 @@ impl UserConnectionResolver for ShardConnections {
     async fn roles(
         &self,
         session_id: SessionId,
-        request: everruns_contracts::roles::RolesQuery,
-    ) -> Result<Option<everruns_contracts::roles::RolesResponse>> {
+        request: agentskit_contracts::roles::RolesQuery,
+    ) -> Result<Option<agentskit_contracts::roles::RolesResponse>> {
         self.credentials.roles(session_id, request).await
     }
 

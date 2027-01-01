@@ -1,8 +1,8 @@
 //! Newest-first event reads for [`super::gather`].
 
-use everruns_core::events::Event;
+use agentskit_core::events::Event;
 
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 
 use std::sync::Arc;
 

@@ -5,7 +5,7 @@ const URL: &str = "https://93.184.215.14/custom/context";
 #[tokio::test]
 async fn spend_queries_use_declared_server_and_signed_session_without_body_identity() {
     let session = SessionId::new();
-    let spend = everruns_contracts::runtime::session_spend::summarize(
+    let spend = agentskit_contracts::runtime::session_spend::summarize(
         session.to_string(),
         &Default::default(),
         vec![],

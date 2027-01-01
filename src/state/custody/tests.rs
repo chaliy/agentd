@@ -1,14 +1,14 @@
 //! Feed custody races and replay are state machine invariants, not HTTP timing.
 use super::*;
 use crate::state::SessionState;
-use everruns_core::events::{Event, EventContext, InputMessageData};
+use agentskit_core::events::{Event, EventContext, InputMessageData};
 use std::sync::Arc;
 
 fn event(session: SessionId) -> Event {
     let mut event = Event::new(
         session,
         EventContext::empty(),
-        InputMessageData::new(everruns_core::RuntimeMessage::user("original")),
+        InputMessageData::new(agentskit_core::RuntimeMessage::user("original")),
     );
     event.sequence = Some(1);
     event

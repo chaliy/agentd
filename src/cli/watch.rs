@@ -8,9 +8,9 @@
 
 use std::io::{self, IsTerminal, Write};
 
+use agentskit_cli_contract::ui;
 use anyhow::Result;
 use console::style;
-use everruns_cli_contract::ui;
 use serde_json::Value;
 
 use super::client::{Client, Connection, session_id};

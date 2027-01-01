@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: Project boundary and upstream updates
-description: The standalone library and CLI evolve here while the engine and platform stay in Everruns.
+description: The standalone library and CLI evolve here with Agentskit libraries and independent platform fixtures.
 tags: [dependencies, maintenance]
 ---
 
@@ -43,20 +43,32 @@ Everruns owns the global navigation and footer. The [site build](../../site/READ
 embeds a reviewed snapshot and keeps global destinations outside agentd’s
 path rewriting. The sticky product bar and guide navigation belong to agentd.
 
-## When updating Everruns
+## Updating the framework
 
-Use a single commit for every framework dependency in [Cargo.toml](../../Cargo.toml).
-The shared contracts and host traits cross crate boundaries, so mixing versions
-can produce incompatible Rust types even when signatures look identical.
+[Agentskit](https://github.com/everruns/agentskit) owns every framework crate.
+Keep the nine direct dependencies in [Cargo.toml](../../Cargo.toml) at one
+full Git revision. The [boundary check](../../verifiers/boundary.py) also
+checks the transitive runner and macros. Duplicate contract crates can give
+the host and engine incompatible Rust types.
 
-1. Review changes to hosting traits, seals, session commands and durable formats.
-2. Refresh [session routes](../../tests/fixtures/session-routes.json) with
-   `python3 verifiers/routes.py /path/to/everruns/docs/api/openapi.json` from that revision.
-   Review added verbs and routes against the gateway before committing the fixture.
-3. Regenerate the lockfile with Cargo, review the dependency diff, then run
-   [verification](../operations/testing.md). Preserve protocol fixtures from older writers.
-4. Compare upstream chart changes with the local templates and the
-   [CLI settings](../../src/cli/k8s.rs). Preserve local image and chart ownership.
+1. Review hosting traits, session commands, seals, event payloads and durable formats.
+   Keep E2B, Boxd, Modal, Cursor and native Anthropic proxy support covered.
+2. Move all pins together. Review the lockfile for unrelated changes and run
+   [verification](../operations/testing.md), including hosting conformance.
+3. Once the daemon lands, advance the consumer fixture in Agentskit to exercise
+   the new daemon on subsequent library changes.
+
+## Updating platform fixtures
+
+Review these independently of library upgrades. Preserve older protocol fixtures.
+
+- Regenerate [session routes](../../tests/fixtures/session-routes.json) with
+  `python3 verifiers/routes.py /path/to/everruns/docs/api/openapi.json`.
+  Record the platform revision and review every changed verb against the gateway.
+- Review upstream chart changes against the local templates and
+  [CLI settings](../../src/cli/k8s.rs). Keep local image and chart ownership.
+- The [historical workload](../../verifiers/agents-75k/README.md) uses the
+  extraction baseline. Fetch its inputs separately from the build.
 
 ## Site ownership
 
@@ -74,9 +86,3 @@ The CLI help links to the same repository file. The main file holds concepts,
 rules and a map of tasks. Installation is one of its guides, and checks live
 in their own guide and script, so an agent loads only what its task needs.
 Local verification uses a simulated turn to avoid consuming a provider budget.
-
-The [transport backport](https://github.com/everruns/everruns/commit/2020d7c72f74f2f840bbd439698efb80e70b3484)
-applies [native Anthropic proxy support](https://github.com/everruns/everruns/pull/6228)
-to that baseline. Updating directly to newer upstream revisions would also
-remove E2B, Boxd, Modal and Cursor. Review those integrations before advancing
-all framework pins together.

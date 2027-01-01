@@ -2,7 +2,7 @@
 use crate::dp::{MutableStamp, Record};
 use crate::session_records::RecordOp;
 use crate::state::{Change, Command, Placement, Response, SessionState, ShardState};
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 
 pub(crate) fn mirrors(op: &RecordOp) -> bool {
     !matches!(

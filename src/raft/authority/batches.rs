@@ -1,7 +1,7 @@
 //! Atomic epoch event batches and their bounded retry receipt.
 
 use super::*;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 
 pub const MAX_EVENTS: usize = 128;
 /// Protocol-4 entries-array JSON limit, including brackets, commas and
@@ -108,7 +108,7 @@ impl crate::state::SessionState {
         let Ok(value) = serde_json::to_value((fence, ordinal, id, &entries)) else {
             return Applied::Refused("event batch cannot be fingerprinted".into());
         };
-        let fingerprint = everruns_core::session_commands::fingerprint_digest(&value);
+        let fingerprint = agentskit_core::session_commands::fingerprint_digest(&value);
         drop(value);
         if let Some(previous) = &self.authority.batch_reply {
             if previous.fence == fence && previous.ordinal == ordinal {

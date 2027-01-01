@@ -1,6 +1,6 @@
 //! A namespace's sessions as a controller drives them
 //! (`/v1/namespaces/{ns}/sessions/...`): declared commands and reads
-//! ([`everruns_contracts::session_commands`]) and the session's history by
+//! ([`agentskit_contracts::session_commands`]) and the session's history by
 //! stream pointer, each checked against the session's namespace.
 //!
 //! Decisions:
@@ -20,12 +20,12 @@
 
 use std::sync::Arc;
 
+use agentskit_contracts::session_commands::{self, Kind};
+use agentskit_contracts::typed_id::SessionId;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use everruns_contracts::session_commands::{self, Kind};
-use everruns_contracts::typed_id::SessionId;
 
 use crate::gateway::Gateway;
 use crate::gateway_dp::COMMAND_MAX;
@@ -148,7 +148,7 @@ pub(crate) async fn prepared(
 ) -> Result<
     (
         serde_json::Value,
-        Vec<everruns_core::session_file::InitialFile>,
+        Vec<agentskit_core::session_file::InitialFile>,
     ),
     ApiError,
 > {

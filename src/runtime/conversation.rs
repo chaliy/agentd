@@ -4,9 +4,7 @@ use crate::{
     mcp::{Acting, ControllerServer},
     providers::OrgMaterial,
 };
-use async_trait::async_trait;
-use base64::Engine as _;
-use everruns_contracts::{
+use agentskit_contracts::{
     runtime::{
         conversation::{ConversationSender, ConversationSenderExt, OutgoingFile},
         events::ConversationDelivery,
@@ -17,7 +15,9 @@ use everruns_contracts::{
     },
     typed_id::{MessageId, SessionId},
 };
-use everruns_core::host::HostBackends;
+use agentskit_core::host::HostBackends;
+use async_trait::async_trait;
+use base64::Engine as _;
 use std::sync::{Arc, Weak};
 struct Sender {
     material: Weak<dyn OrgMaterial>,

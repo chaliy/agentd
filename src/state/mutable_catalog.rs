@@ -3,9 +3,9 @@ use crate::dp::{MutableStamp, Record};
 use crate::session_records::{MAX_RESOURCES, RecordOp, lease_key};
 use crate::state::mutable_projection::encoded_size;
 use crate::state::{MutableCatalogSize, SessionState};
-use everruns_contracts::runtime::LeasedResource;
-use everruns_contracts::runtime::session_resource::SessionResourceEntry;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::runtime::LeasedResource;
+use agentskit_contracts::runtime::session_resource::SessionResourceEntry;
+use agentskit_contracts::typed_id::SessionId;
 
 const LIMIT: usize = crate::dp::FEED_INGEST_MAX_BYTES;
 const ZERO: MutableStamp = MutableStamp {

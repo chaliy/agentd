@@ -190,7 +190,7 @@ impl Client {
             return Ok(response);
         }
         let status = response.status();
-        let text = everruns_contracts::http_body::error_text(response).await;
+        let text = agentskit_contracts::http_body::error_text(response).await;
         Err(self.refused(status, &text).into())
     }
 
@@ -291,7 +291,7 @@ pub fn segment(value: &str) -> Result<String> {
 
 /// A session id as typed, checked before it becomes part of a path.
 pub fn session_id(value: &str) -> Result<String> {
-    match everruns::SessionId::parse(value) {
+    match agentskit::SessionId::parse(value) {
         Ok(id) => Ok(id.to_string()),
         Err(_) => Err(
             Failure::new("invalid_session", format!("{value:?} is not a session ID"))

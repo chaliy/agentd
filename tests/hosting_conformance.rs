@@ -1,6 +1,6 @@
 //! Everruns' own qualification of a session authority, run against a shard.
 //!
-//! The scenarios come from `everruns::hosting::conformance`; a single-node
+//! The scenarios come from `agentskit::hosting::conformance`; a single-node
 //! shard stands in for a replicated one (every authority rule runs in Raft
 //! apply either way). The node's dispatcher is not started: the scenarios
 //! claim and activate sessions themselves.
@@ -73,47 +73,47 @@ async fn remote() -> (RaftHosting, Arc<Node>, tempfile::TempDir) {
 #[tokio::test(flavor = "multi_thread")]
 async fn remote_authority() {
     let (hosting, _node, _dir) = remote().await;
-    everruns::hosting::conformance::authority(&hosting).await;
+    agentskit::hosting::conformance::authority(&hosting).await;
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn remote_lease_expiry() {
     let (hosting, _node, _dir) = remote().await;
-    everruns::hosting::conformance::lease_expiry(&hosting).await;
+    agentskit::hosting::conformance::lease_expiry(&hosting).await;
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn remote_engine_wait_recovery() {
     let (hosting, _node, _dir) = remote().await;
-    everruns::hosting::conformance::engine_wait_recovery(hosting).await;
+    agentskit::hosting::conformance::engine_wait_recovery(hosting).await;
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn remote_retained_build_recovery() {
     let (hosting, _node, _dir) = remote().await;
-    everruns::hosting::conformance::retained_build_recovery(hosting).await;
+    agentskit::hosting::conformance::retained_build_recovery(hosting).await;
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn authority() {
     let (node, _dir) = shard().await;
-    everruns::hosting::conformance::authority(&node.hosting).await;
+    agentskit::hosting::conformance::authority(&node.hosting).await;
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn lease_expiry() {
     let (node, _dir) = shard().await;
-    everruns::hosting::conformance::lease_expiry(&node.hosting).await;
+    agentskit::hosting::conformance::lease_expiry(&node.hosting).await;
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn engine_wait_recovery() {
     let (node, _dir) = shard().await;
-    everruns::hosting::conformance::engine_wait_recovery(node.hosting.clone()).await;
+    agentskit::hosting::conformance::engine_wait_recovery(node.hosting.clone()).await;
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn retained_build_recovery() {
     let (node, _dir) = shard().await;
-    everruns::hosting::conformance::retained_build_recovery(node.hosting.clone()).await;
+    agentskit::hosting::conformance::retained_build_recovery(node.hosting.clone()).await;
 }

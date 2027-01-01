@@ -3,13 +3,13 @@ use std::collections::BTreeMap;
 use std::ops::Bound::{Excluded, Unbounded};
 use std::sync::Arc;
 
+use agentskit_contracts::typed_id::SessionId;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::{
     Json, Router,
     routing::{get, post},
 };
-use everruns_contracts::typed_id::SessionId;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -49,8 +49,8 @@ pub(crate) struct Metadata {
     pub head: i32,
     pub agent: String,
     pub definition: Value,
-    pub binding: everruns::hosting::SessionBinding,
-    pub configuration: everruns::hosting::spi::session_commands::SessionConfiguration,
+    pub binding: agentskit::hosting::SessionBinding,
+    pub configuration: agentskit::hosting::spi::session_commands::SessionConfiguration,
     pub tenant: String,
     pub labels: BTreeMap<String, String>,
     pub agent_ref: Option<String>,

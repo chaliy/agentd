@@ -18,8 +18,8 @@ pub(crate) mod mutable_recovery_api;
 
 use std::collections::{BTreeMap, HashMap};
 
-use everruns_contracts::typed_id::{EventId, SessionId};
-use everruns_core::events::{Event, EventData, EventRequest};
+use agentskit_contracts::typed_id::{EventId, SessionId};
+use agentskit_core::events::{Event, EventData, EventRequest};
 use openraft::{BasicNode, LogId, StoredMembership};
 use serde::{Deserialize, Serialize};
 
@@ -51,7 +51,7 @@ pub enum Command {
     /// the command appends.
     Host {
         session: SessionId,
-        command: everruns::hosting::spi::session_commands::SessionCommand,
+        command: agentskit::hosting::spi::session_commands::SessionCommand,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         definition: Option<serde_json::Value>,
         now_ms: i64,
@@ -955,7 +955,7 @@ impl ShardState {
                 seed,
                 blobs,
             } => {
-                use everruns::hosting::spi::session_commands::SessionCommand;
+                use agentskit::hosting::spi::session_commands::SessionCommand;
                 let create = matches!(command, SessionCommand::Create { .. });
                 if let Some(left) = self.forwarded.get(&session) {
                     return Response::Moved { shard: left.shard };

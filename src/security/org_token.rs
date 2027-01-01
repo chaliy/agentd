@@ -27,7 +27,7 @@ use jsonwebtoken::jwk::{AlgorithmParameters, EllipticCurve, JwkSet, KeyAlgorithm
 use jsonwebtoken::{Algorithm, DecodingKey, Validation};
 use parking_lot::Mutex;
 
-pub use everruns_contracts::dataplane::OrgTokenClaims;
+pub use agentskit_contracts::dataplane::OrgTokenClaims;
 
 /// The scope that may create and drive sessions.
 pub const SESSIONS: &str = "sessions:write";

@@ -23,7 +23,7 @@ fn fixture(size: usize) -> (crate::sm::Meta, ShardState) {
         clock_ms: 1000,
         active_protocol_version: crate::protocol::MAX_PROTOCOL_VERSION,
         sessions: std::collections::HashMap::from([(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             SessionState {
                 branch: 7,
                 definition: Arc::new(serde_json::json!({"fixture":"x".repeat(size)})),
@@ -41,8 +41,8 @@ fn fixture(size: usize) -> (crate::sm::Meta, ShardState) {
 }
 
 async fn add_pack(store: &Store, state: &mut ShardState) {
-    use everruns_contracts::typed_id::{MessageId, TurnId};
-    use everruns_core::events::{Event, EventContext, SessionActivatedData};
+    use agentskit_contracts::typed_id::{MessageId, TurnId};
+    use agentskit_core::events::{Event, EventContext, SessionActivatedData};
     let (&id, session) = state.sessions.iter_mut().next().unwrap();
     let mut event = Event::new(
         id,
